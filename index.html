@@ -1,44 +1,38 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Intello Electric | Computer, CCTV Sales & Services in Mangalore</title>
+  <title>Intello Electric | Computer, CCTV Sales & Services in Mangalore</title>
 
-<meta name="description" content="Intello Electric, Mangalore offers computer sales and services, CCTV cameras, IP cameras, networking and security solutions. Contact us for sales and support.">
+  <meta name="description" content="Intello Electric, Mangalore offers computer sales and services, CCTV cameras, IP cameras, networking and security solutions. Contact us for sales and support.">
+  <meta name="keywords" content="Intello Electric, Computer Sales Mangalore, CCTV Sales Mangalore, CCTV Services, IP Cameras, Computer Services">
+  <meta name="author" content="Intello Electric">
+  <meta name="theme-color" content="#087f3c">
 
-<meta name="keywords" content="Intello Electric, Computer Sales Mangalore, CCTV Sales Mangalore, CCTV Services, IP Cameras, Computer Services">
+  <link rel="canonical" href="https://intelloelectric.com/">
+  <link rel="icon" type="image/png" href="images/products/intello-favicon.png">
+  <link rel="stylesheet" href="style.css">
 
-<meta name="author" content="Intello Electric">
-<meta name="theme-color" content="#087f3c">
+  <meta property="og:title" content="Intello Electric | Computer and CCTV Sales & Services">
+  <meta property="og:description" content="Computer and CCTV sales and services in Mangalore. Contact Intello Electric for products and support.">
+  <meta property="og:url" content="https://intelloelectric.com/">
+  <meta property="og:type" content="website">
 
-<link rel="canonical" href="https://intelloelectric.com/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Intello Electric | Computer and CCTV Sales & Services">
+  <meta name="twitter:description" content="Computer and CCTV sales and services in Mangalore.">
 
-<meta property="og:title" content="Intello Electric | Computer and CCTV Sales & Services">
-<meta property="og:description" content="Computer and CCTV sales and services in Mangalore. Contact Intello Electric for products and support.">
-<meta property="og:url" content="https://intelloelectric.com/">
-<meta property="og:type" content="website">
-
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Intello Electric | Computer and CCTV Sales & Services">
-<meta name="twitter:description" content="Computer and CCTV sales and services in Mangalore.">
- <link rel="stylesheet" href="style.css">
-
-<link rel="icon" type="image/png"
-href="images/products/intello-favicon.png">
-
-<style>
-
-/* =====================================
-   CONTACT POPUP
-===================================== */
+  <style>
+    /* CONTACT POPUP */
     .contact-popup {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: rgba(0, 0, 0, .78);
+      background: rgba(0,0,0,.78);
       padding: 20px;
       overflow-y: auto;
       align-items: center;
@@ -140,35 +134,11 @@ href="images/products/intello-favicon.png">
       text-decoration: underline;
     }
 
-    @media(max-width: 768px) {
-      .contact-popup {
-        padding: 10px;
-        align-items: flex-start;
-      }
-
-      .contact-popup-box {
-        padding: 55px 16px 20px;
-        max-height: 96vh;
-      }
-
-      .contact-popup-header h2 {
-        font-size: 23px;
-      }
-
-      .contact-details-box {
-        padding: 17px;
-      }
-    }
-
-    /* =====================================
-       MARKETING CONTENT
-    ===================================== */
-
-    .marketing-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 22px;
-      margin-top: 25px;
+    /* MARKETING CONTENT */
+    .marketing-grid,
+    .news-grid {
+      display: block !important;
+      width: 100%;
     }
 
     .marketing-item {
@@ -176,7 +146,7 @@ href="images/products/intello-favicon.png">
       border: 1px solid #e2e8e3;
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, .06);
+      box-shadow: 0 4px 15px rgba(0,0,0,.06);
       color: #26352b;
     }
 
@@ -222,7 +192,7 @@ href="images/products/intello-favicon.png">
       position: fixed;
       inset: 0;
       z-index: 100001;
-      background: rgba(0, 0, 0, .88);
+      background: rgba(0,0,0,.88);
       padding: 20px;
       align-items: center;
       justify-content: center;
@@ -264,7 +234,7 @@ href="images/products/intello-favicon.png">
       max-width: 100%;
       width: 100%;
       max-height: 75vh;
-      object-fit: cover;
+      object-fit: contain;
       border: 0;
     }
 
@@ -272,22 +242,7 @@ href="images/products/intello-favicon.png">
       color: #075b30;
     }
 
-    @media(max-width: 600px) {
-      .marketing-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* =====================================
-       CONTINUOUS MARKETING SLIDER
-    ===================================== */
-
-    .marketing-grid,
-    .news-grid {
-      display: block !important;
-      width: 100%;
-    }
-
+    /* CONTINUOUS MARKETING SLIDER */
     .marketing-slider {
       position: relative;
       width: 100%;
@@ -360,44 +315,34 @@ href="images/products/intello-favicon.png">
       background: #000;
     }
 
-    @media(max-width: 600px) {
-      .marketing-slider {
-        padding: 10px 38px;
-      }
-
-      .marketing-slider-group .marketing-item {
-        flex: 0 0 245px;
-        width: 245px;
-        min-width: 245px;
-        max-width: 245px;
-      }
-
-      .marketing-arrow {
-        width: 34px;
-        height: 34px;
-        font-size: 15px;
-      }
+    /* HERO SECTION */
+    body {
+      position: relative;
+      padding-top: 0 !important;
     }
 
-    /* =====================================
-       FULL SCREEN HERO IMAGE / VIDEO SLIDER
-    ===================================== */
+    .top-strip,
+    .site-header {
+      position: relative !important;
+      z-index: 1000 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
 
     .hero-section {
       position: relative !important;
       display: block !important;
       width: 100% !important;
-
-      /* Header ke neeche bachi hui poori screen */
-      height: calc(100vh - var(--site-header-height, 0px)) !important;
-      height: calc(100svh - var(--site-header-height, 0px)) !important;
-
-      min-height: 300px;
-      margin: 0 !important;
+      height: 65vh !important;
+      height: 65svh !important;
+      min-height: 300px !important;
+      margin-top: calc(-1 * var(--site-header-height, 0px)) !important;
+      margin-bottom: 0 !important;
       padding: 0 !important;
       overflow: hidden !important;
       background: #071b2b;
       box-sizing: border-box;
+      z-index: 0 !important;
     }
 
     .hero-marketing-slider {
@@ -423,6 +368,7 @@ href="images/products/intello-favicon.png">
       opacity: 0;
       visibility: hidden;
       transition: opacity .7s ease;
+      overflow: hidden;
     }
 
     .hero-marketing-slide.active {
@@ -431,96 +377,19 @@ href="images/products/intello-favicon.png">
       z-index: 1;
     }
 
-    
-/* HERO IMAGE AND VIDEO SIZE */
-
-.hero-marketing-slider > .hero-static-image,
-.hero-marketing-slide img,
-.hero-marketing-slide video,
-.hero-marketing-slider > .hero-static-image {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  object-position: center center;
-  background: #071b2b;
-  border: 0 !important;
-}
-
-/* HERO SLIDE */
-
-.hero-marketing-slide {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity .7s ease;
-  overflow: hidden;
-}
-
-.hero-marketing-slide.active {
-  opacity: 1;
-  visibility: visible;
-  z-index: 1;
-}
-
-/* HERO ARROWS */
-
-.hero-marketing-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 5;
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, .65);
-  color: #fff;
-  font-size: 23px;
-  cursor: pointer;
-}
-
-.hero-marketing-prev {
-  left: 15px;
-}
-
-.hero-marketing-next {
-  right: 15px;
-}
-
-/* HERO DOTS */
-
-.hero-marketing-dots {
-  position: absolute;
-  bottom: 18px;
-  left: 0;
-  right: 0;
-  z-index: 6;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-
-.hero-marketing-dot {
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .6);
-  cursor: pointer;
-}
-
-.hero-marketing-dot.active {
-  background: #08a045;
-  transform: scale(1.3);
-}
-
+    .hero-marketing-slider > .hero-static-image,
+    .hero-marketing-slide img,
+    .hero-marketing-slide video {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      object-fit: contain !important;
+      object-position: center center;
+      background: #071b2b;
+      border: 0 !important;
+    }
 
     .hero-marketing-arrow {
       position: absolute;
@@ -531,7 +400,7 @@ href="images/products/intello-favicon.png">
       height: 42px;
       border: 0;
       border-radius: 50%;
-      background: rgba(0, 0, 0, .65);
+      background: rgba(0,0,0,.65);
       color: #fff;
       font-size: 23px;
       cursor: pointer;
@@ -566,7 +435,7 @@ href="images/products/intello-favicon.png">
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: rgba(255, 255, 255, .6);
+      background: rgba(255,255,255,.6);
       cursor: pointer;
     }
 
@@ -579,11 +448,79 @@ href="images/products/intello-favicon.png">
       display: none !important;
     }
 
-    @media(max-width: 768px) {
+    .trust-strip {
+      position: relative;
+      z-index: 1;
+      margin-top: 0;
+    }
+
+    /* GOOGLE MAP */
+    .intello-location-map {
+      display: block;
+      width: 100%;
+      height: 300px;
+      margin: 15px 0 20px;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .intello-location-map iframe {
+      display: block;
+      visibility: visible;
+      width: 100%;
+      height: 300px;
+      border: 0;
+    }
+
+    /* MAIN NAVIGATION */
+    .site-header #mainNav > a,
+    .site-header #mainNav > .nav-dropdown > .dropdown-toggle {
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+      font-weight: 700 !important;
+      text-shadow: 1px 2px 5px #000 !important;
+    }
+
+    .site-header #mainNav .mega-menu,
+    .site-header #mainNav .mega-menu *,
+    .site-header #mainNav .dropdown-menu,
+    .site-header #mainNav .dropdown-menu * {
+      color: #000 !important;
+      -webkit-text-fill-color: #000 !important;
+      text-shadow: none !important;
+    }
+
+    .site-header #mainNav .mega-menu a:hover,
+    .site-header #mainNav .dropdown-menu a:hover {
+      color: #08a045 !important;
+      -webkit-text-fill-color: #08a045 !important;
+    }
+
+    .site-header .header-inner {
+      transform: translateY(-12px);
+    }
+
+    @media (max-width: 768px) {
+      .contact-popup {
+        padding: 10px;
+        align-items: flex-start;
+      }
+
+      .contact-popup-box {
+        padding: 55px 16px 20px;
+        max-height: 96vh;
+      }
+
+      .contact-popup-header h2 {
+        font-size: 23px;
+      }
+
+      .contact-details-box {
+        padding: 17px;
+      }
+
       .hero-section {
-        height: calc(100vh - var(--site-header-height, 0px)) !important;
-        height: calc(100svh - var(--site-header-height, 0px)) !important;
-        min-height: 300px;
+        min-height: 300px !important;
       }
 
       .hero-marketing-arrow {
@@ -599,95 +536,70 @@ href="images/products/intello-favicon.png">
       .hero-marketing-next {
         right: 8px;
       }
+
+      .marketing-slider {
+        padding: 10px 38px;
+      }
+
+      .marketing-slider-group .marketing-item {
+        flex: 0 0 245px;
+        width: 245px;
+        min-width: 245px;
+        max-width: 245px;
+      }
+
+      .marketing-arrow {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+      }
     }
-    
-/* =========================================
-   HERO MEDIA BEHIND TOP STRIP AND HEADER
-========================================= */
 
-body {
-  position: relative;
-  padding-top: 0 !important;
-}
-
-/* Top strip and header stay visible */
-.top-strip,
-.site-header {
-  position: relative !important;
-  z-index: 1000 !important;
-}
-
-/* Hero starts from the very top */
-.hero-section {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100vh !important;
-  height: 100svh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  z-index: 0 !important;
-}
-
-/* Keep the photo/video full screen */
-.hero-marketing-slider {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-/* Other sections remain below the hero */
-.trust-strip {
-  position: relative;
-  z-index: 1;
-  margin-top: 00vh;
-  margin-top: 00svh;
-}
-
+    @media (max-width: 600px) {
+      .intello-location-map,
+      .intello-location-map iframe {
+        height: 250px;
+      }
+    }
   </style>
-  <script>
-document.addEventListener("error", function(event) {
-  const img = event.target;
 
-  if (
-    img instanceof HTMLImageElement &&
-    img.closest(".hero-section")
-  ) {
-    img.style.display = "none";
-  }
-}, true);
-</script>
+  <script>
+    document.addEventListener("error", function(event) {
+      const img = event.target;
+
+      if (
+        img instanceof HTMLImageElement &&
+        img.closest(".hero-section")
+      ) {
+        img.style.display = "none";
+      }
+    }, true);
+  </script>
 </head>
 
 <body>
 
-  
-<!-- TOP STRIP -->
-<div class="top-strip">
-  <a href="tel:+919663116089">+91 96631 16089</a>
-</div>
+  <!-- TOP STRIP -->
+  <div class="top-strip">
+    <a href="tel:+919448735433">+91 94487 35433</a>
+  </div>
 
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
 
- 
-<!-- HEADER -->
-<header class="site-header">
-  <div class="header-inner">
-
-    <a href="#home" class="brand">
-      <img
-  id="siteBrandLogo"
-  src="https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-solution-camera-pluse/main/images/products/intello-logo.png"
-  alt="Intello Electric Logo"
-  onerror="this.style.display='none'"
->
-      <div>
-        <h1 id="siteBrandName">INTELLO ELECTRIC</h1>
-<span id="siteBrandTagline">COMPUTER AND CCTV SALES AND SERVICES</span>
-      </div>
-    </a>
-
+      <a href="#home" class="brand">
+        <img
+          id="siteBrandLogo"
+          src="https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-solution-camera-pluse/main/images/products/intello-logo.png"
+          alt="Intello Electric Logo"
+          onerror="this.style.display='none'"
+        >
+        <div>
+          <h1 id="siteBrandName">INTELLO ELECTRIC</h1>
+          <span id="siteBrandTagline">COMPUTER AND CCTV SALES AND SERVICES</span>
+        </div>
+      </a>
 
       <button id="menuToggle" type="button"
         aria-label="Open navigation menu" aria-expanded="false">☰</button>
@@ -724,7 +636,7 @@ document.addEventListener("error", function(event) {
         </div>
 
         <div class="nav-dropdown">
-        <a href="#marketing" class="dropdown-toggle">Marketing</a>
+          <a href="#marketing" class="dropdown-toggle">Marketing</a>
           <div class="dropdown-menu">
             <a href="#companyNews">Company News</a>
             <a href="#brochures">Product Brochures</a>
@@ -761,27 +673,25 @@ document.addEventListener("error", function(event) {
         <a href="inquiry.html">Inquiry</a>
         <a href="#partner">Partner Connect</a>
         <a href="#" class="open-contact">Contact Us</a>
-        <a href="https://maps.google.com/maps?q=12.9898828,74.8312714&z=17"
-   target="_blank" rel="noopener">
-   📍 Customer Location
-</a>
+
+        <a href="https://maps.google.com/maps?q=12.9898889,74.8312778&z=17"
+          target="_blank" rel="noopener">
+          📍 Customer Location
+        </a>
       </nav>
     </div>
   </header>
 
-  <!-- FULL SCREEN HERO MEDIA SLIDER -->
+  <!-- HERO MEDIA -->
   <section class="hero-section" id="home">
-
     <div id="heroMarketingSlider" class="hero-marketing-slider">
       <img
         src="images/products/jaise%20camera-01.jpg.png"
-        alt="RB Tech Solution"
-        class="hero-static-image">
+        alt="Intello Electric"
+        class="hero-static-image"
+      >
     </div>
-
   </section>
-
-  
 
   <!-- TRENDING PRODUCTS -->
   <section id="trending">
@@ -803,67 +713,64 @@ document.addEventListener("error", function(event) {
   </section>
 
   <!-- PRODUCT CATEGORIES -->
-<section id="productCategories">
+  <section id="productCategories">
+    <div class="section-heading">
+      <h2>Product Categories</h2>
+      <p>Find the right security products for your requirements.</p>
+    </div>
 
-  <div class="section-heading">
-    <h2>Product Categories</h2>
-    <p>Find the right security products for your requirements.</p>
-  </div>
+    <div class="category-grid">
+      <button class="category-card" type="button" data-category="IP Cameras">
+        <img src="images/categories/ip-cameras.jpg" alt="IP Cameras">
+        <h3>IP Cameras</h3>
+      </button>
 
-  <div class="category-grid">
+      <button class="category-card" type="button" data-category="DVR & NVR">
+        <img src="images/categories/dvr-nvr.jpg" alt="DVR & NVR">
+        <h3>DVR & NVR</h3>
+      </button>
 
-    <button class="category-card" type="button" data-category="IP Cameras">
-      <img src="images/categories/ip-cameras.jpg" alt="IP Cameras">
-      <h3>IP Cameras</h3>
-    </button>
+      <button class="category-card" type="button" data-category="CCTV Cameras">
+        <img src="images/categories/cctv-cameras.jpg" alt="CCTV Cameras">
+        <h3>CCTV Cameras</h3>
+      </button>
 
-    <button class="category-card" type="button" data-category="DVR & NVR">
-      <img src="images/categories/dvr-nvr.jpg" alt="DVR & NVR">
-      <h3>DVR & NVR</h3>
-    </button>
+      <button class="category-card" type="button" data-category="Wireless Cameras">
+        <img src="images/categories/wireless-cameras.jpg" alt="Wireless Cameras">
+        <h3>Wireless Cameras</h3>
+      </button>
 
-    <button class="category-card" type="button" data-category="CCTV Cameras">
-      <img src="images/categories/cctv-cameras.jpg" alt="CCTV Cameras">
-      <h3>CCTV Cameras</h3>
-    </button>
+      <button class="category-card" type="button" data-category="PTZ Cameras">
+        <img src="images/categories/ptz-cameras.jpg" alt="PTZ Cameras">
+        <h3>PTZ Cameras</h3>
+      </button>
 
-    <button class="category-card" type="button" data-category="Wireless Cameras">
-      <img src="images/categories/wireless-cameras.jpg" alt="Wireless Cameras">
-      <h3>Wireless Cameras</h3>
-    </button>
+      <button class="category-card" type="button" data-category="Video Door Phone">
+        <img src="images/categories/video-door-phone.jpg" alt="Video Door Phone">
+        <h3>Video Door Phone</h3>
+      </button>
 
-    <button class="category-card" type="button" data-category="PTZ Cameras">
-      <img src="images/categories/ptz-cameras.jpg" alt="PTZ Cameras">
-      <h3>PTZ Cameras</h3>
-    </button>
+      <button class="category-card" type="button" data-category="Biometric Systems">
+        <img src="images/categories/biometric-systems.jpg" alt="Biometric Systems">
+        <h3>Biometric Systems</h3>
+      </button>
 
-    <button class="category-card" type="button" data-category="Video Door Phone">
-      <img src="images/categories/video-door-phone.jpg" alt="Video Door Phone">
-      <h3>Video Door Phone</h3>
-    </button>
+      <button class="category-card" type="button" data-category="Networking">
+        <img src="images/categories/networking.jpg" alt="Networking">
+        <h3>Networking</h3>
+      </button>
 
-    <button class="category-card" type="button" data-category="Biometric Systems">
-      <img src="images/categories/biometric-systems.jpg" alt="Biometric Systems">
-      <h3>Biometric Systems</h3>
-    </button>
+      <button class="category-card" type="button" data-category="Storage">
+        <img src="images/categories/storage.jpg" alt="Storage">
+        <h3>Storage</h3>
+      </button>
 
-    <button class="category-card" type="button" data-category="Networking">
-      <img src="images/categories/networking.jpg" alt="Networking">
-      <h3>Networking</h3>
-    </button>
-
-    <button class="category-card" type="button" data-category="Storage">
-      <img src="images/categories/storage.jpg" alt="Storage">
-      <h3>Storage</h3>
-    </button>
-
-    <button class="category-card" type="button" data-category="Accessories">
-      <img src="images/categories/accessories.jpg" alt="Accessories">
-      <h3>Accessories</h3>
-    </button>
-
-  </div>
-</section>
+      <button class="category-card" type="button" data-category="Accessories">
+        <img src="images/categories/accessories.jpg" alt="Accessories">
+        <h3>Accessories</h3>
+      </button>
+    </div>
+  </section>
 
   <!-- PRODUCTS -->
   <section id="products">
@@ -918,62 +825,59 @@ document.addEventListener("error", function(event) {
     </div>
   </section>
 
+  <!-- MARKETING CONTENT -->
+  <div id="marketing">
+    <section id="companyNews">
+      <div class="section-heading">
+        <h2>Company News</h2>
+        <p>Latest company news and announcements.</p>
+      </div>
+      <div id="companyNewsGrid" class="marketing-grid">
+        <p>Loading company news...</p>
+      </div>
+    </section>
 
-<!-- MARKETING CONTENT -->
+    <section id="brochures">
+      <div class="section-heading">
+        <h2>Product Brochures</h2>
+        <p>View and download product brochures and documents.</p>
+      </div>
+      <div id="brochuresGrid" class="marketing-grid">
+        <p>Loading brochures...</p>
+      </div>
+    </section>
 
-<div id="marketing">
+    <section id="videos">
+      <div class="section-heading">
+        <h2>Videos</h2>
+        <p>Watch product demonstrations and security solution videos.</p>
+      </div>
+      <div id="videosGrid" class="marketing-grid">
+        <p>Loading videos...</p>
+      </div>
+    </section>
 
-  <section id="companyNews">
-    <div class="section-heading">
-      <h2>Company News</h2>
-      <p>Latest company news and announcements.</p>
-    </div>
-    <div id="companyNewsGrid" class="marketing-grid">
-      <p>Loading company news...</p>
-    </div>
-  </section>
+    <section id="gallery">
+      <div class="section-heading">
+        <h2>Gallery</h2>
+        <p>Explore photos of products, installations and company activities.</p>
+      </div>
+      <div id="galleryGrid" class="marketing-grid">
+        <p>Loading gallery...</p>
+      </div>
+    </section>
 
-  <section id="brochures">
-    <div class="section-heading">
-      <h2>Product Brochures</h2>
-      <p>View and download product brochures and documents.</p>
-    </div>
-    <div id="brochuresGrid" class="marketing-grid">
-      <p>Loading brochures...</p>
-    </div>
-  </section>
+    <section id="printPress">
+      <div class="section-heading">
+        <h2>Print & Press</h2>
+        <p>Company publications, press releases and media resources.</p>
+      </div>
+      <div id="printPressGrid" class="marketing-grid">
+        <p>Loading Print & Press content...</p>
+      </div>
+    </section>
+  </div>
 
-  <section id="videos">
-    <div class="section-heading">
-      <h2>Videos</h2>
-      <p>Watch product demonstrations and security solution videos.</p>
-    </div>
-    <div id="videosGrid" class="marketing-grid">
-      <p>Loading videos...</p>
-    </div>
-  </section>
-
-  <section id="gallery">
-    <div class="section-heading">
-      <h2>Gallery</h2>
-      <p>Explore photos of products, installations and company activities.</p>
-    </div>
-    <div id="galleryGrid" class="marketing-grid">
-      <p>Loading gallery...</p>
-    </div>
-  </section>
-
-  <section id="printPress">
-    <div class="section-heading">
-      <h2>Print & Press</h2>
-      <p>Company publications, press releases and media resources.</p>
-    </div>
-    <div id="printPressGrid" class="marketing-grid">
-      <p>Loading Print & Press content...</p>
-    </div>
-  </section>
-
-</div>
   <!-- MARKETING MEDIA VIEWER -->
   <div id="marketingViewer" class="marketing-viewer"
     role="dialog" aria-modal="true" aria-label="Media viewer">
@@ -1019,7 +923,7 @@ document.addEventListener("error", function(event) {
     <div class="section-heading">
       <h2>Partner Connect</h2>
       <p>
-        Interested in working with RB Tech Solution?
+        Interested in working with Intello Electric?
         Contact us to discuss business and partnership opportunities.
       </p>
       <a href="inquiry.html">Become a Partner</a>
@@ -1038,7 +942,7 @@ document.addEventListener("error", function(event) {
   <!-- CTA -->
   <section class="newsletter-section">
     <h2>Need a Security Solution?</h2>
-    <p>Contact RB Tech Solution for CCTV cameras and complete security solutions.</p>
+    <p>Contact Intello Electric for computer, CCTV cameras and complete security solutions.</p>
     <a href="inquiry.html">Send Inquiry Today</a>
   </section>
 
@@ -1047,51 +951,55 @@ document.addEventListener("error", function(event) {
     <div class="footer-grid">
 
       <div>
-        <h3>RB TECH SOLUTION</h3>
+        <h3>INTELLO ELECTRIC</h3>
         <p>
-          CCTV & Security Systems. Providing security products
-          and surveillance solutions for homes, offices and businesses.
+          Computer and CCTV Sales and Services.
+          Providing computer, CCTV products and security solutions
+          for homes, offices and businesses.
         </p>
+
         <p style="margin-top:12px;">
           Phone / WhatsApp:
-          <a href="https://wa.me/919663116089" target="_blank" rel="noopener">
-            +91 96631 16089
+          <a href="https://wa.me/919448735433" target="_blank" rel="noopener">
+            +91 94487 35433
           </a>
         </p>
-        <p>Email: <a href="mailto:ajayhasda623@gmail.com">ajayhasda623@gmail.com</a></p>
-       <p>Address: Mangalore, Karnataka, India</p>
 
+        <p>
+          Email:
+          <a href="mailto:intelloelectric@gmail.com">intelloelectric@gmail.com</a>
+        </p>
 
-<div class="contact-detail-item">
-  <strong>Address</strong>
-  Mangalore, Karnataka, India
-</div>
+        <div class="contact-detail-item">
+          <strong>Address</strong>
+          Mangalore, Karnataka, India
+        </div>
 
-<div class="contact-detail-item">
-  <strong>Customer Location</strong>
-  <a href="https://www.google.com/maps?q=12.9898889,74.8312778&z=17"
-     target="_blank" rel="noopener">
-    📍 Get Directions on Google Maps
-  </a>
-</div>
+        <div class="contact-detail-item">
+          <strong>Customer Location</strong>
+          <a href="https://www.google.com/maps?q=12.9898889,74.8312778&z=17"
+            target="_blank" rel="noopener">
+            📍 Get Directions on Google Maps
+          </a>
+        </div>
 
-<div class="intello-location-map">
-  <iframe
-    src="https://maps.google.com/maps?q=12.9898889,74.8312778&z=17&output=embed"
-    width="100%"
-    height="300"
-    style="border:0;"
-    allowfullscreen
-    loading="lazy"
-    referrerpolicy="no-referrer-when-downgrade">
-  </iframe>
-</div>
+        <div class="intello-location-map">
+          <iframe
+            src="https://maps.google.com/maps?q=12.9898889,74.8312778&z=17&output=embed"
+            width="100%"
+            height="300"
+            style="border:0;"
+            allowfullscreen
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
 
-<div class="contact-detail-item">
-  <strong>Business Hours</strong>
-  Please contact us by phone or WhatsApp for assistance.
-</div>
-
+        <div class="contact-detail-item">
+          <strong>Business Hours</strong>
+          Please contact us by phone or WhatsApp for assistance.
+        </div>
+      </div>
 
       <div>
         <h3>Products</h3>
@@ -1126,15 +1034,15 @@ document.addEventListener("error", function(event) {
     </div>
 
     <div class="footer-bottom">
-      <p>© <span id="footerYear">2026</span> RB Tech Solution. All Rights Reserved.</p>
+      <p>© <span id="footerYear">2026</span> Intello Electric. All Rights Reserved.</p>
     </div>
   </footer>
 
   <!-- WHATSAPP FLOATING BUTTON -->
   <a class="whatsapp-float"
-    href="https://wa.me/919663116089"
+    href="https://wa.me/919448735433"
     target="_blank" rel="noopener"
-    aria-label="Contact RB Tech Solution on WhatsApp">☎</a>
+    aria-label="Contact Intello Electric on WhatsApp">☎</a>
 
   <!-- PRODUCT DETAILS MODAL -->
   <div id="productModal" role="dialog" aria-modal="true" aria-label="Product details">
@@ -1143,91 +1051,86 @@ document.addEventListener("error", function(event) {
     </div>
   </div>
 
- 
-<!-- CONTACT POPUP -->
-<div id="contactPopup" class="contact-popup"
-  role="dialog" aria-modal="true" aria-labelledby="contactPopupTitle">
+  <!-- CONTACT POPUP -->
+  <div id="contactPopup" class="contact-popup"
+    role="dialog" aria-modal="true" aria-labelledby="contactPopupTitle">
 
-  <div class="contact-popup-box">
+    <div class="contact-popup-box">
+      <button type="button" id="closeContactPopup"
+        class="contact-close" aria-label="Close Contact Popup">×</button>
 
-    <button type="button" id="closeContactPopup"
-      class="contact-close" aria-label="Close Contact Popup">×</button>
+      <div class="contact-popup-header">
+        <h2 id="contactPopupTitle">Have queries, doubts or suggestions?</h2>
+        <p>We would love to hear from you. Please contact us.</p>
+      </div>
 
-    <div class="contact-popup-header">
-      <h2 id="contactPopupTitle">Have queries, doubts or suggestions?</h2>
-      <p>We would love to hear from you. Please contact us.</p>
-    </div>
+      <div class="contact-popup-layout">
+        <div class="contact-details-box">
+          <h3>Contact Details</h3>
 
-    <div class="contact-popup-layout">
+          <div class="contact-detail-item">
+            <strong>Company</strong>
+            Intello Electric
+          </div>
 
-      <div class="contact-details-box">
-        <h3>Contact Details</h3>
+          <div class="contact-detail-item">
+            <strong>Business</strong>
+            Computer and CCTV Sales and Services
+          </div>
 
-        <div class="contact-detail-item">
-          <strong>Company</strong>
-          Intello Electric
+          <div class="contact-detail-item">
+            <strong>Contact Person</strong>
+            Ajay Hasda
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>Phone / WhatsApp</strong>
+            <a href="https://wa.me/919448735433"
+              target="_blank" rel="noopener">
+              +91 94487 35433
+            </a>
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>E-mail</strong>
+            <a href="mailto:intelloelectric@gmail.com">
+              intelloelectric@gmail.com
+            </a>
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>Address</strong>
+            Mangalore, Karnataka, India
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>Customer Location</strong>
+            <a href="https://www.google.com/maps?q=12.9898889,74.8312778&z=17"
+              target="_blank" rel="noopener">
+              📍 Get Directions on Google Maps
+            </a>
+          </div>
+
+          <div class="intello-location-map">
+            <iframe
+              src="https://maps.google.com/maps?q=12.9898889,74.8312778&z=17&output=embed"
+              width="100%"
+              height="300"
+              style="border:0;"
+              allowfullscreen
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>Business Hours</strong>
+            Please contact us by phone or WhatsApp for assistance.
+          </div>
         </div>
-
-        <div class="contact-detail-item">
-          <strong>Business</strong>
-          Computer and CCTV Sales and Services
-        </div>
-
-        <div class="contact-detail-item">
-          <strong>Contact Person</strong>
-          Ajay Hasda
-        </div>
-
-        <div class="contact-detail-item">
-          <strong>Phone / WhatsApp</strong>
-          <a href="https://wa.me/919448735433"
-             target="_blank" rel="noopener">
-            +91 94487 35433
-          </a>
-        </div>
-
-        <div class="contact-detail-item">
-          <strong>E-mail</strong>
-          <a href="mailto:intelloelectric@gmail.com">
-            intelloelectric@gmail.com
-          </a>
-        </div>
-
-        <div class="contact-detail-item">
-          <strong>Address</strong>
-          Mangalore, Karnataka, India
-        </div>
-
-        <div class="contact-detail-item">
-          <strong>Customer Location</strong>
-          <a href="https://www.google.com/maps?q=12.9898889,74.8312778&z=17"
-             target="_blank" rel="noopener">
-            📍 Get Directions on Google Maps
-          </a>
-        </div>
-
-        <div class="intello-location-map">
-          <iframe
-            src="https://maps.google.com/maps?q=12.9898889,74.8312778&z=17&output=embed"
-            width="100%"
-            height="300"
-            style="border:0;"
-            allowfullscreen
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade">
-          </iframe>
-        </div>
-
-        <div class="contact-detail-item">
-          <strong>Business Hours</strong>
-          Please contact us by phone or WhatsApp for assistance.
-        </div>
-
       </div>
     </div>
   </div>
-</div>
-
 
   <!-- CONTACT POPUP JAVASCRIPT -->
   <script>
@@ -1243,10 +1146,8 @@ document.addEventListener("error", function(event) {
         if (event) event.preventDefault();
 
         previousFocus = document.activeElement;
-
         popup.classList.add("active");
         document.body.style.overflow = "hidden";
-
         closeButton.focus();
       }
 
@@ -1265,17 +1166,12 @@ document.addEventListener("error", function(event) {
 
       closeButton.addEventListener("click", closePopup);
 
-      popup.addEventListener("click", function (event) {
-        if (event.target === popup) {
-          closePopup();
-        }
+      popup.addEventListener("click", function(event) {
+        if (event.target === popup) closePopup();
       });
 
-      document.addEventListener("keydown", function (event) {
-        if (
-          event.key === "Escape" &&
-          popup.classList.contains("active")
-        ) {
+      document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && popup.classList.contains("active")) {
           closePopup();
         }
       });
@@ -1287,14 +1183,14 @@ document.addEventListener("error", function(event) {
     const menuToggle = document.getElementById("menuToggle");
     const mainNav = document.getElementById("mainNav");
 
-    menuToggle?.addEventListener("click", function () {
+    menuToggle?.addEventListener("click", function() {
       const isOpen = mainNav.classList.toggle("active");
       menuToggle.setAttribute("aria-expanded", String(isOpen));
       menuToggle.textContent = isOpen ? "✕" : "☰";
     });
 
     document.querySelectorAll(".dropdown-toggle").forEach(link => {
-      link.addEventListener("click", function (event) {
+      link.addEventListener("click", function(event) {
         if (window.innerWidth <= 768) {
           event.preventDefault();
 
@@ -1336,9 +1232,9 @@ document.addEventListener("error", function(event) {
     }
   </script>
 
-  <!-- CALCULATE AVAILABLE HERO SCREEN HEIGHT -->
+  <!-- HERO HEIGHT CALCULATION -->
   <script>
-    (function () {
+    (function() {
       const hero = document.querySelector(".hero-section");
       const topStrip = document.querySelector(".top-strip");
       const header = document.querySelector(".site-header");
@@ -1354,217 +1250,213 @@ document.addEventListener("error", function(event) {
           ? header.getBoundingClientRect().height
           : 0;
 
-        const availableHeight = Math.max(
-          300,
-          window.innerHeight - stripHeight - headerHeight
-        );
+        const totalHeaderHeight = stripHeight + headerHeight;
 
         hero.style.setProperty(
           "--site-header-height",
-          (window.innerHeight - availableHeight) + "px"
+          totalHeaderHeight + "px"
         );
-
-        hero.style.height = availableHeight + "px";
       }
 
       updateHeroHeight();
-
       window.addEventListener("resize", updateHeroHeight);
 
-      window.addEventListener("orientationchange", function () {
+      window.addEventListener("orientationchange", function() {
         setTimeout(updateHeroHeight, 150);
       });
     })();
   </script>
 
-<!-- INTELLO ELECTRIC DOMAIN BRANDING -->
-<script>
-(function () {
-  const hostname = window.location.hostname
-    .toLowerCase()
-    .replace(/^www\./, "");
+  <!-- INTELLO ELECTRIC BRANDING -->
+  <script>
+    (function() {
+      const brand = "INTELLO ELECTRIC";
+      const tagline = "COMPUTER AND CCTV SALES AND SERVICES";
+      const phone = "+91 94487 35433";
+      const phoneNumber = "919448735433";
+      const email = "intelloelectric@gmail.com";
+      const whatsapp = "https://wa.me/" + phoneNumber;
+      const logo = "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-solution-camera-pluse/main/images/products/intello-logo.png";
 
-  const params = new URLSearchParams(window.location.search);
+      document.title =
+        "Intello Electric | Computer and CCTV Sales & Services";
 
-  const isIntello =
-    hostname === "intelloelectric.com" ||
-    params.get("tenant") === "intelloelectric";
+      const description = document.querySelector('meta[name="description"]');
+      if (description) {
+        description.content =
+          "Intello Electric - Computer and CCTV sales and services in Mangalore, Karnataka.";
+      }
 
-  if (!isIntello) return;
+      const keywords = document.querySelector('meta[name="keywords"]');
+      if (keywords) {
+        keywords.content =
+          "Intello Electric, Computer Sales, CCTV Camera, CCTV Services, Mangalore";
+      }
 
-  const brand = "INTELLO ELECTRIC";
-  const tagline = "COMPUTER AND CCTV SALES AND SERVICES";
-  const phone = "+91 9448735433";
-  const phoneNumber = "919448735433";
-  const email = "intelloelectric@gmail.com";
-  const logo = "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-solution-camera-pluse/main/images/products/intello-logo.png";
-  const whatsapp = "https://wa.me/" + phoneNumber;
+      const author = document.querySelector('meta[name="author"]');
+      if (author) author.content = brand;
 
-  // SEO DETAILS
-  document.title = brand + " | Computer and CCTV Sales and Services";
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.href = "https://intelloelectric.com/";
 
-  const description = document.querySelector('meta[name="description"]');
-  if (description) {
-    description.content =
-      "Intello Electric - Computer and CCTV sales and services in Mangalore, Karnataka.";
-  }
+      const logoImage = document.querySelector("#siteBrandLogo");
+      if (logoImage) {
+        logoImage.src = logo;
+        logoImage.alt = brand + " Logo";
+      }
 
-  const keywords = document.querySelector('meta[name="keywords"]');
-  if (keywords) {
-    keywords.content =
-      "Intello Electric, Computer Sales, CCTV Camera, CCTV Services, Mangalore";
-  }
+      const heading = document.querySelector("#siteBrandName");
+      if (heading) heading.textContent = brand;
 
-  const author = document.querySelector('meta[name="author"]');
-  if (author) author.content = brand;
+      const taglineElement = document.querySelector("#siteBrandTagline");
+      if (taglineElement) taglineElement.textContent = tagline;
 
-  const canonical = document.querySelector('link[rel="canonical"]');
-  if (canonical) canonical.href = "https://intelloelectric.com/";
+      const topPhone = document.querySelector(".top-strip a");
+      if (topPhone) {
+        topPhone.href = "tel:+" + phoneNumber;
+        topPhone.textContent = phone;
+      }
 
-  // HEADER LOGO AND NAME
-  const brandLink = document.querySelector(".brand");
+      const heroImage = document.querySelector(".hero-static-image");
+      if (heroImage) heroImage.alt = brand;
 
-  if (brandLink) {
-    const logoImage = brandLink.querySelector("img");
-    const heading = brandLink.querySelector("h1");
-    const taglineElement = brandLink.querySelector("span");
+      const footer = document.querySelector(".site-footer");
 
-    if (logoImage) {
-      logoImage.src = logo;
-      logoImage.alt = brand + " Logo";
-      logoImage.style.display = "block";
-    }
+      if (footer) {
+        const footerHeading = footer.querySelector(
+          ".footer-grid > div:first-child h3"
+        );
+        if (footerHeading) footerHeading.textContent = brand;
 
-    if (heading) heading.textContent = brand;
-    if (taglineElement) taglineElement.textContent = tagline;
-  }
+        const footerLinks = footer.querySelectorAll(
+          '.footer-grid a[href^="https://wa.me/"]'
+        );
 
-  // TOP PHONE NUMBER
-  const topPhone = document.querySelector(".top-strip a");
+        footerLinks.forEach(link => {
+          link.href = whatsapp;
+          link.textContent = phone;
+        });
 
-  if (topPhone) {
-    topPhone.href = "tel:+" + phoneNumber;
-    topPhone.textContent = phone;
-  }
+        const footerEmail = footer.querySelector(
+          '.footer-grid a[href^="mailto:"]'
+        );
 
-  // HERO IMAGE ALT
-  const heroImage = document.querySelector(".hero-static-image");
-  if (heroImage) heroImage.alt = brand;
+        if (footerEmail) {
+          footerEmail.href = "mailto:" + email;
+          footerEmail.textContent = email;
+        }
 
-  // PARTNER SECTION
-  const partnerText = document.querySelector("#partner .section-heading p");
-  if (partnerText) {
-    partnerText.textContent =
-      "Interested in working with " + brand +
-      "? Contact us to discuss business and partnership opportunities.";
-  }
+        const copyright = footer.querySelector(".footer-bottom p");
 
-  // CTA SECTION
-  const ctaText = document.querySelector(".newsletter-section p");
-  if (ctaText) {
-    ctaText.textContent =
-      "Contact " + brand +
-      " for computer, CCTV cameras and complete security solutions.";
-  }
+        if (copyright) {
+          copyright.innerHTML =
+            '© <span id="footerYear">' +
+            new Date().getFullYear() +
+            "</span> " + brand + ". All Rights Reserved.";
+        }
+      }
 
-  // FOOTER BRANDING
-  const footer = document.querySelector(".site-footer");
+      const floatingWhatsApp = document.querySelector(".whatsapp-float");
 
-  if (footer) {
-    const footerHeading = footer.querySelector(".footer-grid > div:first-child h3");
-    if (footerHeading) footerHeading.textContent = brand;
+      if (floatingWhatsApp) {
+        floatingWhatsApp.href = whatsapp;
+        floatingWhatsApp.setAttribute(
+          "aria-label",
+          "Contact " + brand + " on WhatsApp"
+        );
+      }
 
-    const footerDescription =
-      footer.querySelector(".footer-grid > div:first-child > p");
+      const contactItems = document.querySelectorAll(
+        "#contactPopup .contact-detail-item"
+      );
 
-    if (footerDescription) {
-      footerDescription.textContent =
-        tagline + ". Providing computer, CCTV products and services.";
-    }
+      if (contactItems.length >= 8) {
+        contactItems[0].innerHTML =
+          "<strong>Company</strong>" + brand;
 
-    const footerLinks = footer.querySelectorAll(
-      '.footer-grid a[href^="https://wa.me/"]'
-    );
+        contactItems[1].innerHTML =
+          "<strong>Business</strong>" + tagline;
 
-    footerLinks.forEach(link => {
-      link.href = whatsapp;
-      link.textContent = phone;
-    });
+        contactItems[2].innerHTML =
+          "<strong>Contact Person</strong>Ajay Hasda";
 
-    const footerEmail = footer.querySelector(
-      '.footer-grid a[href^="mailto:"]'
-    );
+        contactItems[3].innerHTML =
+          '<strong>Phone / WhatsApp</strong><a href="' +
+          whatsapp + '" target="_blank" rel="noopener">' +
+          phone + "</a>";
 
-    if (footerEmail) {
-      footerEmail.href = "mailto:" + email;
-      footerEmail.textContent = email;
-    }
+        contactItems[4].innerHTML =
+          '<strong>E-mail</strong><a href="mailto:' +
+          email + '">' + email + "</a>";
 
-    const copyright = footer.querySelector(".footer-bottom p");
+        contactItems[5].innerHTML =
+          "<strong>Address</strong>Mangalore, Karnataka, India";
+      }
 
-    if (copyright) {
-      copyright.innerHTML =
-        '© <span id="footerYear">' +
-        new Date().getFullYear() +
-        "</span> " + brand + ". All Rights Reserved.";
-    }
-  }
+      const popupDescription = document.querySelector(
+        "#contactPopup .contact-popup-header p"
+      );
 
-  // FLOATING WHATSAPP BUTTON
-  const floatingWhatsApp = document.querySelector(".whatsapp-float");
+      if (popupDescription) {
+        popupDescription.textContent =
+          "Contact " + brand + " for enquiries and assistance.";
+      }
 
-  if (floatingWhatsApp) {
-    floatingWhatsApp.href = whatsapp;
-    floatingWhatsApp.setAttribute(
-      "aria-label",
-      "Contact " + brand + " on WhatsApp"
-    );
-  }
+      const favicon = document.querySelector('link[rel="icon"]');
+      if (favicon) favicon.href = "images/products/intello-favicon.png";
 
-    // CONTACT POPUP DETAILS
-  const contactItems = document.querySelectorAll(
-    "#contactPopup .contact-detail-item"
-  );
+      // Update any remaining legacy text in visible page content.
+      const replacements = [
+        ["RB TECH SOLUTION", "INTELLO ELECTRIC"],
+        ["RB Tech Solution", "Intello Electric"],
+        ["RB TECH", "INTELLO ELECTRIC"],
+        ["RB Tech", "Intello Electric"],
+        ["CCTV & SECURITY SYSTEMS", tagline],
+        ["CCTV & Security Systems", "Computer and CCTV Sales and Services"],
+        ["+91 96631 16089", phone],
+        ["96631 16089", phone],
+        ["9663116089", phoneNumber],
+        ["ajayhasda623@gmail.com", email]
+      ];
 
- if (contactItems.length >= 8) {
-  contactItems[0].innerHTML =
-    "<strong>Company</strong>" + brand;
+      function updateText(root) {
+        const walker = document.createTreeWalker(
+          root,
+          NodeFilter.SHOW_TEXT
+        );
 
-  contactItems[1].innerHTML =
-    "<strong>Business</strong>" + tagline;
+        let node;
 
-  contactItems[2].innerHTML =
-    "<strong>Contact Person</strong>Ajay Hasda";
+        while ((node = walker.nextNode())) {
+          let value = node.nodeValue;
 
-  contactItems[3].innerHTML =
-    '<strong>Phone / WhatsApp</strong><a href="' +
-    whatsapp + '" target="_blank" rel="noopener">' +
-    phone + "</a>";
+          replacements.forEach(([oldText, newText]) => {
+            value = value.split(oldText).join(newText);
+          });
 
-  contactItems[4].innerHTML =
-    '<strong>E-mail</strong><a href="mailto:' +
-    email + '">' + email + "</a>";
+          if (value !== node.nodeValue) {
+            node.nodeValue = value;
+          }
+        }
+      }
 
-  contactItems[5].innerHTML =
-    "<strong>Address</strong>Mangalore, Karnataka, India";
-}
-  const popupDescription = document.querySelector(
-    "#contactPopup .contact-popup-header p"
-  );
+      updateText(document.body);
 
-  if (popupDescription) {
-    popupDescription.textContent =
-      "Contact " + brand + " for enquiries and assistance.";
-  }
+      document.querySelectorAll("a[href^='tel:']").forEach(link => {
+        link.href = "tel:+" + phoneNumber;
+      });
 
-  // FAVICON
-  const favicon = document.querySelector('link[rel="icon"]');
-  if (favicon) favicon.href = logo;
+      document.querySelectorAll("a[href*='wa.me/']").forEach(link => {
+        link.href = whatsapp;
+      });
 
-  console.log("Intello Electric branding activated.");
-})();
-</script>
-<!-- END INTELLO ELECTRIC DOMAIN BRANDING -->
+      document.querySelectorAll("a[href^='mailto:']").forEach(link => {
+        link.href = "mailto:" + email;
+      });
+
+      console.log("Intello Electric branding activated.");
+    })();
+  </script>
 
   <!-- EXISTING APP JAVASCRIPT -->
   <script type="module" src="app.js"></script>
@@ -1572,167 +1464,5 @@ document.addEventListener("error", function(event) {
   <!-- PUBLIC MARKETING JAVASCRIPT -->
   <script type="module" src="marketing.js"></script>
 
-<style>
-/* Both header sections transparent */
-.top-strip,
-.site-header,
-.header-inner {
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-/* Keep header content above hero media */
-.top-strip,
-.site-header {
-  position: relative !important;
-  z-index: 1000 !important;
-}
-
-
-/* HERO SLIDER - FULL WIDTH, REDUCED HEIGHT */
-.hero-section {
-  margin-top: calc(-1 * var(--site-header-height, 0px)) !important;
-  width: 100% !important;
-  height: 65vh !important;
-  height: 65svh !important;
-  min-height: 300px !important;
-  position: relative !important;
-  z-index: 0 !important;
-}
-.intello-location-map {
-  width: 100%;
-  margin-top: 15px;
-  overflow: hidden;
-  border-radius: 10px;
-}
-
-.intello-location-map iframe {
-  display: block;
-  width: 100%;
-  height: 300px;
-  border: 0;
-}
-
-@media (max-width: 600px) {
-  .intello-location-map iframe {
-    height: 250px;
-  }
-}
-</style>
-
-<style>
-/* MAIN NAVIGATION - WHITE */
-.site-header #mainNav > a,
-.site-header #mainNav > .nav-dropdown > .dropdown-toggle {
-color: #ffffff !important;
--webkit-text-fill-color: #ffffff !important;
-font-weight: 700 !important;
-text-shadow: 1px 2px 5px #000000 !important;
-}
-
-/* ALL DROPDOWN CONTENT - BLACK */
-.site-header #mainNav .mega-menu,
-.site-header #mainNav .mega-menu *,
-.site-header #mainNav .dropdown-menu,
-.site-header #mainNav .dropdown-menu * {
-color: #000000 !important;
--webkit-text-fill-color: #000000 !important;
-text-shadow: none !important;
-}
-
-/* DROPDOWN HOVER - GREEN */
-.site-header #mainNav .mega-menu a:hover,
-.site-header #mainNav .dropdown-menu a:hover {
-color: #08a045 !important;
--webkit-text-fill-color: #08a045 !important;
-}
-/* HEADER CONTENT MOVE UP */
-.site-header .header-inner {
-  transform: translateY(-12px);
-}
-</style>
-  
-<!-- INTELLO ELECTRIC VISIBLE BRANDING -->
-<script>
-(function () {
-  const host = location.hostname
-    .toLowerCase()
-    .replace(/^www\./, "");
-
-  if (host !== "intelloelectric.com") return;
-
-  const replacements = [
-    ["RB TECH SOLUTION", "INTELLO ELECTRIC"],
-    ["RB Tech Solution", "Intello Electric"],
-    ["RB TECH", "INTELLO ELECTRIC"],
-    ["RB Tech", "Intello Electric"],
-    ["CCTV & SECURITY SYSTEMS",
-     "COMPUTER AND CCTV SALES AND SERVICES"],
-    ["CCTV & Security Systems",
-     "Computer and CCTV Sales and Services"],
-    ["+91 96631 16089", "+91 9448735433"],
-    ["96631 16089", "94487 73543"],
-    ["9663116089", "9448735433"],
-    ["ajayhasda623@gmail.com",
-     "intelloelectric@gmail.com"]
-  ];
-
-  function updateText(root) {
-    const walker = document.createTreeWalker(
-      root,
-      NodeFilter.SHOW_TEXT
-    );
-
-    let node;
-
-    while ((node = walker.nextNode())) {
-      let value = node.nodeValue;
-
-      replacements.forEach(([oldText, newText]) => {
-        value = value.split(oldText).join(newText);
-      });
-
-      if (value !== node.nodeValue) {
-        node.nodeValue = value;
-      }
-    }
-  }
-
-  function updateBranding() {
-    updateText(document.body);
-
-    document.title =
-      "Intello Electric | Computer and CCTV Sales & Services";
-
-    document.querySelectorAll("a[href^='tel:']")
-      .forEach(a => {
-        a.href = "tel:+919448735433";
-      });
-
-    document.querySelectorAll("a[href*='wa.me/']")
-      .forEach(a => {
-        a.href = "https://wa.me/919448735433";
-      });
-
-    document.querySelectorAll("a[href^='mailto:']")
-      .forEach(a => {
-        a.href = "mailto:intelloelectric@gmail.com";
-      });
-  }
-
-  updateBranding();
-
-  const observer = new MutationObserver(() => {
-    updateBranding();
-  });
-
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
-
-})();
-</script>
 </body>
 </html>
