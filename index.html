@@ -1181,9 +1181,13 @@ document.addEventListener("error", function(event) {
         </div>
 
         <div class="contact-detail-item">
-          <strong>Address</strong>
-          Mangalore, Karnataka, India
-          <div class="contact-detail-item">
+          
+<div class="contact-detail-item">
+  <strong>Address</strong>
+  Mangalore, Karnataka, India
+</div>
+
+<div class="contact-detail-item">
   <strong>Customer Location</strong>
   <a href="https://www.google.com/maps?q=12.9898889,74.8312778&z=17"
      target="_blank" rel="noopener">
@@ -1198,19 +1202,16 @@ document.addEventListener("error", function(event) {
     height="300"
     style="border:0;"
     allowfullscreen
-    loading="lazy">
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade">
   </iframe>
 </div>
 
-        <div class="contact-detail-item">
-          <strong>Business Hours</strong>
-          Please contact us by phone or WhatsApp for assistance.
-        </div>
-
-      </div>
-    </div>
-  </div>
+<div class="contact-detail-item">
+  <strong>Business Hours</strong>
+  Please contact us by phone or WhatsApp for assistance.
 </div>
+
   <!-- CONTACT POPUP JAVASCRIPT -->
   <script>
     (function () {
@@ -1508,25 +1509,28 @@ document.addEventListener("error", function(event) {
     "#contactPopup .contact-detail-item"
   );
 
-  if (contactItems.length >= 8) {
-    contactItems[0].innerHTML =
-      "<strong>Company</strong>" + brand;
+ if (contactItems.length >= 8) {
+  contactItems[0].innerHTML =
+    "<strong>Company</strong>" + brand;
 
-    contactItems[2].innerHTML =
-      "<strong>Business</strong>" + tagline;
+  contactItems[1].innerHTML =
+    "<strong>Business</strong>" + tagline;
 
-    contactItems[4].innerHTML =
-      '<strong>Phone / WhatsApp</strong><a href="' +
-      whatsapp + '" target="_blank" rel="noopener">' +
-      phone + "</a>";
+  contactItems[2].innerHTML =
+    "<strong>Contact Person</strong>Ajay Hasda";
 
-    contactItems[5].innerHTML =
-      '<strong>E-mail</strong><a href="mailto:' +
-      email + '">' + email + "</a>";
+  contactItems[3].innerHTML =
+    '<strong>Phone / WhatsApp</strong><a href="' +
+    whatsapp + '" target="_blank" rel="noopener">' +
+    phone + "</a>";
 
-    contactItems[6].innerHTML =
-      "<strong>Address</strong>Mangalore, Karnataka, India";
-  }
+  contactItems[4].innerHTML =
+    '<strong>E-mail</strong><a href="mailto:' +
+    email + '">' + email + "</a>";
+
+  contactItems[5].innerHTML =
+    "<strong>Address</strong>Mangalore, Karnataka, India";
+}
   const popupDescription = document.querySelector(
     "#contactPopup .contact-popup-header p"
   );
