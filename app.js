@@ -330,6 +330,30 @@ function addProductDetailsStyles() {
   style.id = "rbProductDetailsStyles";
 
   style.textContent = `
+  /* PRODUCT IMAGE - SHOW FULL UPLOADED PHOTO */
+#productGrid .product-image,
+#trendingGrid .product-image {
+  width: 100%;
+  height: 230px;
+  padding: 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+#productGrid .product-image img,
+#trendingGrid .product-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  object-position: center center;
+}
     #productModal{display:none;position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.78);padding:18px;overflow-y:auto;align-items:flex-start;justify-content:center}
     #productModal.active{display:flex!important}
     #productModal #modalContent{position:relative;width:100%;max-width:1250px;margin:15px auto;padding:28px;background:#fff;color:#202b35;border-radius:8px;box-sizing:border-box;font-family:Arial,sans-serif}
