@@ -185,7 +185,7 @@ function checkSubscription(customer) {
 ===================================== */
 
 async function loadCustomer(user) {
-  showMessage(loginMessage, "Customer account verify ho raha hai...");
+  showMessage(loginMessage, "Customer account verify ...");
 
   try {
     const customer = await getCustomerByUid(user.uid);
@@ -209,7 +209,14 @@ async function loadCustomer(user) {
       $("businessTitle").textContent =
         customer.businessName || "Customer Admin Panel";
     }
+const adminBrandName = $("adminBrandName");
 
+if (adminBrandName) {
+  adminBrandName.textContent =
+    customer.id === "intelloelectric"
+      ? "INTELLO ELECTRIC"
+      : (customer.businessName || "Customer Admin");
+}
     const subscription = checkSubscription(customer);
 
     if ($("subscriptionStatus")) {
