@@ -330,71 +330,375 @@ function addProductDetailsStyles() {
   style.id = "rbProductDetailsStyles";
 
   style.textContent = `
-  /* PRODUCT IMAGE - SHOW FULL UPLOADED PHOTO */
-#productGrid .product-image,
-#trendingGrid .product-image {
-  width: 100%;
-  height: 230px;
-  padding: 12px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: #ffffff;
-}
+    /* PRODUCT IMAGE - SHOW FULL UPLOADED PHOTO */
+    #productGrid .product-image,
+    #trendingGrid .product-image {
+      width: 100%;
+      height: 230px;
+      padding: 12px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #ffffff;
+    }
 
-#productGrid .product-image img,
-#trendingGrid .product-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain !important;
-  object-position: center center;
-}
-    #productModal{display:none;position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.78);padding:18px;overflow-y:auto;align-items:flex-start;justify-content:center}
-    #productModal.active{display:flex!important}
-    #productModal #modalContent{position:relative;width:100%;max-width:1250px;margin:15px auto;padding:28px;background:#fff;color:#202b35;border-radius:8px;box-sizing:border-box;font-family:Arial,sans-serif}
-    .rb-detail-header{border-bottom:3px solid #13a6b5;padding-bottom:15px;margin-bottom:22px}
-    .rb-detail-brand{color:#087b91;font-size:13px;font-weight:800;letter-spacing:1.5px}
-    .rb-detail-header h2{margin:8px 0;font-size:25px;color:#172b3a}
-    .rb-detail-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:25px;align-items:start}
-    .rb-detail-main,.rb-rfi-column{min-width:0}
-    .rb-detail-product{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start;margin-bottom:25px}
-    .rb-detail-photo{background:#f6f8fa;border:1px solid #e2e8ee;padding:15px;text-align:center}
-    .rb-detail-photo img{width:100%;height:210px;object-fit:contain}
-    .rb-detail-summary h3{color:#172b3a;font-size:21px;margin:0 0 12px}
-    .rb-detail-summary p{line-height:1.6;font-size:14px;margin:8px 0}
-    .rb-detail-section{margin-top:24px}
-    .rb-detail-section h3{color:#fff;background:#087f95;padding:12px 15px;margin:0;font-size:16px}
-    .rb-detail-description{line-height:1.7;padding:14px;background:#f7f9fb;border:1px solid #e3e9ee}
-    .rb-detail-features{padding:15px 15px 15px 35px;line-height:1.8;border:1px solid #e3e9ee;margin:0}
-    .rb-spec-table{width:100%;border-collapse:collapse;font-size:13px}
-    .rb-spec-table th,.rb-spec-table td{border:1px solid #dce3e9;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
-    .rb-spec-table th{width:36%;background:#f0f4f7;color:#263746;font-weight:700}
-    .rb-spec-table tr:nth-child(even) td{background:#fafcfd}
-    .rb-rfi-column{border:1px solid #dce3e9;background:#f8fafc;padding:18px;border-top:4px solid #087f95}
-    .rb-rfi-heading{color:#173447;font-size:20px;font-weight:800;margin:0 0 6px}
-    .rb-rfi-subtitle{color:#647381;font-size:13px;line-height:1.5;margin-bottom:17px}
-    .rb-rfi-form label{display:block;font-size:13px;font-weight:700;color:#263746;margin:12px 0 6px}
-    .rb-rfi-form input,.rb-rfi-form select,.rb-rfi-form textarea{display:block;width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5df;border-radius:3px;background:#fff;color:#263746;font-size:14px;outline:none}
-    .rb-rfi-form textarea{min-height:95px;resize:vertical}
-    .rb-phone-row{display:grid;grid-template-columns:105px 1fr;gap:7px}
-    .rb-rfi-privacy{display:flex;gap:9px;align-items:flex-start;margin:15px 0;font-size:12px;line-height:1.5;color:#4b5965}
-    .rb-rfi-privacy input{width:auto;margin-top:3px}
-    .rb-rfi-captcha{background:#edf3f6;border:1px solid #d7e0e6;padding:12px;margin:12px 0}
-    .rb-rfi-captcha strong{display:block;margin-bottom:8px;color:#263746}
-    .rb-rfi-submit,.rb-rfi-whatsapp{display:block;width:100%;padding:13px;border:0;border-radius:3px;cursor:pointer;font-size:14px;font-weight:800;margin-top:10px}
-    .rb-rfi-submit{color:#fff;background:#087f95}.rb-rfi-submit:disabled{opacity:.6;cursor:wait}
-    .rb-rfi-whatsapp{background:#159447;color:#fff}
-    .rb-detail-brochure{display:inline-block;margin-top:15px;color:#087f95;font-weight:700}
-    #modalClose{position:absolute;top:10px;right:13px;z-index:5;border:0;background:#172b3a;color:#fff;border-radius:50%;width:35px;height:35px;font-size:25px;line-height:30px;cursor:pointer}
-    .rb-detail-actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
-    .rb-detail-actions button{padding:11px 16px;border:0;background:#087f95;color:#fff;cursor:pointer;border-radius:3px;font-weight:700}
-    @media(max-width:850px){#productModal #modalContent{padding:20px 14px}.rb-detail-layout{grid-template-columns:1fr}.rb-rfi-column{order:2}}
-    @media(max-width:520px){#productModal{padding:5px}#productModal #modalContent{margin:5px auto;padding:17px 11px}.rb-detail-product{grid-template-columns:1fr}.rb-detail-photo img{height:190px}.rb-detail-header h2{font-size:20px;padding-right:25px}.rb-spec-table{font-size:12px}.rb-spec-table th,.rb-spec-table td{padding:8px 6px}}
+    #productGrid .product-image img,
+    #trendingGrid .product-image img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain !important;
+      object-position: center center;
+    }
+
+    /* PRODUCT DETAILS MODAL */
+    #productModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99990;
+      background: rgba(0,0,0,.78);
+      padding: 18px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    #productModal.active {
+      display: flex !important;
+    }
+
+    #productModal #modalContent {
+      position: relative;
+      width: 100%;
+      max-width: 1250px;
+      margin: 15px auto;
+      padding: 28px;
+      background: #fff;
+      color: #202b35;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    .rb-detail-header {
+      border-bottom: 3px solid #13a6b5;
+      padding-bottom: 15px;
+      margin-bottom: 22px;
+    }
+
+    .rb-detail-brand {
+      color: #087b91;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .rb-detail-header h2 {
+      margin: 8px 0;
+      font-size: 25px;
+      color: #172b3a;
+    }
+
+    .rb-detail-layout {
+      display: grid;
+      grid-template-columns: minmax(0,1.25fr) minmax(300px,.75fr);
+      gap: 25px;
+      align-items: start;
+    }
+
+    .rb-detail-main,
+    .rb-rfi-column {
+      min-width: 0;
+    }
+
+    .rb-detail-product {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 22px;
+      align-items: start;
+      margin-bottom: 25px;
+    }
+
+    .rb-detail-photo {
+      background: #f6f8fa;
+      border: 1px solid #e2e8ee;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .rb-detail-photo img {
+      width: 100%;
+      height: 210px;
+      object-fit: contain;
+    }
+
+    .rb-detail-summary h3 {
+      color: #172b3a;
+      font-size: 21px;
+      margin: 0 0 12px;
+    }
+
+    .rb-detail-summary p {
+      line-height: 1.6;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .rb-detail-section {
+      margin-top: 24px;
+    }
+
+    .rb-detail-section h3 {
+      color: #fff;
+      background: #087f95;
+      padding: 12px 15px;
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .rb-detail-description {
+      line-height: 1.7;
+      padding: 14px;
+      background: #f7f9fb;
+      border: 1px solid #e3e9ee;
+    }
+
+    .rb-detail-features {
+      padding: 15px 15px 15px 35px;
+      line-height: 1.8;
+      border: 1px solid #e3e9ee;
+      margin: 0;
+    }
+
+    .rb-spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .rb-spec-table th,
+    .rb-spec-table td {
+      border: 1px solid #dce3e9;
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    .rb-spec-table th {
+      width: 36%;
+      background: #f0f4f7;
+      color: #263746;
+      font-weight: 700;
+    }
+
+    .rb-spec-table tr:nth-child(even) td {
+      background: #fafcfd;
+    }
+
+    .rb-rfi-column {
+      border: 1px solid #dce3e9;
+      background: #f8fafc;
+      padding: 18px;
+      border-top: 4px solid #087f95;
+    }
+
+    .rb-rfi-heading {
+      color: #173447;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+
+    .rb-rfi-subtitle {
+      color: #647381;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 17px;
+    }
+
+    .rb-rfi-form label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #263746;
+      margin: 12px 0 6px;
+    }
+
+    .rb-rfi-form input,
+    .rb-rfi-form select,
+    .rb-rfi-form textarea {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      border: 1px solid #cbd5df;
+      border-radius: 3px;
+      background: #fff;
+      color: #263746;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .rb-rfi-form textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    .rb-phone-row {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      gap: 7px;
+    }
+
+    .rb-rfi-privacy {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      margin: 15px 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #4b5965;
+    }
+
+    .rb-rfi-privacy input {
+      width: auto;
+      margin-top: 3px;
+    }
+
+    .rb-rfi-captcha {
+      background: #edf3f6;
+      border: 1px solid #d7e0e6;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    .rb-rfi-captcha strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #263746;
+    }
+
+    .rb-rfi-submit,
+    .rb-rfi-whatsapp {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+
+    .rb-rfi-submit {
+      color: #fff;
+      background: #087f95;
+    }
+
+    .rb-rfi-submit:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .rb-rfi-whatsapp {
+      background: #159447;
+      color: #fff;
+    }
+
+    .rb-detail-brochure {
+      display: inline-block;
+      margin-top: 15px;
+      color: #087f95;
+      font-weight: 700;
+    }
+
+    #modalClose {
+      position: absolute;
+      top: 10px;
+      right: 13px;
+      z-index: 5;
+      border: 0;
+      background: #172b3a;
+      color: #fff;
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      font-size: 25px;
+      line-height: 30px;
+      cursor: pointer;
+    }
+
+    .rb-detail-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .rb-detail-actions button {
+      padding: 11px 16px;
+      border: 0;
+      background: #087f95;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    @media(max-width:850px) {
+      #productModal #modalContent {
+        padding: 20px 14px;
+      }
+
+      .rb-detail-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .rb-rfi-column {
+        order: 2;
+      }
+    }
+
+    @media(max-width:520px) {
+      #productModal {
+        padding: 5px;
+      }
+
+      #productModal #modalContent {
+        margin: 5px auto;
+        padding: 17px 11px;
+      }
+
+      .rb-detail-product {
+        grid-template-columns: 1fr;
+      }
+
+      .rb-detail-photo img {
+        height: 190px;
+      }
+
+      .rb-detail-header h2 {
+        font-size: 20px;
+        padding-right: 25px;
+      }
+
+      .rb-spec-table {
+        font-size: 12px;
+      }
+
+      .rb-spec-table th,
+      .rb-spec-table td {
+        padding: 8px 6px;
+      }
+    }
   `;
 
   document.head.appendChild(style);
