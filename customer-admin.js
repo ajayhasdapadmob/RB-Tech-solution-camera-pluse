@@ -184,8 +184,9 @@ function checkSubscription(customer) {
    LOAD CUSTOMER
 ===================================== */
 
+
 async function loadCustomer(user) {
-  showMessage(loginMessage, "Customer account verify ...");
+  showMessage(loginMessage, "Customer account verify ho raha hai...");
 
   try {
     const customer = await getCustomerByUid(user.uid);
@@ -197,47 +198,33 @@ async function loadCustomer(user) {
     currentUser = user;
     currentCustomer = customer;
 
+    // Welcome name
     if ($("customerName")) {
-      $("customerName").textContent =
+      $("customerName").textContent = (
         customer.businessName ||
         customer.ownerName ||
         user.email ||
-        "Customer";
+        "Customer"
+      ).toUpperCase();
     }
 
-   if ($("businessTitle")) {
-  $("businessTitle").textContent =
-    customer.id === "intelloelectric"
-      ? "Fayaz"
-      : customer.businessName || "Customer Admin Panel";
-}
+    // Header business name
+    if ($("adminBrandName")) {
+      $("adminBrandName").textContent =
+        customer.id === "intelloelectric"
+          ? "INTELLO ELECTRIC"
+          : customer.businessName || "Customer Admin";
+    }
 
-const adminBrandName = $("adminBrandName");
+    // Header subtitle
+    if ($("businessTitle")) {
+      $("businessTitle").textContent =
+        customer.id === "intelloelectric"
+          ? "Fayaz"
+          : customer.businessName || "Customer Admin Panel";
+    }
 
-if (adminBrandName) {
-  adminBrandName.textContent =
-    customer.id === "intelloelectric"
-      ? "INTELLO ELECTRIC"
-      : customer.businessName || "Customer Admin";
-}
-
-if ($("customerName")) {
-  $("customerName").textContent =
-    (
-      customer.businessName ||
-      customer.ownerName ||
-      user.email ||
-      "Customer"
-    ).toUpperCase();
-}
-const adminBrandName = $("adminBrandName");
-
-if (adminBrandName) {
-  adminBrandName.textContent =
-    customer.id === "intelloelectric"
-      ? "INTELLO ELECTRIC"
-      : (customer.businessName || "Customer Admin");
-}
+    // Subscription
     const subscription = checkSubscription(customer);
 
     if ($("subscriptionStatus")) {
