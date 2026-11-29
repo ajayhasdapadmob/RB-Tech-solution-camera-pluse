@@ -1278,47 +1278,62 @@ async function sendEnquiryEmail(data) {
   return result;
 }
 
+
 /* ================= SAVE ENQUIRY ================= */
 async function saveEnquiry(data) {
-  if (!currentTenantId || !["legacy", "customer"].includes(currentWebsiteMode)) {
+  if (
+    !currentTenantId ||
+    !["legacy", "customer"].includes(currentWebsiteMode)
+  ) {
     throw new Error("Customer website identify nahi hua.");
   }
 
-  // Customer UID must be available
-  const customerUid = currentTenant?.uid;
+  const tenantUid = String(
+    currentTenant?.uid || ""
+  ).trim();
 
-  if (currentWebsiteMode === "customer" && !customerUid) {
+  // UID must match customers/{customerId}.uid
+  if (!tenantUid) {
     console.error("Tenant UID missing:", {
       currentTenantId,
+      currentWebsiteMode,
       currentTenant
     });
 
     throw new Error(
-      "Customer UID missing. Website tenant information load nahi hua."
+      "Customer UID missing. Please check website tenant configuration."
     );
   }
 
-  const enquiry = {
+  const enquiryPayload = {
     ...data,
     customerId: currentTenantId,
-    customerUid: customerUid || "",
+    customerUid: tenantUid,
     status: "new",
     read: false,
     source: "website-inquiry",
     createdAt: serverTimestamp()
   };
 
-  console.log("Enquiry data:", {
-    customerId: enquiry.customerId,
-    customerUid: enquiry.customerUid,
-    type: enquiry.type,
-    source: enquiry.source
+  console.log("Enquiry payload check:", {
+    customerId: enquiryPayload.customerId,
+    customerUid: enquiryPayload.customerUid,
+    type: enquiryPayload.type,
+    phone: enquiryPayload.phone,
+    privacyAccepted: enquiryPayload.privacyAccepted
   });
 
-  await addDoc(collection(db, "enquiries"), enquiry);
+  await addDoc(
+    collection(db, "enquiries"),
+    enquiryPayload
+  );
 
-  console.log("Enquiry saved successfully:", currentTenantId);
+  console.log(
+    "Enquiry saved successfully:",
+    currentTenantId
+  );
 }
+
 
 /* ================= PRODUCT RFI SUBMISSION ================= */
 
