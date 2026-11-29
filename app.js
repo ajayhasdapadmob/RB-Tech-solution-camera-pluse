@@ -16,6 +16,8 @@ let captchaAnswer = null;
 const LEGACY_WHATSAPP_NUMBER = "919663116089";
 const INTELLO_WHATSAPP_NUMBER = "919448735433";
 const INTELLO_EMAIL = "intelloelectric@gmail.com";
+const MEDIA_API_BASE =
+  "https://rb-tech-media-api.ajayhasda623.workers.dev";
 const INTELLO_LOGO = "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-solution-camera-pluse/main/images/products/intello-logo.png";
 const DEFAULT_IMAGE = "https://ajayhasdapadmob.github.io/RB-Tech-solution-camera-pluse/images/products/jaise%20camera-01.jpg.png";
 
@@ -1236,7 +1238,45 @@ function whatsappProduct(productId) {
     "noopener"
   );
 }
+/* ================= EMAIL NOTIFICATION ================= */
 
+async function sendEnquiryEmail(data) {
+  const response = await fetch(
+    `${MEDIA_API_BASE}/send-enquiry`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        company: data.company || "",
+        message: data.message || "",
+        productName: data.productName,
+        productModel: data.productModel || ""
+      })
+    }
+  );
+
+  let result = {};
+
+  try {
+    result = await response.json();
+  } catch (error) {
+    result = {};
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      result.message || result.error || "Email notification failed."
+    );
+  }
+
+  console.log("Enquiry email notification sent:", result);
+  return result;
+}
 /* ================= SAVE ENQUIRY ================= */
 async function saveEnquiry(data) {
   if (!currentTenantId || !["legacy", "customer"].includes(currentWebsiteMode)) {
@@ -1259,6 +1299,7 @@ async function saveEnquiry(data) {
 }
 
 /* ================= PRODUCT RFI SUBMISSION ================= */
+
 async function submitProductRFI(event) {
   event.preventDefault();
 
@@ -1275,14 +1316,18 @@ async function submitProductRFI(event) {
     return;
   }
 
-  const phone = String(formData.get("phone") || "").replace(/\D/g, "");
+  const phone = String(
+    formData.get("phone") || ""
+  ).replace(/\D/g, "");
 
   if (phone.length < 6 || phone.length > 15) {
     showMessage("Please enter a valid phone number.", "error");
     return;
   }
 
-  const submitButton = form.querySelector('button[type="submit"]');
+  const submitButton = form.querySelector(
+    'button[type="submit"]'
+  );
 
   if (submitButton) {
     submitButton.disabled = true;
@@ -1290,27 +1335,64 @@ async function submitProductRFI(event) {
   }
 
   try {
-    await saveEnquiry({
+    const enquiryData = {
       type: "Product RFI",
-      name: String(formData.get("name") || "").trim(),
-      email: String(formData.get("email") || "").trim(),
-      countryCode: formData.get("countryCode") || "+91",
-      phone: `${formData.get("countryCode") || "+91"} ${phone}`,
-      company: String(formData.get("company") || "").trim(),
-      message: String(formData.get("message") || "").trim(),
-      productName: currentProduct ? getProductName(currentProduct) : "",
-      productModel: currentProduct?.model || "",
-      customerProductId: currentProduct?.id || "",
-      privacyAccepted: true
-    });
 
-    showMessage("Your enquiry has been submitted successfully.", "success");
+      name: String(formData.get("name") || "").trim(),
+
+      email: String(formData.get("email") || "").trim(),
+
+      countryCode: formData.get("countryCode") || "+91",
+
+      phone: `${formData.get("countryCode") || "+91"} ${phone}`,
+
+      company: String(formData.get("company") || "").trim(),
+
+      message: String(formData.get("message") || "").trim(),
+
+      productName: currentProduct
+        ? getProductName(currentProduct)
+        : "",
+
+      productModel: currentProduct?.model || "",
+
+      customerProductId: currentProduct?.id || "",
+
+      privacyAccepted: true
+    };
+
+    // STEP 1: Save enquiry in Firestore
+    await saveEnquiry(enquiryData);
+
+    // STEP 2: Send email notification
+    try {
+      if (currentWebsiteMode === "customer") {
+        await sendEnquiryEmail(enquiryData);
+      }
+    } catch (emailError) {
+      // Email failure will NOT cancel the saved enquiry.
+      console.error(
+        "Email notification error:",
+        emailError
+      );
+    }
+
+    // STEP 3: Show success
+    showMessage(
+      "Your enquiry has been submitted successfully.",
+      "success"
+    );
+
     form.reset();
     closeProductModal();
 
   } catch (error) {
     console.error("RFI submission error:", error);
-    showMessage("Unable to submit enquiry. Please try WhatsApp.", "error");
+
+    showMessage(
+      "Unable to submit enquiry. Please try WhatsApp.",
+      "error"
+    );
 
   } finally {
     if (submitButton) {
@@ -1319,7 +1401,6 @@ async function submitProductRFI(event) {
     }
   }
 }
-
 /* ================= GENERAL WEBSITE FORM ================= */
 function setupWebsiteInquiryForm() {
   const form = document.getElementById("websiteInquiryForm");
