@@ -2185,64 +2185,30 @@ transform: translateX(-50%) !important;
   font-weight: 700;
 }
 
-/* =========================================
-   HERO SLIDER - SHOW COMPLETE IMAGE
-   NO CROPPING - KEEP SLIDE ANIMATION
-========================================= */
 
-#heroMarketingSlider {
-  width: 100% !important;
-  height: 500px !important;
-  min-height: 500px !important;
-  position: relative !important;
-  overflow: hidden !important;
-  background: #ffffff !important;
-}
+/* HERO SLIDER - IMAGE FULL, VIDEO ORIGINAL */
 
 #heroMarketingSlider .hero-marketing-slide {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   overflow: hidden !important;
-  background: #ffffff !important;
 }
 
-#heroMarketingSlider .hero-marketing-slide img,
-#heroMarketingSlider .hero-marketing-slide video {
+/* Only images */
+#heroMarketingSlider .hero-marketing-slide img {
   position: relative !important;
   top: auto !important;
   left: auto !important;
   transform: none !important;
-
-  display: block !important;
   width: 100% !important;
   height: 100% !important;
-
   max-width: 100% !important;
   max-height: 100% !important;
-
   object-fit: contain !important;
   object-position: center center !important;
-
   padding: 10px !important;
   margin: 0 auto !important;
-  background: #ffffff !important;
 }
 
-@media (max-width: 768px) {
-  #heroMarketingSlider {
-    height: 300px !important;
-    min-height: 300px !important;
-  }
-}
-
-@media (max-width: 420px) {
-  #heroMarketingSlider {
-    height: 240px !important;
-    min-height: 240px !important;
-  }
-}
+/* Video CSS unchanged */
