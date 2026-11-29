@@ -485,6 +485,8 @@ function marketingFormHTML() {
   `;
 }
 
+
+
 /* ==========================================
    MARKETING LIST HTML
 ========================================== */
@@ -512,41 +514,84 @@ function marketingListHTML() {
           item.description || item.content || ""
         );
 
-        const image = marketingSafeURL(
-          item.thumbnailUrl || item.mediaUrl
-        );
+        const mediaURL = marketingSafeURL(item.mediaUrl);
+        const thumbnailURL = marketingSafeURL(item.thumbnailUrl);
+
+        const isVideo =
+          item.resourceType === "video" ||
+          item.type === "videos";
+
+        const isPDF =
+          item.resourceType === "raw";
+
+        let previewHTML = "";
+
+        if (isVideo) {
+          if (thumbnailURL) {
+            previewHTML = `
+              <img
+                src="${marketingEscape(thumbnailURL)}"
+                alt="${title}"
+                style="
+                  width:100%;
+                  height:160px;
+                  object-fit:cover;
+                  border-radius:7px
+                "
+              >
+            `;
+          } else if (mediaURL) {
+            previewHTML = `
+              <video
+                src="${marketingEscape(mediaURL)}"
+                muted
+                playsinline
+                preload="metadata"
+                controls
+                style="
+                  width:100%;
+                  height:160px;
+                  object-fit:contain;
+                  background:#111;
+                  border-radius:7px
+                "
+              ></video>
+            `;
+          }
+        } else if (!isPDF && (thumbnailURL || mediaURL)) {
+          previewHTML = `
+            <img
+              src="${marketingEscape(thumbnailURL || mediaURL)}"
+              alt="${title}"
+              style="
+                width:100%;
+                height:160px;
+                object-fit:cover;
+                border-radius:7px
+              "
+            >
+          `;
+        }
+
+        if (!previewHTML) {
+          previewHTML = `
+            <div style="
+              height:100px;
+              background:#e8f2eb;
+              display:grid;
+              place-items:center;
+              font-size:32px
+            ">
+              ${isVideo ? "▶" : isPDF ? "📄" : "📰"}
+            </div>
+          `;
+        }
 
         return `
           <article class="card"
             style="padding:15px;overflow:hidden">
 
-            ${
-              image && item.resourceType !== "raw"
-                ? `
-                  <img
-                    src="${marketingEscape(image)}"
-                    alt="${title}"
-                    style="width:100%;height:160px;object-fit:cover;border-radius:7px"
-                  >
-                `
-                : `
-                  <div style="
-                    height:100px;
-                    background:#e8f2eb;
-                    display:grid;
-                    place-items:center;
-                    font-size:32px
-                  ">
-                    ${
-                      item.resourceType === "video"
-                        ? "▶"
-                        : item.resourceType === "raw"
-                          ? "📄"
-                          : "📰"
-                    }
-                  </div>
-                `
-            }
+            ${previewHTML}
 
             <h3>${title}</h3>
 
@@ -561,21 +606,21 @@ function marketingListHTML() {
 
             <button
               type="button"
-              data-view-marketing="${item.id}"
+              data-view-marketing="${marketingEscape(item.id)}"
             >
               View
             </button>
 
             <button
               type="button"
-              data-edit-marketing="${item.id}"
+              data-edit-marketing="${marketingEscape(item.id)}"
             >
               Edit
             </button>
 
             <button
               type="button"
-              data-delete-marketing="${item.id}"
+              data-delete-marketing="${marketingEscape(item.id)}"
               style="background:#dc2626"
             >
               Delete
@@ -588,6 +633,7 @@ function marketingListHTML() {
     </div>
   `;
 }
+
 
 /* ==========================================
    RENDER MARKETING ADMIN
