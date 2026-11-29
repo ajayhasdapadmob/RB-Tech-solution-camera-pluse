@@ -1277,25 +1277,47 @@ async function sendEnquiryEmail(data) {
   console.log("Enquiry email notification sent:", result);
   return result;
 }
+
 /* ================= SAVE ENQUIRY ================= */
 async function saveEnquiry(data) {
   if (!currentTenantId || !["legacy", "customer"].includes(currentWebsiteMode)) {
+    throw new Error("Customer website identify nahi hua.");
+  }
+
+  // Customer UID must be available
+  const customerUid = currentTenant?.uid;
+
+  if (currentWebsiteMode === "customer" && !customerUid) {
+    console.error("Tenant UID missing:", {
+      currentTenantId,
+      currentTenant
+    });
+
     throw new Error(
-      "Customer website identify nahi hua. Please contact the website administrator."
+      "Customer UID missing. Website tenant information load nahi hua."
     );
   }
 
-  await addDoc(collection(db, "enquiries"), {
+  const enquiry = {
     ...data,
     customerId: currentTenantId,
-    customerUid: currentTenant?.uid || "",
+    customerUid: customerUid || "",
     status: "new",
     read: false,
     source: "website-inquiry",
     createdAt: serverTimestamp()
+  };
+
+  console.log("Enquiry data:", {
+    customerId: enquiry.customerId,
+    customerUid: enquiry.customerUid,
+    type: enquiry.type,
+    source: enquiry.source
   });
 
-  console.log("Enquiry saved for customer:", currentTenantId);
+  await addDoc(collection(db, "enquiries"), enquiry);
+
+  console.log("Enquiry saved successfully:", currentTenantId);
 }
 
 /* ================= PRODUCT RFI SUBMISSION ================= */
