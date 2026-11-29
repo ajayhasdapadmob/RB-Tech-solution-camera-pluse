@@ -1301,7 +1301,10 @@
       }
 
       const heading = document.querySelector("#siteBrandName");
-      if (heading) heading.textContent = "INTELLO ELECTRIC";
+      if (heading) {
+  heading.textContent = "INTELLO ELECTRIC";
+  heading.style.textTransform = "uppercase";
+}
 
       const taglineElement = document.querySelector("#siteBrandTagline");
       if (taglineElement) taglineElement.textContent = tagline;
