@@ -274,12 +274,12 @@ export async function onRequest(context) {
     // Active subscription: public website allowed
     return context.next();
 
+  
   } catch (error) {
     console.error("Website subscription check failed:", error);
 
-    // Verification error par public website ko fail closed rakhein
     return blockedPage(
-      "We are temporarily unable to verify this website. Please try again later."
+      "Your subscription may have expired, or we are unable to verify its status. Please contact the administrator to renew your subscription and restore website access."
     );
   }
 }
