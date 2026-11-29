@@ -205,10 +205,31 @@ async function loadCustomer(user) {
         "Customer";
     }
 
-    if ($("businessTitle")) {
-      $("businessTitle").textContent =
-        customer.businessName || "Customer Admin Panel";
-    }
+   if ($("businessTitle")) {
+  $("businessTitle").textContent =
+    customer.id === "intelloelectric"
+      ? "Fayaz"
+      : customer.businessName || "Customer Admin Panel";
+}
+
+const adminBrandName = $("adminBrandName");
+
+if (adminBrandName) {
+  adminBrandName.textContent =
+    customer.id === "intelloelectric"
+      ? "INTELLO ELECTRIC"
+      : customer.businessName || "Customer Admin";
+}
+
+if ($("customerName")) {
+  $("customerName").textContent =
+    (
+      customer.businessName ||
+      customer.ownerName ||
+      user.email ||
+      "Customer"
+    ).toUpperCase();
+}
 const adminBrandName = $("adminBrandName");
 
 if (adminBrandName) {
