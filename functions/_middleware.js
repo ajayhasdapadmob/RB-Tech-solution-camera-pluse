@@ -293,13 +293,14 @@ export async function onRequest(context) {
     return context.next();
 
   
- } catch (error) {
-  console.error("Website subscription check failed:", {
-    message: error?.message,
-    stack: error?.stack
-  });
+   } catch (error) {
+    console.error("Website subscription check failed:", {
+      message: error?.message,
+      stack: error?.stack
+    });
 
-  return blockedPage(
-    "We are temporarily unable to verify this website. Please contact the administrator."
-  );
+    return blockedPage(
+      "We are temporarily unable to verify this website. Please contact the administrator."
+    );
+  }
 }
