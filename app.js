@@ -216,13 +216,13 @@ function applyTenantBranding() {
     link.textContent = email;
   });
 
-  const tagline = document.getElementById("siteBrandTagline");
+  
+const tagline = document.getElementById("siteBrandTagline");
 
-  if (tagline) {
-    tagline.textContent = isIntello
-      ? "ELECTRICAL AND SECURITY SOLUTIONS"
-      : "COMPUTER AND CCTV SALES AND SERVICES";
-  }
+if (tagline) {
+  tagline.textContent = "COMPUTER AND CCTV SALES AND SERVICES";
+}
+
 
   replaceTenantText();
 }
