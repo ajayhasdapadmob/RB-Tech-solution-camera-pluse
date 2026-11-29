@@ -37,29 +37,25 @@
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      color: white;
-      text-decoration: none;
-      min-width: 0;
-    }
+  display: flex;
+  align-items: center;
+  color: white;
+  text-decoration: none;
+}
 
-    .brand-logo {
-      width: 68px;
-      height: 60px;
-      object-fit: contain;
-      flex-shrink: 0;
-      display: block;
-    }
+.brand-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
 
-    .brand-info {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 5px;
-      min-width: 0;
-    }
+.brand-logo {
+  width: 220px;
+  height: 100px;
+  object-fit: contain;
+  display: block;
+}
 
     .brand-name {
       display: block;
@@ -358,23 +354,23 @@
 
 <body>
 
-  <header class="inquiry-header">
-    <div class="brand">
+  
+<header class="inquiry-header">
+  <div class="brand">
+    <div class="brand-info">
       <img
         class="brand-logo"
         src="https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-solution-camera-pluse/main/images/products/intello-logo.png"
         alt="Intello Electric Logo"
       >
 
-      <div class="brand-info">
-        <strong class="brand-name">INTELLO ELECTRIC</strong>
-        <small class="brand-tagline">COMPUTER AND CCTV SALES AND SERVICES</small>
-        <small class="brand-phone">+91 9448735433</small>
-      </div>
+      <small class="brand-phone">+91 9448735433</small>
     </div>
+  </div>
 
-    <a class="back-home" href="index.html">← Back to Home</a>
-  </header>
+  <a class="back-home" href="index.html">← Back to Home</a>
+</header>
+
 
   <section class="inquiry-hero">
     <h1>Product Inquiry</h1>
