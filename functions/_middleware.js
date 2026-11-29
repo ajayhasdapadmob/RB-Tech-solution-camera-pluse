@@ -112,11 +112,19 @@ async function getAccessToken(account) {
     })
   });
 
-  const result = await response.json();
+ const result = await response.json();
 
-  if (!response.ok || !result.access_token) {
-    throw new Error("Firebase authentication failed");
-  }
+if (!response.ok || !result.access_token) {
+  console.error("Firebase Auth Error:", {
+    status: response.status,
+    error: result.error,
+    description: result.error_description
+  });
+
+  throw new Error(
+    `Firebase authentication failed: HTTP ${response.status}`
+  );
+}
 
   return result.access_token;
 }
@@ -134,8 +142,18 @@ async function getDocument(path, token) {
   if (response.status === 404) return null;
 
   if (!response.ok) {
-    throw new Error("Firestore request failed");
-  }
+  const errorText = await response.text();
+
+  console.error("Firestore Error:", {
+    status: response.status,
+    path,
+    response: errorText.slice(0, 1000)
+  });
+
+  throw new Error(
+    `Firestore request failed: HTTP ${response.status}`
+  );
+}
 
   return response.json();
 }
@@ -275,11 +293,13 @@ export async function onRequest(context) {
     return context.next();
 
   
-  } catch (error) {
-    console.error("Website subscription check failed:", error);
+ } catch (error) {
+  console.error("Website subscription check failed:", {
+    message: error?.message,
+    stack: error?.stack
+  });
 
-    return blockedPage(
-      "Your subscription may have expired, or we are unable to verify its status. Please contact the administrator to renew your subscription and restore website access."
-    );
-  }
+  return blockedPage(
+    "We are temporarily unable to verify this website. Please contact the administrator."
+  );
 }
