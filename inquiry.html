@@ -4,9 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Product Inquiry | Intello Electric</title>
+
   <meta name="description" content="Contact Intello Electric for computer, CCTV, electrical products and services.">
   <meta name="theme-color" content="#071b2b">
+
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -17,7 +20,9 @@
       --text: #243746;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -37,54 +42,37 @@
     }
 
     .brand {
-  display: flex;
-  align-items: center;
-  color: white;
-  text-decoration: none;
-}
-
-.brand-info {
-  display: flex !important;
-  flex-direction: column;
-  align-items: center;
-  width: max-content;
-  gap: 0px;
-}
-
-.brand-logo {
-  width: 320px !important;
-  height: 140px !important;
-  max-width: none !important;
-  object-fit: contain;
-  display: block;
-  flex-shrink: 0;
-}
-
-    .brand-name {
-      display: block;
+      display: flex;
+      align-items: center;
       color: white;
-      font-size: 23px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      line-height: 1.3;
+      text-decoration: none;
     }
 
-    .brand-tagline {
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: max-content;
+      gap: 0;
+    }
+
+    .brand-logo {
+      width: 320px;
+      height: 140px;
+      max-width: none;
+      object-fit: contain;
       display: block;
-      color: var(--cyan);
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.4;
+      flex-shrink: 0;
     }
 
     .brand-phone {
-  margin-top: -3px;
-  display: block;
-  color: white;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
-}
+      margin-top: -3px;
+      display: block;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
 
     .back-home {
       color: white;
@@ -132,7 +120,9 @@
       box-shadow: 0 12px 40px rgba(7, 27, 43, 0.12);
     }
 
-    .form-heading { margin-bottom: 25px; }
+    .form-heading {
+      margin-bottom: 25px;
+    }
 
     .form-heading h2 {
       color: var(--navy);
@@ -158,7 +148,9 @@
       gap: 8px;
     }
 
-    .form-group.full { grid-column: 1 / -1; }
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
 
     .form-group label {
       font-size: 14px;
@@ -192,7 +184,9 @@
       resize: vertical;
     }
 
-    .required { color: #e33b3b; }
+    .required {
+      color: #e33b3b;
+    }
 
     .privacy-row {
       display: flex;
@@ -204,7 +198,9 @@
       color: #596c78;
     }
 
-    .privacy-row input { margin-top: 3px; }
+    .privacy-row input {
+      margin-top: 3px;
+    }
 
     .submit-btn {
       width: 100%;
@@ -278,19 +274,20 @@
       text-decoration: none;
       overflow-wrap: anywhere;
     }
-  /* LOCATION MAP - SAME CARD SIZE */
-.location-box {
-  padding: 12px 17px !important;
-}
 
-.location-map {
-  display: block;
-  width: 100%;
-  height: 42px;
-  border: 0;
-  border-radius: 6px;
-  margin-top: 5px;
-}
+    .location-box {
+      padding: 12px 17px !important;
+    }
+
+    .location-map {
+      display: block;
+      width: 100%;
+      height: 42px;
+      border: 0;
+      border-radius: 6px;
+      margin-top: 5px;
+    }
+
     .inquiry-footer {
       background: var(--navy);
       color: #d8e5eb;
@@ -316,37 +313,49 @@
       }
 
       .brand-logo {
-  width: 250px !important;
-  height: 115px !important;
-}
+        width: 250px;
+        height: 115px;
+      }
 
-      .brand-name { font-size: 18px; }
-      .brand-tagline { font-size: 10px; }
-      .brand-phone { font-size: 12px; }
+      .brand-phone {
+        font-size: 12px;
+      }
 
       .back-home {
         font-size: 12px;
         padding: 9px 11px;
       }
 
-      .inquiry-card { padding: 22px 17px; }
+      .inquiry-card {
+        padding: 22px 17px;
+      }
 
-      .form-grid { grid-template-columns: 1fr; }
-      .form-group.full { grid-column: auto; }
-      .contact-details { grid-template-columns: 1fr; }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
 
-      .inquiry-hero { padding: 42px 18px 65px; }
+      .form-group.full {
+        grid-column: auto;
+      }
+
+      .contact-details {
+        grid-template-columns: 1fr;
+      }
+
+      .inquiry-hero {
+        padding: 42px 18px 65px;
+      }
     }
 
     @media (max-width: 380px) {
       .brand-logo {
-  width: 220px !important;
-  height: 100px !important;
-}
+        width: 220px;
+        height: 100px;
+      }
 
-      .brand-name { font-size: 16px; }
-      .brand-tagline { font-size: 9px; }
-      .brand-phone { font-size: 12px; }
+      .brand-phone {
+        font-size: 12px;
+      }
 
       .back-home {
         font-size: 11px;
@@ -358,10 +367,11 @@
 
 <body>
 
-  
 <header class="inquiry-header">
+
   <div class="brand">
     <div class="brand-info">
+
       <img
         class="brand-logo"
         src="https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-solution-camera-pluse/main/images/products/intello-logo.png"
@@ -369,398 +379,687 @@
       >
 
       <small class="brand-phone">+91 9448735433</small>
+
     </div>
   </div>
 
   <a class="back-home" href="index.html">← Back to Home</a>
+
 </header>
 
+<section class="inquiry-hero">
 
-  <section class="inquiry-hero">
-    <h1>Product Inquiry</h1>
-    <p>
-      Looking for products or services?
-      Share your requirements and our team will get in touch with you.
-    </p>
-  </section>
+  <h1>Product Inquiry</h1>
 
-  <main class="inquiry-wrapper">
-    <section class="inquiry-card">
+  <p>
+    Looking for products or services?
+    Share your requirements and our team will get in touch with you.
+  </p>
 
-      <div class="form-heading">
-        <h2>Send Your Inquiry</h2>
-        <p>
-          Fill in the details below.
-          Fields marked with * are required.
-        </p>
-      </div>
+</section>
 
-      <form id="websiteInquiryForm">
+<main class="inquiry-wrapper">
 
-        <div class="form-grid">
+  <section class="inquiry-card">
 
-          <div class="form-group">
-            <label for="websiteInquiryName">
-              Full Name <span class="required">*</span>
-            </label>
-            <input
-              id="websiteInquiryName"
-              name="name"
-              type="text"
-              placeholder="Enter your full name"
-              required
-              maxlength="100"
-            >
-          </div>
+    <div class="form-heading">
 
-          <div class="form-group">
-            <label for="websiteInquiryMobile">
-              Mobile Number <span class="required">*</span>
-            </label>
-            <input
-              id="websiteInquiryMobile"
-              name="mobile"
-              type="tel"
-              placeholder="Enter mobile number"
-              required
-              maxlength="20"
-            >
-          </div>
+      <h2>Send Your Inquiry</h2>
 
-          <div class="form-group">
-            <label for="websiteInquiryEmail">Email Address</label>
-            <input
-              id="websiteInquiryEmail"
-              name="email"
-              type="email"
-              placeholder="Enter your email"
-              maxlength="150"
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="websiteInquiryCompany">Company / Business Name</label>
-            <input
-              id="websiteInquiryCompany"
-              name="company"
-              type="text"
-              placeholder="Enter company name"
-              maxlength="150"
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="contactCountry">Country</label>
-            <input
-              id="contactCountry"
-              name="country"
-              type="text"
-              value="India"
-              placeholder="Enter country"
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="contactState">State</label>
-            <input
-              id="contactState"
-              name="state"
-              type="text"
-              placeholder="Enter state"
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="contactCity">City</label>
-            <input
-              id="contactCity"
-              name="city"
-              type="text"
-              placeholder="Enter city"
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="contactPincode">PIN Code</label>
-            <input
-              id="contactPincode"
-              name="pincode"
-              type="text"
-              inputmode="numeric"
-              placeholder="Enter PIN code"
-              maxlength="12"
-            >
-          </div>
-
-          <div class="form-group full">
-            <label for="websiteInquiryProduct">
-              Product / Service <span class="required">*</span>
-            </label>
-
-            <select id="websiteInquiryProduct" name="product" required>
-              <option value="">Select product or service</option>
-              <option value="Computer Products">Computer Products</option>
-              <option value="CCTV Cameras">CCTV Cameras</option>
-              <option value="IP Cameras">IP Cameras</option>
-              <option value="DVR">DVR</option>
-              <option value="NVR">NVR</option>
-              <option value="Networking Products">Networking Products</option>
-              <option value="Electrical Products">Electrical Products</option>
-              <option value="Lighting Products">Lighting Products</option>
-              <option value="Wires & Cables">Wires & Cables</option>
-              <option value="Switches & Switchgear">Switches & Switchgear</option>
-              <option value="Electrical Installation">Electrical Installation</option>
-              <option value="Maintenance / Repair">Maintenance / Repair</option>
-              <option value="Other">Other Inquiry</option>
-            </select>
-          </div>
-
-          <div class="form-group full">
-            <label for="websiteInquiryMessage">
-              Your Requirement <span class="required">*</span>
-            </label>
-
-            <textarea
-              id="websiteInquiryMessage"
-              name="message"
-              placeholder="Describe your requirement..."
-              required
-              maxlength="2000"
-            ></textarea>
-          </div>
-
-        </div>
-
-        <div class="privacy-row">
-          <input type="checkbox" id="contactPrivacy" required>
-          <label for="contactPrivacy">
-            I agree to be contacted by Intello Electric regarding my inquiry.
-          </label>
-        </div>
-
-        <button
-          type="submit"
-          class="submit-btn"
-          id="websiteInquirySubmit"
-        >
-          Submit Inquiry →
-        </button>
-
-        <div
-          id="websiteInquiryStatus"
-          class="form-status"
-          role="status"
-          aria-live="polite"
-        ></div>
-
-      </form>
-
-      <div class="contact-details">
-
-        <div class="contact-box">
-          <strong>📞 Phone / WhatsApp</strong>
-          <a
-            href="https://wa.me/919448735433"
-            target="_blank"
-            rel="noopener"
-          >+91 9448735433</a>
-        </div>
-
-        <div class="contact-box">
-          <strong>✉️ Email</strong>
-          <a href="mailto:intelloelectric@gmail.com">
-            intelloelectric@gmail.com
-          </a>
-        </div>
-
-       <div class="contact-box location-box">
-  <strong>📍 Location</strong>
-
-  <iframe
-    class="location-map"
-    src="https://maps.google.com/maps?q=12.9898828,74.8312714&z=17&output=embed"
-    loading="lazy"
-    referrerpolicy="no-referrer-when-downgrade"
-    title="Intello Electric Location Map">
-  </iframe>
-</div>
-
-      </div>
-
-      <p style="text-align:center;font-size:12px;color:#687985;margin-top:22px;">
-        By submitting this form, you agree to our
-        <a class="privacy-link" href="privacy-policy.html">Privacy Policy</a>.
+      <p>
+        Fill in the details below.
+        Fields marked with * are required.
       </p>
 
-    </section>
-  </main>
+    </div>
 
-  <footer class="inquiry-footer">
-    © 2026 Intelloelectric. All Rights Reserved.
-  </footer>
+    <form id="websiteInquiryForm">
 
-  <script type="module">
+      <div class="form-grid">
 
-    import { db } from "./firebase.js";
+        <div class="form-group">
+          <label for="websiteInquiryName">
+            Full Name <span class="required">*</span>
+          </label>
 
-    import {
-      collection,
-      addDoc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+          <input
+            id="websiteInquiryName"
+            name="name"
+            type="text"
+            placeholder="Enter your full name"
+            required
+            maxlength="100"
+          >
+        </div>
 
-    const form = document.getElementById("websiteInquiryForm");
-    const submitButton = document.getElementById("websiteInquirySubmit");
-    const statusBox = document.getElementById("websiteInquiryStatus");
+        <div class="form-group">
+          <label for="websiteInquiryMobile">
+            Mobile Number <span class="required">*</span>
+          </label>
 
-    const CUSTOMER_ID = "intelloelectric";
+          <input
+            id="websiteInquiryMobile"
+            name="mobile"
+            type="tel"
+            placeholder="Enter mobile number"
+            required
+            maxlength="20"
+          >
+        </div>
 
-    function showStatus(message, success = false) {
-      statusBox.textContent = message;
-      statusBox.className =
-        "form-status " + (success ? "success" : "error");
+        <div class="form-group">
+          <label for="websiteInquiryEmail">
+            Email Address <span class="required">*</span>
+          </label>
+
+          <input
+            id="websiteInquiryEmail"
+            name="email"
+            type="email"
+            placeholder="Enter your email"
+            required
+            maxlength="150"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="websiteInquiryCompany">
+            Company / Business Name
+          </label>
+
+          <input
+            id="websiteInquiryCompany"
+            name="company"
+            type="text"
+            placeholder="Enter company name"
+            maxlength="150"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactCountry">Country</label>
+
+          <input
+            id="contactCountry"
+            name="country"
+            type="text"
+            value="India"
+            placeholder="Enter country"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactState">State</label>
+
+          <input
+            id="contactState"
+            name="state"
+            type="text"
+            placeholder="Enter state"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactCity">City</label>
+
+          <input
+            id="contactCity"
+            name="city"
+            type="text"
+            placeholder="Enter city"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactPincode">PIN Code</label>
+
+          <input
+            id="contactPincode"
+            name="pincode"
+            type="text"
+            inputmode="numeric"
+            placeholder="Enter PIN code"
+            maxlength="12"
+          >
+        </div>
+
+        <div class="form-group full">
+          <label for="websiteInquiryProduct">
+            Product / Service <span class="required">*</span>
+          </label>
+
+          <select
+            id="websiteInquiryProduct"
+            name="product"
+            required
+          >
+            <option value="">Select product or service</option>
+            <option value="Computer Products">Computer Products</option>
+            <option value="CCTV Cameras">CCTV Cameras</option>
+            <option value="IP Cameras">IP Cameras</option>
+            <option value="DVR">DVR</option>
+            <option value="NVR">NVR</option>
+            <option value="Networking Products">Networking Products</option>
+            <option value="Electrical Products">Electrical Products</option>
+            <option value="Lighting Products">Lighting Products</option>
+            <option value="Wires & Cables">Wires & Cables</option>
+            <option value="Switches & Switchgear">Switches & Switchgear</option>
+            <option value="Electrical Installation">Electrical Installation</option>
+            <option value="Maintenance / Repair">Maintenance / Repair</option>
+            <option value="Other">Other Inquiry</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label for="websiteInquiryMessage">
+            Your Requirement <span class="required">*</span>
+          </label>
+
+          <textarea
+            id="websiteInquiryMessage"
+            name="message"
+            placeholder="Describe your requirement..."
+            required
+            maxlength="2000"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <div class="privacy-row">
+
+        <input type="checkbox" id="contactPrivacy" required>
+
+        <label for="contactPrivacy">
+          I agree to be contacted by Intello Electric regarding my inquiry.
+        </label>
+
+      </div>
+
+      <button
+        type="submit"
+        class="submit-btn"
+        id="websiteInquirySubmit"
+      >
+        Submit Inquiry →
+      </button>
+
+      <div
+        id="websiteInquiryStatus"
+        class="form-status"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+    </form>
+
+    <div class="contact-details">
+
+      <div class="contact-box">
+
+        <strong>📞 Phone / WhatsApp</strong>
+
+        <a
+          href="https://wa.me/919448735433"
+          target="_blank"
+          rel="noopener"
+        >+91 9448735433</a>
+
+      </div>
+
+      <div class="contact-box">
+
+        <strong>✉️ Email</strong>
+
+        <a href="mailto:intelloelectric@gmail.com">
+          intelloelectric@gmail.com
+        </a>
+
+      </div>
+
+      <div class="contact-box location-box">
+
+        <strong>📍 Location</strong>
+
+        <iframe
+          class="location-map"
+          src="https://maps.google.com/maps?q=12.9898828,74.8312714&z=17&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Intello Electric Location Map"
+        ></iframe>
+
+      </div>
+
+    </div>
+
+    <p style="text-align:center;font-size:12px;color:#687985;margin-top:22px;">
+
+      By submitting this form, you agree to our
+
+      <a class="privacy-link" href="privacy-policy.html">
+        Privacy Policy
+      </a>.
+
+    </p>
+
+  </section>
+
+</main>
+
+<footer class="inquiry-footer">
+  © 2026 Intelloelectric. All Rights Reserved.
+</footer>
+
+<script type="module">
+
+  import { db } from "./firebase.js";
+
+  import {
+    collection,
+    addDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+  import emailjs from "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm";
+
+
+  // =====================================
+  // EMAILJS CONFIGURATION
+  // =====================================
+
+  const EMAILJS_SERVICE_ID = "service_ii8ky5h";
+
+  const ADMIN_TEMPLATE_ID = "template_0kd5sht";
+
+  const CUSTOMER_TEMPLATE_ID = "template_2cu02wh";
+
+  const EMAILJS_PUBLIC_KEY = "DeFcBRpWJkKUpRhjL";
+
+
+  // =====================================
+  // FIREBASE CONFIGURATION
+  // =====================================
+
+  const CUSTOMER_ID = "intelloelectric";
+
+
+  // =====================================
+  // ELEMENTS
+  // =====================================
+
+  const form = document.getElementById("websiteInquiryForm");
+
+  const submitButton = document.getElementById("websiteInquirySubmit");
+
+  const statusBox = document.getElementById("websiteInquiryStatus");
+
+
+  // =====================================
+  // EMAILJS INITIALIZATION
+  // =====================================
+
+  emailjs.init({
+    publicKey: EMAILJS_PUBLIC_KEY
+  });
+
+
+  // =====================================
+  // STATUS MESSAGE
+  // =====================================
+
+  function showStatus(message, success = false) {
+
+    statusBox.textContent = message;
+
+    statusBox.className =
+      "form-status " + (success ? "success" : "error");
+
+  }
+
+
+  // =====================================
+  // SUBMIT INQUIRY
+  // =====================================
+
+  form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (!form.reportValidity()) {
+      return;
     }
 
-    form.addEventListener("submit", async (event) => {
+    submitButton.disabled = true;
 
-      event.preventDefault();
+    submitButton.textContent = "Submitting...";
 
-      if (!form.reportValidity()) {
-        return;
+    showStatus(
+      "Please wait. Saving your inquiry...",
+      true
+    );
+
+
+    let inquirySaved = false;
+
+
+    try {
+
+      // =====================================
+      // COLLECT FORM DATA
+      // =====================================
+
+      const inquiryData = {
+
+        customerId: CUSTOMER_ID,
+
+        name: document
+          .getElementById("websiteInquiryName")
+          .value.trim(),
+
+        mobile: document
+          .getElementById("websiteInquiryMobile")
+          .value.trim(),
+
+        email: document
+          .getElementById("websiteInquiryEmail")
+          .value.trim(),
+
+        company: document
+          .getElementById("websiteInquiryCompany")
+          .value.trim(),
+
+        country: document
+          .getElementById("contactCountry")
+          .value.trim(),
+
+        state: document
+          .getElementById("contactState")
+          .value.trim(),
+
+        city: document
+          .getElementById("contactCity")
+          .value.trim(),
+
+        pincode: document
+          .getElementById("contactPincode")
+          .value.trim(),
+
+        product: document
+          .getElementById("websiteInquiryProduct")
+          .value,
+
+        message: document
+          .getElementById("websiteInquiryMessage")
+          .value.trim(),
+
+        source: "product-inquiry-page",
+
+        status: "new",
+
+        read: false,
+
+        createdAt: serverTimestamp(),
+
+        updatedAt: serverTimestamp()
+
+      };
+
+
+      // =====================================
+      // VALIDATION
+      // =====================================
+
+      if (
+        !inquiryData.name ||
+        !inquiryData.mobile ||
+        !inquiryData.email ||
+        !inquiryData.product ||
+        !inquiryData.message
+      ) {
+
+        throw new Error(
+          "Please fill in all required fields."
+        );
+
       }
 
-      submitButton.disabled = true;
-      submitButton.textContent = "Submitting...";
-      showStatus("Please wait. Saving your inquiry...", true);
 
-      try {
+      if (inquiryData.mobile.length < 10) {
 
-        const inquiryData = {
-
-          customerId: CUSTOMER_ID,
-
-          name: document
-            .getElementById("websiteInquiryName")
-            .value.trim(),
-
-          mobile: document
-            .getElementById("websiteInquiryMobile")
-            .value.trim(),
-
-          email: document
-            .getElementById("websiteInquiryEmail")
-            .value.trim(),
-
-          company: document
-            .getElementById("websiteInquiryCompany")
-            .value.trim(),
-
-          country: document
-            .getElementById("contactCountry")
-            .value.trim(),
-
-          state: document
-            .getElementById("contactState")
-            .value.trim(),
-
-          city: document
-            .getElementById("contactCity")
-            .value.trim(),
-
-          pincode: document
-            .getElementById("contactPincode")
-            .value.trim(),
-
-          product: document
-            .getElementById("websiteInquiryProduct")
-            .value,
-
-          message: document
-            .getElementById("websiteInquiryMessage")
-            .value.trim(),
-
-          source: "product-inquiry-page",
-
-          status: "new",
-
-          read: false,
-
-          createdAt: serverTimestamp(),
-
-          updatedAt: serverTimestamp()
-
-        };
-
-        if (
-          !inquiryData.name ||
-          !inquiryData.mobile ||
-          !inquiryData.product ||
-          !inquiryData.message
-        ) {
-          throw new Error("Please fill in all required fields.");
-        }
-
-        if (inquiryData.mobile.length < 10) {
-          throw new Error("Please enter a valid mobile number.");
-        }
-
-        if (inquiryData.message.length > 2000) {
-          throw new Error("Your message must not exceed 2000 characters.");
-        }
-
-        const docRef = await addDoc(
-          collection(db, "enquiries"),
-          inquiryData
+        throw new Error(
+          "Please enter a valid mobile number."
         );
+
+      }
+
+
+      if (inquiryData.message.length > 2000) {
+
+        throw new Error(
+          "Your message must not exceed 2000 characters."
+        );
+
+      }
+
+
+      // =====================================
+      // STEP 1: SAVE IN FIRESTORE
+      // =====================================
+
+      const docRef = await addDoc(
+        collection(db, "enquiries"),
+        inquiryData
+      );
+
+      inquirySaved = true;
+
+      console.log(
+        "Inquiry saved successfully. Document ID:",
+        docRef.id
+      );
+
+
+      // =====================================
+      // EMAIL TEMPLATE PARAMETERS
+      // These names must match EmailJS
+      // template variables.
+      // =====================================
+
+      const templateParams = {
+
+        name: inquiryData.name,
+
+        mobile: inquiryData.mobile,
+
+        email: inquiryData.email,
+
+        company: inquiryData.company || "Not provided",
+
+        country: inquiryData.country || "Not provided",
+
+        state: inquiryData.state || "Not provided",
+
+        city: inquiryData.city || "Not provided",
+
+        pincode: inquiryData.pincode || "Not provided",
+
+        product: inquiryData.product,
+
+        message: inquiryData.message
+
+      };
+
+
+      // =====================================
+      // STEP 2: SEND BOTH EMAILS
+      // =====================================
+
+      showStatus(
+        "Inquiry saved! Sending confirmation emails...",
+        true
+      );
+
+
+      const emailResults = await Promise.allSettled([
+
+        // ADMIN NOTIFICATION EMAIL
+
+        emailjs.send(
+          EMAILJS_SERVICE_ID,
+          ADMIN_TEMPLATE_ID,
+          templateParams
+        ),
+
+        // CUSTOMER CONFIRMATION EMAIL
+
+        emailjs.send(
+          EMAILJS_SERVICE_ID,
+          CUSTOMER_TEMPLATE_ID,
+          templateParams
+        )
+
+      ]);
+
+
+      const adminEmailSent =
+        emailResults[0].status === "fulfilled";
+
+      const customerEmailSent =
+        emailResults[1].status === "fulfilled";
+
+
+      if (adminEmailSent) {
 
         console.log(
-          "Intello Electric inquiry saved successfully. Document ID:",
-          docRef.id
+          "Admin notification email sent successfully."
         );
 
+      } else {
+
+        console.error(
+          "Admin email failed:",
+          emailResults[0].reason
+        );
+
+      }
+
+
+      if (customerEmailSent) {
+
+        console.log(
+          "Customer confirmation email sent successfully."
+        );
+
+      } else {
+
+        console.error(
+          "Customer email failed:",
+          emailResults[1].reason
+        );
+
+      }
+
+
+      // =====================================
+      // STEP 3: SHOW FINAL RESULT
+      // =====================================
+
+      if (adminEmailSent && customerEmailSent) {
+
         showStatus(
-          "Thank you! Your inquiry has been submitted successfully. We will contact you soon.",
+          "Thank you! Your inquiry has been submitted successfully. A confirmation email has been sent to you, and our team has been notified.",
           true
         );
 
-        form.reset();
-        document.getElementById("contactCountry").value = "India";
+      } else if (adminEmailSent && !customerEmailSent) {
 
-      } catch (error) {
+        showStatus(
+          "Your inquiry is saved and Intello Electric has been notified. However, your confirmation email could not be sent. Please check your email address.",
+          false
+        );
 
-        console.error("Intello Electric inquiry error:", error);
+      } else if (!adminEmailSent && customerEmailSent) {
 
-        let errorMessage =
-          "Unable to submit your inquiry. Please try again.";
+        showStatus(
+          "Your inquiry is saved and your confirmation email has been sent. Our team email notification could not be sent.",
+          false
+        );
 
-        if (error.code === "permission-denied") {
-          errorMessage =
-            "Firestore permission denied. Please check the enquiries security rules and customer account status.";
+      } else {
 
-        } else if (error.code === "unavailable") {
-          errorMessage =
-            "Network unavailable. Please check your internet connection and try again.";
-
-        } else if (error.code === "unauthenticated") {
-          errorMessage =
-            "Firebase authentication error. Please check the Firebase configuration.";
-
-        } else if (error.message) {
-          errorMessage = error.message;
-        }
-
-        showStatus(errorMessage, false);
-
-      } finally {
-
-        submitButton.disabled = false;
-        submitButton.textContent = "Submit Inquiry →";
+        showStatus(
+          "Your inquiry is safely saved, but both email notifications failed. Please contact us directly at intelloelectric@gmail.com.",
+          false
+        );
 
       }
 
-    });
 
-  </script>
+      // Inquiry is already saved.
+      // Reset form so customer does not
+      // accidentally submit the same inquiry again.
+
+      form.reset();
+
+      document.getElementById("contactCountry").value = "India";
+
+
+    } catch (error) {
+
+      console.error(
+        "Intello Electric inquiry error:",
+        error
+      );
+
+
+      // =====================================
+      // FIRESTORE ERROR HANDLING
+      // =====================================
+
+      let errorMessage =
+        "Unable to submit your inquiry. Please try again.";
+
+
+      if (error.code === "permission-denied") {
+
+        errorMessage =
+          "Firestore permission denied. Please check the enquiries security rules.";
+
+      } else if (error.code === "unavailable") {
+
+        errorMessage =
+          "Network unavailable. Please check your internet connection and try again.";
+
+      } else if (error.code === "unauthenticated") {
+
+        errorMessage =
+          "Firebase authentication error. Please check the Firebase configuration.";
+
+      } else if (error.message) {
+
+        errorMessage = error.message;
+
+      }
+
+
+      if (!inquirySaved) {
+
+        showStatus(errorMessage, false);
+
+      }
+
+    } finally {
+
+      submitButton.disabled = false;
+
+      submitButton.textContent = "Submit Inquiry →";
+
+    }
+
+  });
+
+</script>
 
 </body>
 </html>
