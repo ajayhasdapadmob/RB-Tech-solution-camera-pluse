@@ -2201,6 +2201,7 @@ transform: translateX(-50%) !important;
   top: auto !important;
   left: auto !important;
   transform: none !important;
+  display: block !important;
   width: 100% !important;
   height: 100% !important;
   max-width: 100% !important;
@@ -2209,6 +2210,6 @@ transform: translateX(-50%) !important;
   object-position: center center !important;
   padding: 10px !important;
   margin: 0 auto !important;
+  background: #ffffff !important;
 }
-
 /* Video CSS unchanged */
