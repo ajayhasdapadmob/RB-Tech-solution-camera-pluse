@@ -278,7 +278,19 @@
       text-decoration: none;
       overflow-wrap: anywhere;
     }
+  /* LOCATION MAP - SAME CARD SIZE */
+.location-box {
+  padding: 12px 17px !important;
+}
 
+.location-map {
+  display: block;
+  width: 100%;
+  height: 42px;
+  border: 0;
+  border-radius: 6px;
+  margin-top: 5px;
+}
     .inquiry-footer {
       background: var(--navy);
       color: #d8e5eb;
@@ -561,10 +573,17 @@
           </a>
         </div>
 
-        <div class="contact-box">
-          <strong>📍 Location</strong>
-          <span>Mangalore, Karnataka, India</span>
-        </div>
+       <div class="contact-box location-box">
+  <strong>📍 Location</strong>
+
+  <iframe
+    class="location-map"
+    src="https://maps.google.com/maps?q=12.9898828,74.8312714&z=17&output=embed"
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    title="Intello Electric Location Map">
+  </iframe>
+</div>
 
       </div>
 
