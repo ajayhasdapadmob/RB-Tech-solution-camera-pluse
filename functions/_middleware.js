@@ -47,16 +47,23 @@ function base64UrlJson(value) {
   );
 }
 
+
 function pemToBytes(pem) {
-  const clean = pem
+  const normalized = pem.replace(/\\n/g, "\n");
+
+  const clean = normalized
     .replace(/-----BEGIN PRIVATE KEY-----/g, "")
     .replace(/-----END PRIVATE KEY-----/g, "")
     .replace(/\s/g, "");
 
   const binary = atob(clean);
 
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
+  return Uint8Array.from(
+    binary,
+    c => c.charCodeAt(0)
+  );
 }
+
 
 async function getAccessToken(account) {
   const now = Math.floor(Date.now() / 1000);
