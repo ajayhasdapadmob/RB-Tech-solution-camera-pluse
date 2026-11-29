@@ -986,6 +986,7 @@ function renderSection(type, items) {
    HOMEPAGE HERO SLIDER
 ===================================== */
 
+
 function renderHeroSlider(items) {
   const slider = $("heroMarketingSlider");
 
@@ -994,7 +995,7 @@ function renderHeroSlider(items) {
     return;
   }
 
-    const mediaItems = items.filter(item => {
+  const mediaItems = items.filter(item => {
     if (item.active !== true) return false;
 
     if (item.type === "videos") {
@@ -1014,7 +1015,12 @@ function renderHeroSlider(items) {
     console.log("No homepage hero media available");
     return;
   }
+
   slider.innerHTML = "";
+
+  slider.style.position = "relative";
+  slider.style.overflow = "hidden";
+
   let currentIndex = 0;
   let autoSlideTimer = null;
 
@@ -1028,6 +1034,9 @@ function renderHeroSlider(items) {
     slide.style.width = "100%";
     slide.style.height = "100%";
     slide.style.overflow = "hidden";
+    slide.style.display = "flex";
+    slide.style.alignItems = "center";
+    slide.style.justifyContent = "center";
 
     if (item.type === "videos") {
       const video = document.createElement("video");
@@ -1043,21 +1052,18 @@ function renderHeroSlider(items) {
 
       video.style.width = "100%";
       video.style.height = "100%";
+      video.style.maxWidth = "100%";
+      video.style.maxHeight = "100%";
       video.style.objectFit = "contain";
+      video.style.objectPosition = "center";
       video.style.background = "#000";
 
       const poster = getImage(item);
 
-      if (poster) {
-        video.poster = poster;
-      }
+      if (poster) video.poster = poster;
 
       video.addEventListener("error", () => {
-        console.error(
-          "Hero video loading failed:",
-          item.title,
-          item.mediaUrl
-        );
+        console.error("Hero video loading failed:", item.title);
 
         if (slides[currentIndex] === slide) {
           clearTimeout(autoSlideTimer);
@@ -1084,17 +1090,19 @@ function renderHeroSlider(items) {
           : "RB Tech Solution");
 
       img.loading = index === 0 ? "eager" : "lazy";
+
+      // SHOW COMPLETE IMAGE WITHOUT CROPPING
+      img.style.display = "block";
       img.style.width = "100%";
       img.style.height = "100%";
+      img.style.maxWidth = "100%";
+      img.style.maxHeight = "100%";
       img.style.objectFit = "contain";
-      img.style.display = "block";
+      img.style.objectPosition = "center center";
+      img.style.flexShrink = "0";
 
       img.addEventListener("error", () => {
-        console.error(
-          "Hero image failed to load:",
-          img.src,
-          item
-        );
+        console.error("Hero image failed to load:", img.src, item);
       });
 
       slide.appendChild(img);
@@ -1121,7 +1129,6 @@ function renderHeroSlider(items) {
   next.setAttribute("aria-label", "Next slide");
 
   const dots = document.createElement("div");
-
   dots.className = "hero-marketing-dots";
 
   const dotButtons = slides.map((slide, index) => {
