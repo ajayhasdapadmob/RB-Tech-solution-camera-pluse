@@ -1,972 +1,1346 @@
+import { auth, db, authReady } from "./firebase.js";
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Master Admin | RB Tech Solution</title>
-  <meta name="theme-color" content="#071b2b">
+import {
+  onAuthStateChanged,
+  signOut,
+  signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
-  <style>
-    :root {
-      --primary: #087f5b;
-      --primary-dark: #075b42;
-      --dark: #071b2b;
-      --bg: #f3f6f9;
-      --white: #ffffff;
-      --text: #243447;
-      --muted: #64748b;
-      --border: #dce4ec;
-      --danger: #dc3545;
-      --warning: #d97706;
-      --success: #198754;
+import {
+  doc,
+  getDoc,
+  collection,
+  getDocs,
+  query,
+  where,
+  setDoc,
+  serverTimestamp,
+  Timestamp,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+// ========================================
+// CONFIGURATION
+// ========================================
+
+const UPI_ID = "9353689775@upi";
+const MASTER_ADMIN_UID = "J13WbOAxtNWe3u7lQN4pSXLUMjI3";
+const FIREBASE_PROJECT_ID = "rb-tech-solution";
+
+let isMasterAdminVerified = false;
+let subscriptionRequestsContainer = null;
+
+// ========================================
+// HTML ELEMENTS
+// ========================================
+
+const logoutBtn = document.getElementById("logoutBtn");
+const customerForm = document.getElementById("customerForm");
+const messageBox = document.getElementById("message");
+const customerTableBody = document.getElementById("customerTableBody");
+const createCustomerBtn = document.getElementById("createCustomerBtn");
+
+const loginSection = document.getElementById("loginSection");
+const dashboardSection = document.getElementById("dashboardSection");
+
+const masterLoginForm = document.getElementById("masterLoginForm");
+const masterEmail = document.getElementById("masterEmail");
+const masterPassword = document.getElementById("masterPassword");
+const masterLoginBtn = document.getElementById("masterLoginBtn");
+const loginMessage = document.getElementById("loginMessage");
+
+// Website Management
+const websiteManagementForm = document.getElementById("websiteManagementForm");
+const websiteCustomerSelect = document.getElementById("websiteCustomerSelect");
+const customDomainInput = document.getElementById("customDomain");
+const websiteLogoInput = document.getElementById("websiteLogo");
+const websiteActiveInput = document.getElementById("websiteActive");
+const domainVerificationStatus = document.getElementById("domainVerificationStatus");
+const saveWebsiteSettingsBtn = document.getElementById("saveWebsiteSettingsBtn");
+const websiteManagementMessage = document.getElementById("websiteManagementMessage");
+
+// ========================================
+// HELPERS
+// ========================================
+
+function showMessage(message, color = "#b91c1c") {
+  if (!messageBox) return;
+  messageBox.textContent = message;
+  messageBox.style.color = color;
+}
+
+function showWebsiteMessage(message, color = "#b91c1c") {
+  if (!websiteManagementMessage) return;
+  websiteManagementMessage.textContent = message;
+  websiteManagementMessage.style.color = color;
+}
+
+function setDashboardEnabled(enabled) {
+  [customerForm, websiteManagementForm].forEach(form => {
+    if (!form) return;
+
+    form.querySelectorAll("input, select, textarea, button").forEach(element => {
+      element.disabled = !enabled;
+    });
+  });
+
+  const refreshButton = document.getElementById("refreshSubscriptionRequests");
+  if (refreshButton) refreshButton.disabled = !enabled;
+}
+
+function setStat(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = String(value);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function getDate(value) {
+  if (!value) return null;
+  if (typeof value.toDate === "function") return value.toDate();
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatDate(value) {
+  const date = getDate(value);
+  if (!date) return "Not set";
+
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function formatDateTime(value) {
+  const date = getDate(value);
+  if (!date) return "Not available";
+
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function getTodayInputDate() {
+  const now = new Date();
+
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+function calculateExpiry(startDate, plan) {
+  const expiry = new Date(startDate);
+  const originalDay = expiry.getDate();
+  const monthsToAdd = plan === "yearly" ? 12 : 1;
+
+  const targetYear =
+    expiry.getFullYear() +
+    Math.floor((expiry.getMonth() + monthsToAdd) / 12);
+
+  const targetMonth = (expiry.getMonth() + monthsToAdd) % 12;
+
+  const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+
+  expiry.setFullYear(targetYear, targetMonth, 1);
+  expiry.setDate(Math.min(originalDay, lastDay));
+
+  return expiry;
+}
+
+function normalizeSlug(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+}
+
+function normalizeDomain(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function isValidDomain(domain) {
+  if (!domain) return true;
+
+  if (
+    domain.includes("://") ||
+    domain.includes("/") ||
+    domain.includes(":") ||
+    domain.includes(" ")
+  ) {
+    return false;
+  }
+
+  return /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(domain);
+}
+
+function isValidLogoURL(url) {
+  if (!url) return true;
+
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+// ========================================
+// MASTER ADMIN VERIFICATION
+// ========================================
+
+async function checkMasterAdmin(user) {
+  if (!user?.uid) {
+    throw new Error("Please login with your Master Admin account.");
+  }
+
+  if (user.uid !== MASTER_ADMIN_UID) {
+    throw new Error("Login UID mismatch. Please use the correct Master Admin account.");
+  }
+
+  if (db.app.options.projectId !== FIREBASE_PROJECT_ID) {
+    throw new Error("Wrong Firebase project connected.");
+  }
+
+  const adminRef = doc(db, "admin", MASTER_ADMIN_UID);
+  const adminSnap = await getDoc(adminRef);
+
+  if (!adminSnap.exists()) {
+    throw new Error("Master Admin document not found.");
+  }
+
+  const adminData = adminSnap.data();
+
+  if (adminData.Active !== true) {
+    throw new Error("Admin account is inactive. Active must be Boolean true.");
+  }
+
+  if (adminData.Role !== "MasterAdmin") {
+    throw new Error('Firestore Role must be exactly "MasterAdmin".');
+  }
+
+  return true;
+}
+
+// ========================================
+// LOAD CUSTOMERS
+// ========================================
+
+async function loadCustomers() {
+  if (!customerTableBody) return;
+
+  customerTableBody.innerHTML =
+    `<tr><td colspan="7">Loading customers...</td></tr>`;
+
+  const snapshot = await getDocs(collection(db, "customers"));
+
+  const now = new Date();
+
+  let total = 0;
+  let active = 0;
+  let expired = 0;
+
+  const rows = [];
+
+  snapshot.forEach(item => {
+    const customer = item.data();
+    const customerId = item.id;
+
+    total++;
+
+    const expiry = getDate(customer.subscriptionExpiry);
+    const status = String(customer.status || "inactive").toLowerCase();
+
+    const isExpired = expiry && expiry <= now;
+    const isActive = status === "active" && !isExpired;
+
+    if (isActive) active++;
+    if (isExpired) expired++;
+
+    const statusText = isExpired
+      ? "Expired"
+      : status === "active"
+        ? "Active"
+        : "Inactive";
+
+    const statusColor = statusText === "Active" ? "#087f3c" : "#b91c1c";
+
+    rows.push(`
+      <tr>
+        <td>${escapeHTML(customer.businessName || "Unnamed Business")}</td>
+        <td>${escapeHTML(customer.ownerName || "—")}</td>
+        <td>${escapeHTML(customer.slug || customerId)}</td>
+        <td>${escapeHTML(customer.plan || "—")}</td>
+        <td>${escapeHTML(formatDate(customer.subscriptionExpiry))}</td>
+        <td>
+          <span style="
+            display:inline-block;
+            padding:5px 9px;
+            border-radius:20px;
+            background:#f1f5f9;
+            color:${statusColor};
+          ">${statusText}</span>
+        </td>
+        <td>${escapeHTML(customerId)}</td>
+      </tr>
+    `);
+  });
+
+  setStat("totalCustomers", total);
+  setStat("activeCustomers", active);
+  setStat("expiredCustomers", expired);
+
+  customerTableBody.innerHTML = rows.length
+    ? rows.join("")
+    : `<tr><td colspan="7">No customer records found.</td></tr>`;
+}
+
+// ========================================
+// LOAD ENQUIRIES
+// ========================================
+
+async function loadEnquiries() {
+  const snapshot = await getDocs(collection(db, "enquiries"));
+  setStat("totalEnquiries", snapshot.size);
+}
+
+// ========================================
+// WEBSITE CUSTOMER OPTIONS
+// ========================================
+
+async function loadWebsiteCustomerOptions() {
+  if (!websiteCustomerSelect) return;
+
+  websiteCustomerSelect.innerHTML =
+    `<option value="">Loading customers...</option>`;
+
+  try {
+    const snapshot = await getDocs(collection(db, "customers"));
+
+    websiteCustomerSelect.innerHTML =
+      `<option value="">Select a customer</option>`;
+
+    snapshot.forEach(item => {
+      const customer = item.data();
+      const option = document.createElement("option");
+
+      option.value = item.id;
+      option.textContent =
+        `${customer.businessName || "Unnamed Business"} (${item.id})`;
+
+      websiteCustomerSelect.appendChild(option);
+    });
+
+  } catch (error) {
+    console.error("Website customer loading error:", error);
+
+    websiteCustomerSelect.innerHTML =
+      `<option value="">Unable to load customers</option>`;
+
+    showWebsiteMessage(error.message);
+  }
+}
+
+// ========================================
+// LOAD SELECTED WEBSITE SETTINGS
+// ========================================
+
+async function loadSelectedWebsiteSettings() {
+  const customerId = websiteCustomerSelect?.value;
+
+  if (!customerId) {
+    if (customDomainInput) customDomainInput.value = "";
+    if (websiteLogoInput) websiteLogoInput.value = "";
+    if (websiteActiveInput) websiteActiveInput.value = "true";
+
+    if (domainVerificationStatus) {
+      domainVerificationStatus.value = "Select a customer";
     }
 
-    * {
-      box-sizing: border-box;
+    return;
+  }
+
+  try {
+    const customerRef = doc(db, "customers", customerId);
+    const customerSnap = await getDoc(customerRef);
+
+    if (!customerSnap.exists()) {
+      throw new Error("Customer record not found.");
     }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+    const customer = customerSnap.data();
+
+    if (customDomainInput) {
+      customDomainInput.value = customer.customDomain || "";
     }
 
-    button, input, select, textarea {
-      font: inherit;
+    if (websiteLogoInput) {
+      websiteLogoInput.value = customer.websiteLogo || "";
     }
 
-    button {
-      cursor: pointer;
+    if (websiteActiveInput) {
+      websiteActiveInput.value =
+        customer.websiteActive === false ? "false" : "true";
     }
 
-    .topbar {
-      background: var(--dark);
-      color: white;
-      padding: 16px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-      flex-wrap: wrap;
+    if (domainVerificationStatus) {
+      domainVerificationStatus.value =
+        customer.domainVerified === true
+          ? "Verified"
+          : "Pending verification";
     }
 
-    .topbar h1 {
-      font-size: 21px;
-      margin: 0;
-    }
+    showWebsiteMessage("");
 
-    .topbar p {
-      color: #cbd5e1;
-      margin: 5px 0 0;
-      font-size: 13px;
-    }
+  } catch (error) {
+    console.error("Website settings loading error:", error);
+    showWebsiteMessage(error.message);
+  }
+}
 
-    .container {
-      width: min(1450px, 96%);
-      margin: 24px auto;
-    }
+// ========================================
+// SAVE WEBSITE SETTINGS
+// ========================================
 
-    .panel {
-      background: var(--white);
-      padding: 22px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 22px;
-      box-shadow: 0 3px 12px rgba(0,0,0,.035);
-    }
+async function saveWebsiteSettings(event) {
+  event.preventDefault();
 
-    .panel h2 {
-      margin: 0 0 18px;
-      font-size: 19px;
-      color: var(--dark);
-    }
+  if (!isMasterAdminVerified || !auth.currentUser) {
+    showWebsiteMessage("Master Admin verification is required.");
+    return;
+  }
 
-    .login-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+  const customerId = websiteCustomerSelect?.value;
+  const domain = normalizeDomain(customDomainInput?.value);
+  const logo = String(websiteLogoInput?.value || "").trim();
+  const websiteActive = websiteActiveInput?.value === "true";
 
-    .login-panel {
-      width: 100%;
-      max-width: 420px;
-    }
+  if (!customerId) {
+    showWebsiteMessage("Please select a customer.");
+    return;
+  }
 
-    .login-panel h1 {
-      text-align: center;
-      color: var(--dark);
-      margin-top: 0;
-    }
+  if (!isValidDomain(domain)) {
+    showWebsiteMessage("Please enter a valid domain, e.g. example.com");
+    return;
+  }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 15px;
-    }
+  if (!isValidLogoURL(logo)) {
+    showWebsiteMessage("Logo URL must be a valid HTTPS URL.");
+    return;
+  }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      min-width: 0;
-    }
+  if (saveWebsiteSettingsBtn) {
+    saveWebsiteSettingsBtn.disabled = true;
+    saveWebsiteSettingsBtn.textContent = "Saving...";
+  }
 
-    .field.full {
-      grid-column: 1 / -1;
-    }
+  try {
+    await checkMasterAdmin(auth.currentUser);
 
-    .field label {
-      font-size: 13px;
-      font-weight: 700;
-      color: #334155;
-    }
+    const customersSnapshot = await getDocs(collection(db, "customers"));
 
-    .field input,
-    .field select,
-    .field textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      outline: none;
-      background: white;
-      color: var(--text);
-    }
+    for (const item of customersSnapshot.docs) {
+      if (item.id === customerId) continue;
 
-    .field input:focus,
-    .field select:focus,
-    .field textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(8,127,91,.1);
-    }
+      const existingDomain = normalizeDomain(item.data().customDomain);
 
-    .field input[readonly] {
-      background: #eef2f6;
-      color: #64748b;
-    }
-
-    .field textarea {
-      min-height: 85px;
-      resize: vertical;
-    }
-
-    .help-text {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .btn {
-      border: 0;
-      border-radius: 7px;
-      padding: 11px 16px;
-      font-weight: 700;
-      background: var(--primary);
-      color: white;
-    }
-
-    .btn:hover {
-      background: var(--primary-dark);
-    }
-
-    .btn:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: #475569;
-    }
-
-    .btn-secondary:hover {
-      background: #334155;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-    }
-
-    .btn-danger:hover {
-      background: #b02a37;
-    }
-
-    .btn-warning {
-      background: var(--warning);
-    }
-
-    .btn-small {
-      padding: 7px 10px;
-      font-size: 12px;
-      margin: 2px;
-    }
-
-    .form-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 18px;
-    }
-
-    .message {
-      margin-top: 12px;
-      font-size: 13px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 15px;
-      margin-bottom: 22px;
-    }
-
-    .stat-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-    }
-
-    .stat-card span {
-      display: block;
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 9px;
-    }
-
-    .stat-card strong {
-      font-size: 26px;
-      color: var(--dark);
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      min-width: 1100px;
-      border-collapse: collapse;
-    }
-
-    th, td {
-      padding: 12px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      font-size: 13px;
-      vertical-align: middle;
-    }
-
-    th {
-      background: #f1f5f9;
-      color: #334155;
-      white-space: nowrap;
-    }
-
-    td {
-      overflow-wrap: anywhere;
-    }
-
-    .status {
-      display: inline-block;
-      padding: 5px 9px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #e2e8f0;
-      color: #334155;
-    }
-
-    .status.active {
-      background: #d1fae5;
-      color: #065f46;
-    }
-
-    .status.expired {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .status.pending {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .section-note {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-      margin: -8px 0 16px;
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin-top: 8px;
-      font-size: 13px;
-    }
-
-    .checkbox-row input {
-      width: auto;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      padding: 20px;
-    }
-
-    @media (max-width: 800px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      if (domain && existingDomain === domain) {
+        throw new Error("This domain is already assigned to another customer.");
       }
     }
 
-    @media (max-width: 600px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
+    const customerRef = doc(db, "customers", customerId);
+    const customerSnap = await getDoc(customerRef);
 
-      .field.full {
-        grid-column: auto;
-      }
-
-      .panel {
-        padding: 16px;
-      }
-
-      .stats-grid {
-        gap: 10px;
-      }
-
-      .stat-card {
-        padding: 13px;
-      }
-
-      .stat-card strong {
-        font-size: 22px;
-      }
+    if (!customerSnap.exists()) {
+      throw new Error("Customer record not found.");
     }
-  </style>
-</head>
 
-<body>
+    const oldCustomer = customerSnap.data();
+    const oldDomain = normalizeDomain(oldCustomer.customDomain);
 
-  <!-- MASTER ADMIN LOGIN -->
-  <section id="loginSection" class="login-wrapper">
-    <div class="panel login-panel">
-      <h1>RB Tech Solution</h1>
-      <p style="text-align:center;color:#64748b;margin-bottom:24px;">
-        Master Admin Login
-      </p>
+    const domainVerified =
+      Boolean(domain) &&
+      oldDomain === domain &&
+      oldCustomer.domainVerified === true;
 
-      <form id="masterLoginForm">
-        <div class="field">
-          <label for="masterEmail">Master Admin Email</label>
-          <input
-            type="email"
-            id="masterEmail"
-            autocomplete="username"
-            required
-          >
+    const updateData = {
+      customDomain: domain,
+      websiteLogo: logo,
+      websiteActive,
+      updatedAt: serverTimestamp()
+    };
+
+    if (oldDomain !== domain) {
+      updateData.domainVerified = false;
+      updateData.domainVerifiedAt = null;
+    }
+
+    // =====================================
+    // SAVE CUSTOMER + PUBLIC DOMAIN MAPPING
+    // =====================================
+
+    const batch = writeBatch(db);
+
+    batch.update(customerRef, updateData);
+
+    // Remove old domain mapping if domain changed or removed
+    if (oldDomain && oldDomain !== domain) {
+      const oldDomainRef = doc(db, "publicWebsites", oldDomain);
+      batch.delete(oldDomainRef);
+    }
+
+    // Save new domain mapping
+    if (domain) {
+      const publicWebsiteRef = doc(db, "publicWebsites", domain);
+
+      batch.set(publicWebsiteRef, {
+        customerId,
+        active: websiteActive && domainVerified,
+        domainVerified,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    await batch.commit();
+
+    if (domainVerificationStatus) {
+      domainVerificationStatus.value = !domain
+        ? "No domain assigned"
+        : domainVerified
+          ? "Verified"
+          : "Pending verification";
+    }
+
+    showWebsiteMessage(
+      "Website settings saved successfully for " + customerId,
+      "#087f3c"
+    );
+
+    await loadCustomers();
+
+  } catch (error) {
+    console.error("Website settings save error:", error);
+    showWebsiteMessage("Save failed: " + error.message);
+
+  } finally {
+    if (saveWebsiteSettingsBtn) {
+      saveWebsiteSettingsBtn.disabled = false;
+      saveWebsiteSettingsBtn.textContent = "Save Website Settings";
+    }
+  }
+}
+
+// ========================================
+// WEBSITE EVENT LISTENERS
+// ========================================
+
+if (websiteCustomerSelect) {
+  websiteCustomerSelect.addEventListener(
+    "change",
+    loadSelectedWebsiteSettings
+  );
+}
+
+if (websiteManagementForm) {
+  websiteManagementForm.addEventListener(
+    "submit",
+    saveWebsiteSettings
+  );
+}
+
+// ========================================
+// SUBSCRIPTION REQUEST PANEL
+// ========================================
+
+function createSubscriptionPanel() {
+  const panel = document.getElementById("subscriptionRequestsPanel");
+
+  if (!panel) {
+    throw new Error("Subscription Requests panel not found in HTML.");
+  }
+
+  subscriptionRequestsContainer =
+    panel.querySelector("#subscriptionRequestsList");
+
+  const refreshButton =
+    panel.querySelector("#refreshSubscriptionRequests");
+
+  if (refreshButton && refreshButton.dataset.bound !== "true") {
+    refreshButton.dataset.bound = "true";
+
+    refreshButton.addEventListener("click", async () => {
+      if (isMasterAdminVerified) {
+        await loadSubscriptionRequests();
+      }
+    });
+  }
+
+  if (
+    subscriptionRequestsContainer &&
+    subscriptionRequestsContainer.dataset.bound !== "true"
+  ) {
+    subscriptionRequestsContainer.dataset.bound = "true";
+
+    subscriptionRequestsContainer.addEventListener("click", async event => {
+      const button = event.target.closest("[data-request-action]");
+      if (!button) return;
+
+      if (!isMasterAdminVerified) {
+        showMessage("Master Admin verification is required.");
+        return;
+      }
+
+      const action = button.dataset.requestAction;
+      const requestId = button.dataset.requestId;
+
+      if (!requestId) return;
+
+      if (action === "approve") {
+        await approveSubscriptionRequest(requestId, button);
+      }
+
+      if (action === "reject") {
+        await rejectSubscriptionRequest(requestId, button);
+      }
+    });
+  }
+}
+
+// ========================================
+// LOAD SUBSCRIPTION REQUESTS
+// ========================================
+
+async function loadSubscriptionRequests() {
+  if (!subscriptionRequestsContainer) {
+    createSubscriptionPanel();
+  }
+
+  if (!subscriptionRequestsContainer) return;
+
+  subscriptionRequestsContainer.innerHTML =
+    `<p style="color:#64748b;">Loading subscription requests...</p>`;
+
+  try {
+    const snapshot = await getDocs(
+      collection(db, "subscriptionRequests")
+    );
+
+    const requests = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    requests.sort((a, b) => {
+      const dateA = getDate(a.createdAt)?.getTime() || 0;
+      const dateB = getDate(b.createdAt)?.getTime() || 0;
+      return dateB - dateA;
+    });
+
+    const pendingCount =
+      requests.filter(item => item.status === "pending").length;
+
+    const approvedCount =
+      requests.filter(item => item.status === "approved").length;
+
+    setStat("totalSubscriptionRequests", requests.length);
+    setStat("pendingSubscriptionRequests", pendingCount);
+    setStat("approvedSubscriptionRequests", approvedCount);
+
+    if (!requests.length) {
+      subscriptionRequestsContainer.innerHTML = `
+        <div style="
+          padding:20px;
+          text-align:center;
+          background:#f8fafc;
+          border-radius:10px;
+          color:#64748b;
+        ">
+          No subscription renewal requests found.
         </div>
+      `;
+      return;
+    }
 
-        <div class="field" style="margin-top:15px;">
-          <label for="masterPassword">Password</label>
-          <input
-            type="password"
-            id="masterPassword"
-            autocomplete="current-password"
-            required
-          >
-        </div>
+    subscriptionRequestsContainer.innerHTML = requests.map(request => {
+      const status = String(request.status || "pending").toLowerCase();
 
-        <button
-          type="submit"
-          id="masterLoginBtn"
-          class="btn"
-          style="width:100%;margin-top:20px;"
-        >
-          Login
-        </button>
+      const statusColor =
+        status === "approved" ? "#15803d" :
+        status === "rejected" ? "#b91c1c" :
+        "#c2410c";
 
-        <div id="loginMessage" class="message" role="status"></div>
-      </form>
-    </div>
-  </section>
+      const statusBackground =
+        status === "approved" ? "#dcfce7" :
+        status === "rejected" ? "#fee2e2" :
+        "#ffedd5";
 
-  <!-- MASTER ADMIN DASHBOARD -->
-  <section id="dashboardSection" class="hidden">
-
-    <header class="topbar">
-      <div>
-        <h1>Master Admin Dashboard</h1>
-        <p>RB Tech Solution | Customer & Subscription Management</p>
-      </div>
-
-      <button type="button" id="masterLogoutBtn" class="btn btn-danger">
-        Logout
-      </button>
-    </header>
-
-    <main class="container">
-<div id="dashboardMessage" class="message" role="status"></div>
-      <!-- STATISTICS -->
-      <section class="stats-grid">
-        <div class="stat-card">
-          <span>Total Customers</span>
-          <strong id="totalCustomers">0</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>Active Customers</span>
-          <strong id="activeCustomers">0</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>Expired Customers</span>
-          <strong id="expiredCustomers">0</strong>
-        </div>
-
-        <div class="stat-card">
-          <span>Total Enquiries</span>
-          <strong id="totalEnquiries">0</strong>
-        </div>
-      </section>
-
-      <!-- CREATE CUSTOMER -->
-      <section class="panel">
-        <h2>Create New Customer Account</h2>
-
-        <p class="section-note">
-          Yahan customer ka login account aur subscription profile ek saath
-          create hoga. Customer apne Email ID aur password se login kar sakega.
-        </p>
-
-        <form id="customerForm">
-
-          <div class="form-grid">
-
-            <div class="field">
-              <label for="businessName">Business Name *</label>
-              <input id="businessName" type="text" required>
-            </div>
-
-            <div class="field">
-              <label for="ownerName">Owner Name *</label>
-              <input id="ownerName" type="text" required>
-            </div>
-
-            <div class="field">
-              <label for="customerEmail">Customer Login Email *</label>
-              <input
-                id="customerEmail"
-                type="email"
-                autocomplete="off"
-                required
-              >
-            </div>
-
-            <div class="field">
-              <label for="customerPassword">Temporary Password *</label>
-              <input
-                id="customerPassword"
-                type="password"
-                minlength="6"
-                autocomplete="new-password"
-                required
-              >
-              <span class="help-text">
-                Minimum 6 characters. Password Firestore mein save nahi hoga.
-              </span>
-            </div>
-
-            <div class="field">
-              <label for="customerPhone">Phone Number *</label>
-              <input id="customerPhone" type="tel" required>
-            </div>
-
-            <div class="field">
-              <label for="customerWhatsApp">WhatsApp Number</label>
-              <input id="customerWhatsApp" type="tel">
-            </div>
-
-            <div class="field">
-              <label for="customerSlug">Customer Website Slug *</label>
-              <input
-                id="customerSlug"
-                type="text"
-                placeholder="example: customer-name"
-                required
-              >
-              <span class="help-text">
-                Slug unique hona chahiye. Isse customer ka existing record identify hota hai.
-              </span>
-            </div>
-
-            <div class="field">
-              <label for="subscriptionPlan">Subscription Plan *</label>
-              <select id="subscriptionPlan" required>
-                <option value="monthly">1 Month</option>
-                <option value="3months">3 Months</option>
-                <option value="6months">6 Months</option>
-                <option value="yearly">1 Year</option>
-                <option value="3years">3 Years</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="subscriptionAmount">Subscription Amount (₹) *</label>
-              <input
-                id="subscriptionAmount"
-                type="number"
-                min="0"
-                step="0.01"
-                required
-              >
-            </div>
-
-            <div class="field">
-              <label for="subscriptionStart">Subscription Start Date *</label>
-              <input id="subscriptionStart" type="date" required>
-            </div>
-
-            <div class="field">
-              <label for="customerStatus">Customer Status *</label>
-              <select id="customerStatus" required>
-                <option value="Active">Active</option>
-                <option value="Expired">Expired</option>
-              </select>
-            </div>
-
-            <div class="field full">
-              <label for="customerAddress">Business Address</label>
-              <textarea id="customerAddress"></textarea>
-            </div>
-
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" id="createCustomerBtn" class="btn">
-              Create Customer Account
-            </button>
-          </div>
-
-          <div id="customerMessage" class="message" role="status"></div>
-        </form>
-      </section>
-
-      <!-- ALL CUSTOMERS -->
-      <section class="panel">
-        <h2>All Customers</h2>
-
-        <p class="section-note">
-          Customer login email, Firebase UID, website domain, subscription dates
-          aur account status yahan check kar sakte hain.
-        </p>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Business Name</th>
-                <th>Owner Name</th>
-                <th>Login Email</th>
-                <th>Firebase UID</th>
-                <th>Website Slug</th>
-                <th>Custom Domain</th>
-                <th>Plan</th>
-                <th>Start Date</th>
-                <th>Expiry Date</th>
-                <th>Status</th>
-                <th>Customer ID</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody id="customerTableBody">
-              <tr>
-                <td colspan="12">Loading customers...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- EDIT CUSTOMER -->
-      <section id="editCustomerSection" class="panel hidden">
-        <h2>Edit Customer</h2>
-
-        <p class="section-note">
-          Customer ka login email aur Firebase UID yahan read-only hain.
-          Login email badalne ke liye Firebase Authentication ka secure email
-          update process zaroori hota hai.
-        </p>
-
-        <form id="editCustomerForm">
-          <input type="hidden" id="editCustomerId">
-
-          <div class="form-grid">
-
-            <div class="field">
-              <label for="editBusinessName">Business Name *</label>
-              <input id="editBusinessName" type="text" required>
-            </div>
-
-            <div class="field">
-              <label for="editOwnerName">Owner Name *</label>
-              <input id="editOwnerName" type="text" required>
-            </div>
-
-            <div class="field">
-              <label for="editCustomerEmail">Login Email</label>
-              <input id="editCustomerEmail" type="email" readonly>
-            </div>
-
-            <div class="field">
-              <label for="editCustomerUid">Firebase UID</label>
-              <input id="editCustomerUid" type="text" readonly>
-            </div>
-
-            <div class="field">
-              <label for="editCustomerPhone">Phone Number *</label>
-              <input id="editCustomerPhone" type="tel" required>
-            </div>
-
-            <div class="field">
-              <label for="editCustomerWhatsApp">WhatsApp Number</label>
-              <input id="editCustomerWhatsApp" type="tel">
-            </div>
-
-            <div class="field">
-              <label for="editCustomerSlug">Website Slug</label>
-              <input id="editCustomerSlug" type="text" readonly>
-              <span class="help-text">
-                Slug read-only hai, taaki existing customer references na tootain.
-              </span>
-            </div>
-
-            <div class="field">
-              <label for="editCustomDomain">Custom Domain</label>
-              <input
-                id="editCustomDomain"
-                type="text"
-                placeholder="example.com"
-              >
-              <span class="help-text">
-                Domain change hone par verification dobara karni hogi.
-              </span>
-            </div>
-
-            <div class="field">
-              <label for="editSubscriptionPlan">Subscription Plan *</label>
-              <select id="editSubscriptionPlan" required>
-                <option value="monthly">1 Month</option>
-                <option value="3months">3 Months</option>
-                <option value="6months">6 Months</option>
-                <option value="yearly">1 Year</option>
-                <option value="3years">3 Years</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="editSubscriptionAmount">Subscription Amount (₹) *</label>
-              <input
-                id="editSubscriptionAmount"
-                type="number"
-                min="0"
-                step="0.01"
-                required
-              >
-            </div>
-
-            <div class="field">
-              <label for="editSubscriptionStart">Subscription Start Date *</label>
-              <input id="editSubscriptionStart" type="date" required>
-            </div>
-
-            <div class="field">
-              <label for="editSubscriptionExpiry">Subscription Expiry Date *</label>
-              <input id="editSubscriptionExpiry" type="date" required>
-            </div>
-
-            <div class="field">
-              <label for="editCustomerStatus">Customer Status *</label>
-              <select id="editCustomerStatus" required>
-                <option value="Active">Active</option>
-                <option value="Expired">Expired</option>
-              </select>
-            </div>
-
-            <div class="field full">
-              <label for="editCustomerAddress">Business Address</label>
-              <textarea id="editCustomerAddress"></textarea>
-            </div>
-
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" id="saveCustomerEditBtn" class="btn">
-              Save Changes
-            </button>
+      const actions = status === "pending"
+        ? `
+          <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:15px;">
+            <button
+              type="button"
+              data-request-action="approve"
+              data-request-id="${escapeHTML(request.id)}"
+              style="padding:10px 17px;border:0;border-radius:7px;background:#15803d;color:white;cursor:pointer;"
+            >Approve Payment</button>
 
             <button
               type="button"
-              id="cancelCustomerEditBtn"
-              class="btn btn-secondary"
-            >
-              Cancel
-            </button>
+              data-request-action="reject"
+              data-request-id="${escapeHTML(request.id)}"
+              style="padding:10px 17px;border:0;border-radius:7px;background:#b91c1c;color:white;cursor:pointer;"
+            >Reject</button>
+          </div>
+        `
+        : `
+          <p style="margin:14px 0 0;color:${statusColor};font-weight:bold;">
+            ${escapeHTML(status.toUpperCase())}
+            ${request.reviewedAt
+              ? " · Reviewed: " + escapeHTML(formatDateTime(request.reviewedAt))
+              : ""}
+          </p>
+        `;
+
+      return `
+        <article style="
+          padding:17px;
+          margin-bottom:13px;
+          border:1px solid #e2e8f0;
+          border-radius:11px;
+          background:white;
+        ">
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:10px;
+          ">
+            <h3 style="margin:0;font-size:18px;">
+              ${escapeHTML(request.businessName || "Customer")}
+            </h3>
+
+            <span style="
+              padding:6px 11px;
+              border-radius:20px;
+              background:${statusBackground};
+              color:${statusColor};
+              font-size:12px;
+              font-weight:bold;
+            ">
+              ${escapeHTML(status.toUpperCase())}
+            </span>
           </div>
 
-          <div id="editCustomerMessage" class="message" role="status"></div>
-        </form>
-      </section>
-
-      <!-- SUBSCRIPTION REQUESTS -->
-      <section class="panel">
-        <h2>Subscription Renewal Requests</h2>
-
-        <p class="section-note">
-          Customer ke renewal payment requests yahan approve ya reject kar sakte hain.
-        </p>
-
-        <button
-          type="button"
-          id="refreshSubscriptionRequests"
-          class="btn btn-secondary"
-        >
-          Refresh Requests
-        </button>
-
-        <div id="subscriptionRequestsPanel" style="margin-top:18px;">
-          <div id="subscriptionRequestsList">
-            Loading subscription requests...
-          </div>
-        </div>
-      </section>
-
-      <!-- WEBSITE MANAGEMENT -->
-      <section class="panel">
-        <h2>Website Management</h2>
-
-        <p class="section-note">
-          Customer select karke uski custom domain, website logo aur website
-          activation settings manage kar sakte hain.
-        </p>
-
-        <form id="websiteManagementForm">
-
-          <div class="form-grid">
-
-            <div class="field full">
-              <label for="websiteCustomerSelect">Select Customer *</label>
-              <select id="websiteCustomerSelect" required>
-                <option value="">Select Customer</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="customDomain">Custom Domain</label>
-              <input
-                id="customDomain"
-                type="text"
-                placeholder="example.com"
-              >
-            </div>
-
-            <div class="field">
-              <label for="websiteLogo">Website Logo URL</label>
-              <input
-                id="websiteLogo"
-                type="url"
-                placeholder="https://example.com/logo.png"
-              >
-            </div>
-
-            <div class="field">
-              <label for="domainVerificationStatus">Domain Verification</label>
-              <select id="domainVerificationStatus">
-                <option value="false">Not Verified</option>
-                <option value="true">Verified</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label>Website Status</label>
-              <label class="checkbox-row">
-                <input type="checkbox" id="websiteActive">
-                Website Active
-              </label>
-            </div>
-
+          <div style="
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+            gap:12px;
+            margin-top:15px;
+          ">
+            <div><small>Customer ID</small><div>${escapeHTML(request.customerId || "—")}</div></div>
+            <div><small>Customer UID</small><div style="word-break:break-all;">${escapeHTML(request.customerUid || "—")}</div></div>
+            <div><small>Plan</small><div>${escapeHTML(request.plan || "—")}</div></div>
+            <div><small>Payment Amount</small><div style="font-weight:bold;">₹${escapeHTML(request.amount ?? "—")}</div></div>
+            <div><small>Payment Method</small><div>${escapeHTML(request.paymentMethod || "UPI")}</div></div>
+            <div><small>UPI ID</small><div>${escapeHTML(request.upiId || UPI_ID)}</div></div>
+            <div><small>UTR / Transaction Reference</small><div style="font-weight:bold;word-break:break-all;color:#075b30;">${escapeHTML(request.utr || "Not provided")}</div></div>
+            <div><small>Request Date</small><div>${escapeHTML(formatDateTime(request.createdAt))}</div></div>
           </div>
 
-          <div class="form-actions">
-            <button type="submit" id="saveWebsiteSettingsBtn" class="btn">
-              Save Website Settings
-            </button>
-          </div>
+          ${actions}
+        </article>
+      `;
+    }).join("");
 
-          <div
-            id="websiteManagementMessage"
-            class="message"
-            role="status"
-          ></div>
-        </form>
-      </section>
+  } catch (error) {
+    console.error("Subscription request loading error:", error);
 
-    </main>
-
-    <footer class="footer">
-      © 2026 RB Tech Solution | Master Admin Panel
-    </footer>
-
-  </section>
-
-<!-- CUSTOMER PASSWORD RESET MODAL -->
-<div id="customerPasswordModal" class="password-modal" hidden>
-  <div class="password-modal-content">
-    <h2>Reset Customer Password</h2>
-
-    <p id="resetCustomerInfo"></p>
-
-    <form id="customerPasswordForm">
-      <label for="resetNewPassword">New Password</label>
-      <div class="password-input-wrap">
-        <input
-          type="password"
-          id="resetNewPassword"
-          minlength="6"
-          maxlength="128"
-          required
-          autocomplete="new-password"
-          placeholder="Enter new password"
-        />
-        <button type="button" id="toggleNewPassword"
-          aria-label="Show new password">Show</button>
+    subscriptionRequestsContainer.innerHTML = `
+      <div style="
+        padding:15px;
+        background:#fee2e2;
+        color:#991b1b;
+        border-radius:9px;
+      ">
+        Unable to load subscription requests:
+        ${escapeHTML(error.message)}
       </div>
-
-      <label for="resetConfirmPassword">Confirm Password</label>
-      <div class="password-input-wrap">
-        <input
-          type="password"
-          id="resetConfirmPassword"
-          minlength="6"
-          maxlength="128"
-          required
-          autocomplete="new-password"
-          placeholder="Confirm new password"
-        />
-        <button type="button" id="toggleConfirmPassword"
-          aria-label="Show confirm password">Show</button>
-      </div>
-
-      <p id="customerPasswordMessage" role="status"></p>
-
-      <div class="password-modal-actions">
-        <button type="submit" id="saveCustomerPasswordBtn">
-          Save Password
-        </button>
-        <button type="button" id="cancelCustomerPasswordBtn">
-          Cancel
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<style>
-.password-modal[hidden] {
-  display: none !important;
+    `;
+  }
 }
 
-.password-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.7);
+// ========================================
+// APPROVE SUBSCRIPTION REQUEST
+// ========================================
+
+async function approveSubscriptionRequest(requestId, button) {
+  const confirmed = confirm(
+    "Have you verified this UTR/payment in your UPI or bank app?\n\n" +
+    "Only approve after confirming that payment was received."
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Approving...";
+
+  try {
+    await checkMasterAdmin(auth.currentUser);
+
+    const requestRef = doc(db, "subscriptionRequests", requestId);
+    const requestSnap = await getDoc(requestRef);
+
+    if (!requestSnap.exists()) {
+      throw new Error("Subscription request not found.");
+    }
+
+    const request = requestSnap.data();
+
+    if (request.status !== "pending") {
+      throw new Error("This request has already been reviewed.");
+    }
+
+    if (!request.customerId || !request.customerUid) {
+      throw new Error("Customer information is missing.");
+    }
+
+    const customerRef = doc(db, "customers", request.customerId);
+    const customerSnap = await getDoc(customerRef);
+
+    if (!customerSnap.exists()) {
+      throw new Error("Customer profile not found.");
+    }
+
+    const customer = customerSnap.data();
+
+    if (customer.uid !== request.customerUid) {
+      throw new Error("Customer UID does not match.");
+    }
+
+    if (!["monthly", "yearly"].includes(customer.plan)) {
+      throw new Error("Invalid customer subscription plan.");
+    }
+
+    if (
+      Number(customer.subscriptionAmount) !== Number(request.amount) ||
+      customer.plan !== request.plan
+    ) {
+      throw new Error("Request amount or plan does not match the customer plan.");
+    }
+
+    if (!request.utr || String(request.utr).trim().length < 6) {
+      throw new Error("Valid UTR/reference is missing.");
+    }
+
+    if (request.upiId !== UPI_ID) {
+      throw new Error("UPI ID does not match the configured payment ID.");
+    }
+
+    const now = new Date();
+    const oldExpiry = getDate(customer.subscriptionExpiry);
+
+    const extensionStart =
+      oldExpiry && oldExpiry > now ? oldExpiry : now;
+
+    const newExpiry = calculateExpiry(extensionStart, customer.plan);
+
+    const batch = writeBatch(db);
+
+    batch.update(customerRef, {
+      subscriptionStart: Timestamp.fromDate(extensionStart),
+      subscriptionExpiry: Timestamp.fromDate(newExpiry),
+      status: "active",
+      updatedAt: serverTimestamp()
+    });
+
+    batch.update(requestRef, {
+      status: "approved",
+      reviewedAt: serverTimestamp(),
+      reviewedBy: auth.currentUser.uid
+    });
+
+    await batch.commit();
+
+    alert(
+      "Payment approved successfully!\n\n" +
+      "Customer: " + (customer.businessName || request.businessName) +
+      "\nNew Expiry: " + formatDate(newExpiry)
+    );
+
+    showMessage(
+      "Subscription approved. New expiry: " + formatDate(newExpiry),
+      "#087f3c"
+    );
+
+    await loadSubscriptionRequests();
+    await loadCustomers();
+
+  } catch (error) {
+    console.error("Subscription approval error:", error);
+
+    showMessage("Approval failed: " + error.message);
+
+    button.disabled = false;
+    button.textContent = "Approve Payment";
+  }
 }
 
-.password-modal-content {
-  width: 100%;
-  max-width: 430px;
-  padding: 24px;
-  border-radius: 12px;
-  background: #fff;
-  color: #17212b;
-  box-shadow: 0 12px 40px rgba(0,0,0,.25);
+// ========================================
+// REJECT SUBSCRIPTION REQUEST
+// ========================================
+
+async function rejectSubscriptionRequest(requestId, button) {
+  if (!confirm("Are you sure you want to reject this payment request?")) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Rejecting...";
+
+  try {
+    await checkMasterAdmin(auth.currentUser);
+
+    const requestRef = doc(db, "subscriptionRequests", requestId);
+    const requestSnap = await getDoc(requestRef);
+
+    if (!requestSnap.exists()) {
+      throw new Error("Subscription request not found.");
+    }
+
+    if (requestSnap.data().status !== "pending") {
+      throw new Error("This request has already been reviewed.");
+    }
+
+    const batch = writeBatch(db);
+
+    batch.update(requestRef, {
+      status: "rejected",
+      reviewedAt: serverTimestamp(),
+      reviewedBy: auth.currentUser.uid
+    });
+
+    await batch.commit();
+
+    showMessage("Subscription request rejected.", "#087f3c");
+
+    await loadSubscriptionRequests();
+
+  } catch (error) {
+    console.error("Subscription rejection error:", error);
+
+    showMessage("Rejection failed: " + error.message);
+
+    button.disabled = false;
+    button.textContent = "Reject";
+  }
 }
 
-.password-modal-content h2 {
-  margin-top: 0;
+// ========================================
+// LOAD DASHBOARD
+// ========================================
+
+async function loadDashboard() {
+  showMessage("Loading dashboard data...", "#64748b");
+
+  const errors = [];
+
+  try {
+    await loadCustomers();
+  } catch (error) {
+    console.error("Customer loading error:", error);
+    errors.push("Customers: " + error.message);
+
+    if (customerTableBody) {
+      customerTableBody.innerHTML = `
+        <tr>
+          <td colspan="7">
+            Unable to load customers: ${escapeHTML(error.message)}
+          </td>
+        </tr>
+      `;
+    }
+  }
+
+  try {
+    await loadWebsiteCustomerOptions();
+  } catch (error) {
+    console.error("Website management loading error:", error);
+    errors.push("Website Management: " + error.message);
+  }
+
+  try {
+    await loadEnquiries();
+  } catch (error) {
+    console.error("Enquiry loading error:", error);
+    errors.push("Enquiries: " + error.message);
+  }
+
+  try {
+    createSubscriptionPanel();
+    await loadSubscriptionRequests();
+  } catch (error) {
+    console.error("Subscription requests error:", error);
+    errors.push("Subscription requests: " + error.message);
+  }
+
+  if (errors.length) {
+    showMessage(errors.join(" | "));
+    return;
+  }
+
+  showMessage(
+    "Master Admin verified. Dashboard data loaded successfully.",
+    "#087f3c"
+  );
 }
 
-.password-modal-content label {
-  display: block;
-  margin: 16px 0 6px;
-  font-weight: 600;
+// ========================================
+// CREATE CUSTOMER PROFILE
+// ========================================
+
+async function createCustomer(event) {
+  event.preventDefault();
+
+  if (!isMasterAdminVerified || !auth.currentUser) {
+    showMessage("Master Admin verification is required.");
+    return;
+  }
+
+  const getValue = id =>
+    document.getElementById(id)?.value.trim() || "";
+
+  const businessName = getValue("businessName");
+  const ownerName = getValue("ownerName");
+  const email = getValue("customerEmail").toLowerCase();
+  const phone = getValue("customerPhone");
+  const customerUid = getValue("customerAuthUid");
+  const slug = normalizeSlug(getValue("customerSlug"));
+  const plan = getValue("subscriptionPlan");
+  const amount = Number(getValue("subscriptionAmount"));
+  const startValue = getValue("subscriptionStart");
+  const whatsapp = getValue("customerWhatsApp");
+  const status = getValue("customerStatus");
+  const address = getValue("customerAddress");
+
+  if (
+    !businessName || !ownerName || !email || !phone ||
+    !customerUid || !slug || !startValue
+  ) {
+    showMessage("Please fill all required fields.");
+    return;
+  }
+
+  if (!/^[a-z0-9-]+$/.test(slug)) {
+    showMessage("Website Link Name: use only letters, numbers and hyphens.");
+    return;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage("Please enter a valid subscription amount.");
+    return;
+  }
+
+  if (!["monthly", "yearly"].includes(plan)) {
+    showMessage("Invalid subscription plan.");
+    return;
+  }
+
+  if (!["active", "inactive"].includes(status)) {
+    showMessage("Invalid customer status.");
+    return;
+  }
+
+  if (customerUid === auth.currentUser.uid) {
+    showMessage("Master Admin UID cannot be used as a customer UID.");
+    return;
+  }
+
+  const startDate = new Date(`${startValue}T00:00:00`);
+
+  if (Number.isNaN(startDate.getTime())) {
+    showMessage("Please enter a valid subscription start date.");
+    return;
+  }
+
+  const expiryDate = calculateExpiry(startDate, plan);
+
+  if (createCustomerBtn) {
+    createCustomerBtn.disabled = true;
+    createCustomerBtn.textContent = "Creating Customer...";
+  }
+
+  try {
+    await checkMasterAdmin(auth.currentUser);
+
+    const customerRef = doc(db, "customers", slug);
+    const existingCustomer = await getDoc(customerRef);
+
+    if (existingCustomer.exists()) {
+      throw new Error("This Website Link Name already exists.");
+    }
+
+    const uidQuery = query(
+      collection(db, "customers"),
+      where("uid", "==", customerUid)
+    );
+
+    const uidSnapshot = await getDocs(uidQuery);
+
+    if (!uidSnapshot.empty) {
+      throw new Error("This Authentication UID is already linked to a customer.");
+    }
+
+    const customerData = {
+      businessName,
+      ownerName,
+      email,
+      phone,
+      uid: customerUid,
+      slug,
+      plan,
+      subscriptionAmount: amount,
+      subscriptionStart: Timestamp.fromDate(startDate),
+      subscriptionExpiry: Timestamp.fromDate(expiryDate),
+      status,
+      whatsapp,
+      address,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
+
+    await setDoc(customerRef, customerData);
+
+    showMessage(
+      "Customer profile created successfully. Customer ID: " + slug,
+      "#087f3c"
+    );
+
+    customerForm.reset();
+
+    const startInput = document.getElementById("subscriptionStart");
+
+    if (startInput) {
+      startInput.value = getTodayInputDate();
+    }
+
+    await loadCustomers();
+    await loadWebsiteCustomerOptions();
+
+  } catch (error) {
+    console.error("Create customer error:", error);
+
+    if (error.code === "permission-denied") {
+      showMessage("Permission denied. Please check Firestore Security Rules.");
+    } else {
+      showMessage("Customer creation failed: " + error.message);
+    }
+
+  } finally {
+    if (createCustomerBtn) {
+      createCustomerBtn.disabled = false;
+      createCustomerBtn.textContent = "Create Customer Profile";
+    }
+  }
 }
 
-.password-input-wrap {
-  display: flex;
-  gap: 6px;
+// ========================================
+// MASTER ADMIN LOGIN
+// ========================================
+
+if (masterLoginForm) {
+  masterLoginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!masterEmail?.value.trim() || !masterPassword?.value) {
+      if (loginMessage) {
+        loginMessage.textContent = "Please enter your email and password.";
+        loginMessage.style.color = "#b91c1c";
+      }
+      return;
+    }
+
+    if (masterLoginBtn) {
+      masterLoginBtn.disabled = true;
+      masterLoginBtn.textContent = "Checking...";
+    }
+
+    if (loginMessage) {
+      loginMessage.textContent = "Verifying Master Admin...";
+      loginMessage.style.color = "#64748b";
+    }
+
+    try {
+      await authReady;
+
+      await signInWithEmailAndPassword(
+        auth,
+        masterEmail.value.trim(),
+        masterPassword.value
+      );
+
+      // onAuthStateChanged will verify UID and permissions.
+
+    } catch (error) {
+      console.error("Master Admin login error:", error);
+
+      if (loginMessage) {
+        loginMessage.textContent = error.message;
+        loginMessage.style.color = "#b91c1c";
+      }
+
+    } finally {
+      if (masterLoginBtn) {
+        masterLoginBtn.disabled = false;
+        masterLoginBtn.textContent = "Master Admin Login";
+      }
+    }
+  });
+} else {
+  console.error("Master Admin login form not found. Check masterLoginForm ID in HTML.");
 }
 
-.password-input-wrap input {
-  flex: 1;
-  min-width: 0;
-  padding: 11px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+// ========================================
+// AUTH STATE
+// ========================================
+
+async function initializeMasterAdmin() {
+  await authReady;
+
+  onAuthStateChanged(auth, async user => {
+    isMasterAdminVerified = false;
+    setDashboardEnabled(false);
+
+    if (!user) {
+      if (dashboardSection) dashboardSection.style.display = "none";
+      if (loginSection) loginSection.style.display = "block";
+
+      showMessage("");
+
+      if (loginMessage) loginMessage.textContent = "";
+      if (masterPassword) masterPassword.value = "";
+
+      return;
+    }
+
+    showMessage("Checking Master Admin permission...", "#64748b");
+
+    try {
+      await checkMasterAdmin(user);
+
+      if (auth.currentUser?.uid !== user.uid) return;
+
+      isMasterAdminVerified = true;
+
+      if (loginSection) loginSection.style.display = "none";
+      if (dashboardSection) dashboardSection.style.display = "block";
+
+      setDashboardEnabled(true);
+
+      const startInput = document.getElementById("subscriptionStart");
+
+      if (startInput && !startInput.value) {
+        startInput.value = getTodayInputDate();
+      }
+
+      await loadDashboard();
+
+      console.log("Master Admin access granted.");
+
+    } catch (error) {
+      console.error("Master Admin error:", error);
+
+      isMasterAdminVerified = false;
+      setDashboardEnabled(false);
+
+      if (dashboardSection) dashboardSection.style.display = "none";
+      if (loginSection) loginSection.style.display = "block";
+
+      if (loginMessage) {
+        loginMessage.textContent = error.message;
+        loginMessage.style.color = "#b91c1c";
+      }
+
+      if (auth.currentUser?.uid === user.uid) {
+        await signOut(auth);
+      }
+    }
+  }, error => {
+    console.error("Authentication error:", error);
+
+    if (dashboardSection) dashboardSection.style.display = "none";
+    if (loginSection) loginSection.style.display = "block";
+
+    if (loginMessage) {
+      loginMessage.textContent = error.message;
+      loginMessage.style.color = "#b91c1c";
+    }
+  });
 }
 
-.password-input-wrap button,
-.password-modal-actions button {
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
+// ========================================
+// LOGOUT
+// ========================================
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      logoutBtn.disabled = true;
+      logoutBtn.textContent = "Logging out...";
+
+      await signOut(auth);
+
+      window.location.replace("./master-admin.html");
+
+    } catch (error) {
+      console.error("Logout error:", error);
+
+      showMessage("Logout failed: " + error.message);
+
+      logoutBtn.disabled = false;
+      logoutBtn.textContent = "Logout";
+    }
+  });
 }
 
-.password-modal-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
+// ========================================
+// CUSTOMER FORM EVENT
+// ========================================
+
+if (customerForm) {
+  customerForm.addEventListener("submit", createCustomer);
 }
 
-.password-modal-actions button[type="submit"] {
-  background: #087b43;
-  color: white;
-}
+// ========================================
+// START APPLICATION
+// ========================================
 
-.password-modal-actions button[type="button"] {
-  background: #e5e7eb;
-  color: #222;
-}
+setDashboardEnabled(false);
 
-#customerPasswordMessage {
-  margin-top: 12px;
-}
-</style>
+initializeMasterAdmin().catch(error => {
+  console.error("Initialization error:", error);
 
-  <script type="module" src="./master-admin.js"></script>
+  setDashboardEnabled(false);
 
-</body>
-</html>
+  document.body.style.display = "block";
+
+  showMessage("Unable to initialize: " + error.message);
+});
