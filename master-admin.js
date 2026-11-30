@@ -491,7 +491,32 @@ async function loadCustomers() {
     ? rows.join("")
     : '<tr><td colspan="12">No customer records found.</td></tr>';
 }
+// ========================================
+// OPEN CUSTOMER PASSWORD RESET MODAL
+// ========================================
 
+async function resetCustomerPassword(customerId, button) {
+  if (!customerId) return;
+
+  const modal = document.getElementById("passwordResetModal");
+  const customerInput = document.getElementById("resetCustomerId");
+  const newPassword = document.getElementById("resetNewPassword");
+  const confirmPassword = document.getElementById("resetConfirmPassword");
+  const message = document.getElementById("passwordResetMessage");
+
+  if (!modal || !customerInput || !newPassword || !confirmPassword) {
+    showMessage("Password Reset modal HTML nahi mila. Modal ke IDs check karein.");
+    return;
+  }
+
+  customerInput.value = customerId;
+  newPassword.value = "";
+  confirmPassword.value = "";
+
+  if (message) message.textContent = "";
+
+  modal.style.display = "flex";
+}
 // ========================================
 // CUSTOMER TABLE ACTIONS
 // ========================================
