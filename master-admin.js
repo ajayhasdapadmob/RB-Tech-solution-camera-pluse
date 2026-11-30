@@ -513,14 +513,15 @@ if (customerTableBody) {
     if (!customerId) return;
 
     if (action === "view") {
-  await openViewCustomer(customerId);
-}
+      await openViewCustomer(customerId);
+    }
 
-if (action === "edit") {
-  await openEditCustomer(customerId);
-}
+    if (action === "edit") {
+      await openEditCustomer(customerId);
+    }
+
     if (action === "reset") {
-      await resetCustomerPassword(customerId, button);
+      await openCustomerPasswordReset(customerId);
     }
   });
 }
@@ -2284,40 +2285,41 @@ setupPasswordToggle("toggleConfirmPassword", resetConfirmPassword);
 
 // Open modal
 
-function openCustomerPasswordReset(customerId) {
-  const customer = customers.find(
-    item => item.id === customerId
-  );
+async function openCustomerPasswordReset(customerId) {
+  try {
+    if (!auth.currentUser || !isMasterAdminVerified) {
+      throw new Error("Master Admin verification required.");
+    }
 
-  if (!customer) {
-    alert("Customer record not found.");
-    return;
+    const customerRef = doc(db, "customers", customerId);
+    const customerSnap = await getDoc(customerRef);
+
+    if (!customerSnap.exists()) {
+      throw new Error("Customer record not found.");
+    }
+
+    const customer = customerSnap.data();
+
+    if (!customer.uid) {
+      throw new Error("Customer Firebase UID not found.");
+    }
+
+    selectedPasswordCustomerId = customerId;
+
+    resetCustomerInfo.textContent =
+      `${customer.businessName || customer.name || "Customer"} | ${customer.email || ""}`;
+
+    resetNewPassword.value = "";
+    resetConfirmPassword.value = "";
+    passwordMessage.textContent = "";
+
+    passwordModal.hidden = false;
+
+  } catch (error) {
+    console.error("Password reset modal error:", error);
+    alert(error.message || "Unable to open password reset.");
   }
-
-  if (!customer.uid) {
-    alert("Customer Firebase UID is missing.");
-    return;
-  }
-
-  selectedPasswordCustomerId = customerId;
-
-  resetCustomerInfo.textContent =
-    `${customer.name || customer.businessName || "Customer"} (${customer.email || ""})`;
-
-  passwordForm.reset();
-  passwordMessage.textContent = "";
-
-  resetNewPassword.type = "password";
-  resetConfirmPassword.type = "password";
-
-  document.getElementById("toggleNewPassword").textContent = "Show";
-  document.getElementById("toggleConfirmPassword").textContent = "Show";
-
-  passwordModal.hidden = false;
-  resetNewPassword.focus();
-}
-
-// Close modal
+}// Close modal
 
 function closeCustomerPasswordReset() {
   if (savePasswordBtn.disabled) return;
