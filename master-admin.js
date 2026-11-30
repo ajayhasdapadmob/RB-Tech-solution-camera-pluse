@@ -1298,63 +1298,6 @@ if (cancelCustomerEditBtn) {
 }
 
 // ========================================
-// CUSTOMER PASSWORD RESET
-// ========================================
-
-async function resetCustomerPassword(customerId, button) {
-  if (!isMasterAdminVerified || !auth.currentUser) {
-    showMessage("Master Admin verification is required.");
-    return;
-  }
-
-  if (!confirm(
-    "Send a password reset email to this customer?"
-  )) {
-    return;
-  }
-
-  const originalText = button.textContent;
-
-  button.disabled = true;
-  button.textContent = "Sending...";
-
-  try {
-    await checkMasterAdmin(auth.currentUser);
-
-    const customerRef = doc(db, "customers", customerId);
-    const customerSnap = await getDoc(customerRef);
-
-    if (!customerSnap.exists()) {
-      throw new Error("Customer record not found.");
-    }
-
-    const email = String(
-      customerSnap.data().email || ""
-    ).trim();
-
-    if (!email) {
-      throw new Error("Customer email is missing.");
-    }
-
-    // Sends reset email without changing Master Admin session.
-    await sendPasswordResetEmail(auth, email);
-
-    alert(
-      "Password reset email sent successfully to:\n" + email
-    );
-
-  } catch (error) {
-    console.error("Password reset error:", error);
-
-    alert("Password reset failed: " + error.message);
-
-  } finally {
-    button.disabled = false;
-    button.textContent = originalText;
-  }
-}
-
-// ========================================
 // LOAD ENQUIRIES
 // ========================================
 
