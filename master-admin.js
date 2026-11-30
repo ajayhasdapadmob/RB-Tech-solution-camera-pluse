@@ -2282,3 +2282,191 @@ initializeMasterAdmin().catch(error => {
   setDashboardEnabled(false);
   showLoginMessage("Unable to initialize: " + error.message);
 });
+
+// ============================================
+// CUSTOMER PASSWORD RESET
+// ============================================
+
+const PASSWORD_RESET_API =
+  "https://rb-tech-tenant-api.ajayhasda623.workers.dev/admin/update-customer-password";
+
+const passwordModal =
+  document.getElementById("customerPasswordModal");
+
+const passwordForm =
+  document.getElementById("customerPasswordForm");
+
+const resetNewPassword =
+  document.getElementById("resetNewPassword");
+
+const resetConfirmPassword =
+  document.getElementById("resetConfirmPassword");
+
+const resetCustomerInfo =
+  document.getElementById("resetCustomerInfo");
+
+const passwordMessage =
+  document.getElementById("customerPasswordMessage");
+
+const savePasswordBtn =
+  document.getElementById("saveCustomerPasswordBtn");
+
+const cancelPasswordBtn =
+  document.getElementById("cancelCustomerPasswordBtn");
+
+let selectedPasswordCustomerId = null;
+
+// Show / Hide password
+
+function setupPasswordToggle(buttonId, input) {
+  const button = document.getElementById(buttonId);
+
+  if (!button || !input) return;
+
+  button.addEventListener("click", () => {
+    const showing = input.type === "password";
+
+    input.type = showing ? "text" : "password";
+    button.textContent = showing ? "Hide" : "Show";
+
+    button.setAttribute(
+      "aria-label",
+      showing ? "Hide password" : "Show password"
+    );
+  });
+}
+
+setupPasswordToggle("toggleNewPassword", resetNewPassword);
+setupPasswordToggle("toggleConfirmPassword", resetConfirmPassword);
+
+// Open modal
+
+function openCustomerPasswordReset(customerId) {
+  const customer = customers.find(
+    item => item.id === customerId
+  );
+
+  if (!customer) {
+    alert("Customer record not found.");
+    return;
+  }
+
+  if (!customer.uid) {
+    alert("Customer Firebase UID is missing.");
+    return;
+  }
+
+  selectedPasswordCustomerId = customerId;
+
+  resetCustomerInfo.textContent =
+    `${customer.name || customer.businessName || "Customer"} (${customer.email || ""})`;
+
+  passwordForm.reset();
+  passwordMessage.textContent = "";
+
+  resetNewPassword.type = "password";
+  resetConfirmPassword.type = "password";
+
+  document.getElementById("toggleNewPassword").textContent = "Show";
+  document.getElementById("toggleConfirmPassword").textContent = "Show";
+
+  passwordModal.hidden = false;
+  resetNewPassword.focus();
+}
+
+// Close modal
+
+function closeCustomerPasswordReset() {
+  if (savePasswordBtn.disabled) return;
+
+  passwordModal.hidden = true;
+  passwordForm.reset();
+  passwordMessage.textContent = "";
+  selectedPasswordCustomerId = null;
+}
+
+cancelPasswordBtn.addEventListener(
+  "click",
+  closeCustomerPasswordReset
+);
+
+// Save new password
+
+passwordForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const newPassword = resetNewPassword.value;
+  const confirmPassword = resetConfirmPassword.value;
+
+  if (!selectedPasswordCustomerId) {
+    passwordMessage.textContent = "Please select a customer.";
+    return;
+  }
+
+  if (newPassword.length < 6 || newPassword.length > 128) {
+    passwordMessage.textContent =
+      "Password must be between 6 and 128 characters.";
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    passwordMessage.textContent =
+      "New Password and Confirm Password do not match.";
+    return;
+  }
+
+  const currentUser = auth.currentUser;
+
+  if (!currentUser) {
+    passwordMessage.textContent =
+      "Master Admin login session expired. Please login again.";
+    return;
+  }
+
+  savePasswordBtn.disabled = true;
+  savePasswordBtn.textContent = "Updating...";
+  passwordMessage.textContent = "Updating customer password...";
+
+  try {
+    const token = await currentUser.getIdToken(true);
+
+    const response = await fetch(PASSWORD_RESET_API, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        customerId: selectedPasswordCustomerId,
+        newPassword
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Password update failed."
+      );
+    }
+
+    passwordMessage.textContent =
+      "Customer password updated successfully.";
+
+    passwordForm.reset();
+
+    setTimeout(() => {
+      passwordModal.hidden = true;
+      selectedPasswordCustomerId = null;
+      passwordMessage.textContent = "";
+    }, 1500);
+
+  } catch (error) {
+    passwordMessage.textContent =
+      error.message || "Unable to update password.";
+
+  } finally {
+    savePasswordBtn.disabled = false;
+    savePasswordBtn.textContent = "Save Password";
+  }
+});
