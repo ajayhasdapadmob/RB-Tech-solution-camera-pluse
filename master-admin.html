@@ -1,96 +1,105 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Admin | RB Tech Solution</title>
   <meta name="theme-color" content="#071b2b">
-  <title>RB Tech Solution | Master Admin</title>
 
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --primary: #087f5b;
+      --primary-dark: #075b42;
+      --dark: #071b2b;
+      --bg: #f3f6f9;
+      --white: #ffffff;
+      --text: #243447;
+      --muted: #64748b;
+      --border: #dce4ec;
+      --danger: #dc3545;
+      --warning: #d97706;
+      --success: #198754;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      padding: 20px;
-      background: #f1f5f9;
-      color: #172033;
       font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
 
-    .container {
-      width: 100%;
-      max-width: 1200px;
-      margin: auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-      background: #071b2b;
-      color: white;
-      padding: 20px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-    }
-
-    header h1 {
-      margin: 0 0 6px;
-      font-size: 25px;
-    }
-
-    header p {
-      margin: 0;
-      color: #cbd5e1;
+    button, input, select, textarea {
+      font: inherit;
     }
 
     button {
-      border: 0;
-      border-radius: 7px;
-      padding: 11px 16px;
       cursor: pointer;
-      font-weight: bold;
     }
 
-    #logoutBtn {
-      background: #dc2626;
+    .topbar {
+      background: var(--dark);
       color: white;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 15px;
-      margin-bottom: 22px;
+      flex-wrap: wrap;
     }
 
-    .stat-card, .section {
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.06);
-    }
-
-    .stat-card h3 {
-      margin: 0 0 12px;
-      color: #64748b;
-      font-size: 15px;
-    }
-
-    .stat-card strong {
-      font-size: 30px;
-      color: #087f3c;
-    }
-
-    .section {
-      margin-bottom: 22px;
-    }
-
-    .section h2 {
-      margin: 0 0 18px;
+    .topbar h1 {
       font-size: 21px;
+      margin: 0;
+    }
+
+    .topbar p {
+      color: #cbd5e1;
+      margin: 5px 0 0;
+      font-size: 13px;
+    }
+
+    .container {
+      width: min(1450px, 96%);
+      margin: 24px auto;
+    }
+
+    .panel {
+      background: var(--white);
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.035);
+    }
+
+    .panel h2 {
+      margin: 0 0 18px;
+      font-size: 19px;
+      color: var(--dark);
+    }
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-panel {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .login-panel h1 {
+      text-align: center;
+      color: var(--dark);
+      margin-top: 0;
     }
 
     .form-grid {
@@ -103,57 +112,136 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
+      min-width: 0;
     }
 
     .field.full {
       grid-column: 1 / -1;
     }
 
-    label {
-      font-weight: bold;
-      font-size: 14px;
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
     }
 
-    input, select, textarea {
+    .field input,
+    .field select,
+    .field textarea {
       width: 100%;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
       border-radius: 7px;
-      font-size: 15px;
+      outline: none;
       background: white;
+      color: var(--text);
     }
 
-    textarea {
-      min-height: 75px;
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(8,127,91,.1);
+    }
+
+    .field input[readonly] {
+      background: #eef2f6;
+      color: #64748b;
+    }
+
+    .field textarea {
+      min-height: 85px;
       resize: vertical;
     }
 
-    .help {
-      color: #64748b;
+    .help-text {
       font-size: 12px;
+      color: var(--muted);
       line-height: 1.5;
     }
 
-    #createCustomerBtn {
-      background: #087f3c;
+    .btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 16px;
+      font-weight: 700;
+      background: var(--primary);
       color: white;
-      margin-top: 18px;
-      width: 100%;
     }
 
-    #createCustomerBtn:disabled,
-    #logoutBtn:disabled {
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn:disabled {
       opacity: .6;
       cursor: not-allowed;
     }
 
-    #message {
-      margin-top: 15px;
-      padding: 10px 12px;
-      border-radius: 7px;
-      background: #f8fafc;
+    .btn-secondary {
+      background: #475569;
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #b02a37;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+    }
+
+    .btn-small {
+      padding: 7px 10px;
+      font-size: 12px;
+      margin: 2px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .message {
+      margin-top: 12px;
+      font-size: 13px;
       line-height: 1.5;
       overflow-wrap: anywhere;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .stat-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 9px;
+    }
+
+    .stat-card strong {
+      font-size: 26px;
+      color: var(--dark);
     }
 
     .table-wrap {
@@ -163,340 +251,590 @@
 
     table {
       width: 100%;
-      min-width: 850px;
+      min-width: 1100px;
       border-collapse: collapse;
     }
 
     th, td {
-      padding: 12px;
-      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
       text-align: left;
-      font-size: 14px;
+      font-size: 13px;
+      vertical-align: middle;
     }
 
     th {
-      background: #f8fafc;
+      background: #f1f5f9;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    td {
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e2e8f0;
       color: #334155;
     }
 
-    footer {
-      text-align: center;
-      color: #64748b;
-      padding: 15px;
+    .status.active {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status.expired {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status.pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin: -8px 0 16px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 8px;
       font-size: 13px;
     }
 
-    @media (max-width: 650px) {
-      body { padding: 10px; }
-      .form-grid { grid-template-columns: 1fr; }
-      .field.full { grid-column: auto; }
-      header h1 { font-size: 21px; }
-      .section { padding: 15px; }
+    .checkbox-row input {
+      width: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 20px;
+    }
+
+    @media (max-width: 800px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .stats-grid {
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 13px;
+      }
+
+      .stat-card strong {
+        font-size: 22px;
+      }
     }
   </style>
 </head>
 
 <body>
 
-  <main class="container">
-<section id="loginSection" class="section" style="max-width:450px;margin:50px auto;">
-  <h2>Master Admin Login</h2>
-  <form id="masterLoginForm">
-    <div class="field" style="margin-bottom:15px;">
-      <label for="masterEmail">Email Address</label>
-      <input id="masterEmail" type="email" required autocomplete="username">
-    </div>
+  <!-- MASTER ADMIN LOGIN -->
+  <section id="loginSection" class="login-wrapper">
+    <div class="panel login-panel">
+      <h1>RB Tech Solution</h1>
+      <p style="text-align:center;color:#64748b;margin-bottom:24px;">
+        Master Admin Login
+      </p>
 
-    <div class="field" style="margin-bottom:15px;">
-      <label for="masterPassword">Password</label>
-      <input id="masterPassword" type="password" required autocomplete="current-password">
-    </div>
-
-    <button type="submit" id="masterLoginBtn"
-      style="background:#087f3c;color:white;width:100%;">
-      Master Admin Login
-    </button>
-
-    <p id="loginMessage" role="status" aria-live="polite"></p>
-  </form>
-</section>
-
-<div id="dashboardSection" style="display:none;">
-    <header>
-      <div>
-        <h1>RB Tech Solution</h1>
-        <p>Master Admin Control Panel</p>
-      </div>
-      <button type="button" id="logoutBtn">Logout</button>
-    </header>
-
-    <section class="section">
-      <h2>Master Admin Dashboard</h2>
-      <p>यहाँ से आप Customer Accounts, Websites, Products और Subscriptions Manage कर सकेंगे।</p>
-      <div id="message" role="status" aria-live="polite">
-        Checking Master Admin permission...
-      </div>
-    </section>
-
-    <section class="stats">
-      <div class="stat-card">
-        <h3>Total Customers</h3>
-        <strong id="totalCustomers">0</strong>
-      </div>
-
-      <div class="stat-card">
-        <h3>Active Customers</h3>
-        <strong id="activeCustomers">0</strong>
-      </div>
-
-      <div class="stat-card">
-        <h3>Expired Subscriptions</h3>
-        <strong id="expiredCustomers">0</strong>
-      </div>
-
-      <div class="stat-card">
-        <h3>Total Enquiries</h3>
-        <strong id="totalEnquiries">0</strong>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2>Add New Customer</h2>
-
-      <form id="customerForm">
-
-        <div class="form-grid">
-
-          <div class="field">
-            <label for="businessName">Business Name *</label>
-            <input id="businessName" required maxlength="100">
-          </div>
-
-          <div class="field">
-            <label for="ownerName">Owner Name *</label>
-            <input id="ownerName" required maxlength="100">
-          </div>
-
-          <div class="field">
-            <label for="customerEmail">Email Address *</label>
-            <input id="customerEmail" type="email" required>
-          </div>
-
-          <div class="field">
-            <label for="customerPhone">Phone Number *</label>
-            <input id="customerPhone" type="tel" required maxlength="20">
-          </div>
-
-          <div class="field full">
-            <label for="customerAuthUid">Firebase Authentication UID *</label>
-            <input
-              id="customerAuthUid"
-              type="text"
-              required
-              placeholder="Paste customer's Firebase Authentication UID"
-            >
-            <span class="help">
-              Firebase Console → Authentication → Users → customer's UID.
-              पहले customer का Authentication account बनाना जरूरी है।
-            </span>
-          </div>
-
-          <div class="field">
-            <label for="customerSlug">Website Link Name *</label>
-            <input
-              id="customerSlug"
-              required
-              placeholder="customer1"
-              pattern="[a-zA-Z0-9-]+"
-            >
-            <span class="help">Only letters, numbers and hyphens.</span>
-          </div>
-
-          <div class="field">
-            <label for="subscriptionPlan">Subscription Plan *</label>
-            <select id="subscriptionPlan" required>
-              <option value="monthly">Monthly</option>
-              <option value="yearly">Yearly</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="subscriptionAmount">Subscription Amount *</label>
-            <input
-              id="subscriptionAmount"
-              type="number"
-              min="0"
-              step="0.01"
-              required
-            >
-          </div>
-
-          <div class="field">
-            <label for="subscriptionStart">Subscription Start *</label>
-            <input id="subscriptionStart" type="date" required>
-          </div>
-
-          <div class="field">
-            <label for="customerWhatsApp">WhatsApp Number</label>
-            <input id="customerWhatsApp" type="tel">
-          </div>
-
-          <div class="field">
-            <label for="customerStatus">Customer Status *</label>
-            <select id="customerStatus" required>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-          </div>
-
-          <div class="field full">
-            <label for="customerAddress">Business Address</label>
-            <textarea id="customerAddress"></textarea>
-          </div>
-
+      <form id="masterLoginForm">
+        <div class="field">
+          <label for="masterEmail">Master Admin Email</label>
+          <input
+            type="email"
+            id="masterEmail"
+            autocomplete="username"
+            required
+          >
         </div>
 
-        <button type="submit" id="createCustomerBtn">
-          Create Customer Profile
+        <div class="field" style="margin-top:15px;">
+          <label for="masterPassword">Password</label>
+          <input
+            type="password"
+            id="masterPassword"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button
+          type="submit"
+          id="masterLoginBtn"
+          class="btn"
+          style="width:100%;margin-top:20px;"
+        >
+          Login
         </button>
 
+        <div id="loginMessage" class="message" role="status"></div>
       </form>
-    </section>
+    </div>
+  </section>
 
-    <section class="section">
-      <h2>All Customers</h2>
+  <!-- MASTER ADMIN DASHBOARD -->
+  <section id="dashboardSection" class="hidden">
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Business Name</th>
-              <th>Owner Name</th>
-              <th>Website Slug</th>
-              <th>Plan</th>
-              <th>Expiry Date</th>
-              <th>Status</th>
-              <th>Customer ID</th>
-            </tr>
-          </thead>
-
-          <tbody id="customerTableBody">
-            <tr>
-              <td colspan="7">Loading customers...</td>
-            </tr>
-          </tbody>
-        </table>
+    <header class="topbar">
+      <div>
+        <h1>Master Admin Dashboard</h1>
+        <p>RB Tech Solution | Customer & Subscription Management</p>
       </div>
-    </section>
-   <section class="section" id="subscriptionRequestsPanel">
-  
-  <h2>Subscription Payment Requests</h2>
-  
-  <p class="help">
-    Customer ke UTR number aur payment details verify karke request Approve ya Reject karein.
-  </p>
-  
-  <button type="button" id="refreshSubscriptionRequests">
-    Refresh Requests
-  </button>
-  
-  <div id="subscriptionRequestsList">
-    Loading subscription requests...
-  </div>
-  
-</section>
 
+      <button type="button" id="masterLogoutBtn" class="btn btn-danger">
+        Logout
+      </button>
+    </header>
 
-<section class="section" id="websiteManagementSection">
-  
-  <!-- Yahan aapka pehle se bana hua Website Management ka poora code rahega -->
-  
-<h2>Website Management</h2>
+    <main class="container">
 
-<p class="help">
-  Manage each customer's custom domain, website logo and website status.
-</p>
+      <!-- STATISTICS -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span>Total Customers</span>
+          <strong id="totalCustomers">0</strong>
+        </div>
 
-<form id="websiteManagementForm">
+        <div class="stat-card">
+          <span>Active Customers</span>
+          <strong id="activeCustomers">0</strong>
+        </div>
 
-  <div class="form-grid">
+        <div class="stat-card">
+          <span>Expired Customers</span>
+          <strong id="expiredCustomers">0</strong>
+        </div>
 
-    <div class="field full">
-      <label for="websiteCustomerSelect">Select Customer *</label>
-      <select id="websiteCustomerSelect" required>
-        <option value="">Select Customer</option>
-      </select>
-    </div>
+        <div class="stat-card">
+          <span>Total Enquiries</span>
+          <strong id="totalEnquiries">0</strong>
+        </div>
+      </section>
 
-    <div class="field full">
-      <label for="customDomain">Custom Domain</label>
-      <input
-        type="text"
-        id="customDomain"
-        placeholder="example.com"
-      >
-      <span class="help">
-        Enter the customer's domain without https:// or www.
-      </span>
-    </div>
+      <!-- CREATE CUSTOMER -->
+      <section class="panel">
+        <h2>Create New Customer Account</h2>
 
-    <div class="field full">
-      <label for="websiteLogo">Website Logo URL</label>
-      <input
-        type="url"
-        id="websiteLogo"
-        placeholder="https://example.com/logo.png"
-      >
-    </div>
+        <p class="section-note">
+          Yahan customer ka login account aur subscription profile ek saath
+          create hoga. Customer apne Email ID aur password se login kar sakega.
+        </p>
 
-    <div class="field">
-      <label for="websiteActive">Website Status</label>
-      <select id="websiteActive">
-        <option value="true">Active</option>
-        <option value="false">Inactive</option>
-      </select>
-    </div>
+        <form id="customerForm">
 
-    <div class="field">
-      <label for="domainVerificationStatus">Domain Verification</label>
-      <input
-        type="text"
-        id="domainVerificationStatus"
-        value="Pending"
-        readonly
-      >
-    </div>
+          <div class="form-grid">
 
-  </div>
+            <div class="field">
+              <label for="businessName">Business Name *</label>
+              <input id="businessName" type="text" required>
+            </div>
 
-  <button
-    type="submit"
-    id="saveWebsiteSettingsBtn"
-    style="background:#087f3c;color:white;width:100%;margin-top:18px;"
-  >
-    Save Website Settings
-  </button>
+            <div class="field">
+              <label for="ownerName">Owner Name *</label>
+              <input id="ownerName" type="text" required>
+            </div>
 
-  <div
-    id="websiteManagementMessage"
-    role="status"
-    aria-live="polite"
-    style="margin-top:15px;"
-  ></div>
+            <div class="field">
+              <label for="customerEmail">Customer Login Email *</label>
+              <input
+                id="customerEmail"
+                type="email"
+                autocomplete="off"
+                required
+              >
+            </div>
 
-</form>
+            <div class="field">
+              <label for="customerPassword">Temporary Password *</label>
+              <input
+                id="customerPassword"
+                type="password"
+                minlength="6"
+                autocomplete="new-password"
+                required
+              >
+              <span class="help-text">
+                Minimum 6 characters. Password Firestore mein save nahi hoga.
+              </span>
+            </div>
 
-</section>
-    <footer>
-      © <span id="year"></span> RB Tech Solution. All rights reserved.
+            <div class="field">
+              <label for="customerPhone">Phone Number *</label>
+              <input id="customerPhone" type="tel" required>
+            </div>
+
+            <div class="field">
+              <label for="customerWhatsApp">WhatsApp Number</label>
+              <input id="customerWhatsApp" type="tel">
+            </div>
+
+            <div class="field">
+              <label for="customerSlug">Customer Website Slug *</label>
+              <input
+                id="customerSlug"
+                type="text"
+                placeholder="example: customer-name"
+                required
+              >
+              <span class="help-text">
+                Slug unique hona chahiye. Isse customer ka existing record identify hota hai.
+              </span>
+            </div>
+
+            <div class="field">
+              <label for="subscriptionPlan">Subscription Plan *</label>
+              <select id="subscriptionPlan" required>
+                <option value="monthly">1 Month</option>
+                <option value="3months">3 Months</option>
+                <option value="6months">6 Months</option>
+                <option value="yearly">1 Year</option>
+                <option value="3years">3 Years</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="subscriptionAmount">Subscription Amount (₹) *</label>
+              <input
+                id="subscriptionAmount"
+                type="number"
+                min="0"
+                step="0.01"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="subscriptionStart">Subscription Start Date *</label>
+              <input id="subscriptionStart" type="date" required>
+            </div>
+
+            <div class="field">
+              <label for="customerStatus">Customer Status *</label>
+              <select id="customerStatus" required>
+                <option value="Active">Active</option>
+                <option value="Expired">Expired</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="customerAddress">Business Address</label>
+              <textarea id="customerAddress"></textarea>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="createCustomerBtn" class="btn">
+              Create Customer Account
+            </button>
+          </div>
+
+          <div id="customerMessage" class="message" role="status"></div>
+        </form>
+      </section>
+
+      <!-- ALL CUSTOMERS -->
+      <section class="panel">
+        <h2>All Customers</h2>
+
+        <p class="section-note">
+          Customer login email, Firebase UID, website domain, subscription dates
+          aur account status yahan check kar sakte hain.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Business Name</th>
+                <th>Owner Name</th>
+                <th>Login Email</th>
+                <th>Firebase UID</th>
+                <th>Website Slug</th>
+                <th>Custom Domain</th>
+                <th>Plan</th>
+                <th>Start Date</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+                <th>Customer ID</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="customerTableBody">
+              <tr>
+                <td colspan="12">Loading customers...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EDIT CUSTOMER -->
+      <section id="editCustomerSection" class="panel hidden">
+        <h2>Edit Customer</h2>
+
+        <p class="section-note">
+          Customer ka login email aur Firebase UID yahan read-only hain.
+          Login email badalne ke liye Firebase Authentication ka secure email
+          update process zaroori hota hai.
+        </p>
+
+        <form id="editCustomerForm">
+          <input type="hidden" id="editCustomerId">
+
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="editBusinessName">Business Name *</label>
+              <input id="editBusinessName" type="text" required>
+            </div>
+
+            <div class="field">
+              <label for="editOwnerName">Owner Name *</label>
+              <input id="editOwnerName" type="text" required>
+            </div>
+
+            <div class="field">
+              <label for="editCustomerEmail">Login Email</label>
+              <input id="editCustomerEmail" type="email" readonly>
+            </div>
+
+            <div class="field">
+              <label for="editCustomerUid">Firebase UID</label>
+              <input id="editCustomerUid" type="text" readonly>
+            </div>
+
+            <div class="field">
+              <label for="editCustomerPhone">Phone Number *</label>
+              <input id="editCustomerPhone" type="tel" required>
+            </div>
+
+            <div class="field">
+              <label for="editCustomerWhatsApp">WhatsApp Number</label>
+              <input id="editCustomerWhatsApp" type="tel">
+            </div>
+
+            <div class="field">
+              <label for="editCustomerSlug">Website Slug</label>
+              <input id="editCustomerSlug" type="text" readonly>
+              <span class="help-text">
+                Slug read-only hai, taaki existing customer references na tootain.
+              </span>
+            </div>
+
+            <div class="field">
+              <label for="editCustomDomain">Custom Domain</label>
+              <input
+                id="editCustomDomain"
+                type="text"
+                placeholder="example.com"
+              >
+              <span class="help-text">
+                Domain change hone par verification dobara karni hogi.
+              </span>
+            </div>
+
+            <div class="field">
+              <label for="editSubscriptionPlan">Subscription Plan *</label>
+              <select id="editSubscriptionPlan" required>
+                <option value="monthly">1 Month</option>
+                <option value="3months">3 Months</option>
+                <option value="6months">6 Months</option>
+                <option value="yearly">1 Year</option>
+                <option value="3years">3 Years</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="editSubscriptionAmount">Subscription Amount (₹) *</label>
+              <input
+                id="editSubscriptionAmount"
+                type="number"
+                min="0"
+                step="0.01"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="editSubscriptionStart">Subscription Start Date *</label>
+              <input id="editSubscriptionStart" type="date" required>
+            </div>
+
+            <div class="field">
+              <label for="editSubscriptionExpiry">Subscription Expiry Date *</label>
+              <input id="editSubscriptionExpiry" type="date" required>
+            </div>
+
+            <div class="field">
+              <label for="editCustomerStatus">Customer Status *</label>
+              <select id="editCustomerStatus" required>
+                <option value="Active">Active</option>
+                <option value="Expired">Expired</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="editCustomerAddress">Business Address</label>
+              <textarea id="editCustomerAddress"></textarea>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="saveCustomerEditBtn" class="btn">
+              Save Changes
+            </button>
+
+            <button
+              type="button"
+              id="cancelCustomerEditBtn"
+              class="btn btn-secondary"
+            >
+              Cancel
+            </button>
+          </div>
+
+          <div id="editCustomerMessage" class="message" role="status"></div>
+        </form>
+      </section>
+
+      <!-- SUBSCRIPTION REQUESTS -->
+      <section class="panel">
+        <h2>Subscription Renewal Requests</h2>
+
+        <p class="section-note">
+          Customer ke renewal payment requests yahan approve ya reject kar sakte hain.
+        </p>
+
+        <button
+          type="button"
+          id="refreshSubscriptionRequests"
+          class="btn btn-secondary"
+        >
+          Refresh Requests
+        </button>
+
+        <div id="subscriptionRequestsPanel" style="margin-top:18px;">
+          <div id="subscriptionRequestsList">
+            Loading subscription requests...
+          </div>
+        </div>
+      </section>
+
+      <!-- WEBSITE MANAGEMENT -->
+      <section class="panel">
+        <h2>Website Management</h2>
+
+        <p class="section-note">
+          Customer select karke uski custom domain, website logo aur website
+          activation settings manage kar sakte hain.
+        </p>
+
+        <form id="websiteManagementForm">
+
+          <div class="form-grid">
+
+            <div class="field full">
+              <label for="websiteCustomerSelect">Select Customer *</label>
+              <select id="websiteCustomerSelect" required>
+                <option value="">Select Customer</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="customDomain">Custom Domain</label>
+              <input
+                id="customDomain"
+                type="text"
+                placeholder="example.com"
+              >
+            </div>
+
+            <div class="field">
+              <label for="websiteLogo">Website Logo URL</label>
+              <input
+                id="websiteLogo"
+                type="url"
+                placeholder="https://example.com/logo.png"
+              >
+            </div>
+
+            <div class="field">
+              <label for="domainVerificationStatus">Domain Verification</label>
+              <select id="domainVerificationStatus">
+                <option value="false">Not Verified</option>
+                <option value="true">Verified</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Website Status</label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="websiteActive">
+                Website Active
+              </label>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="saveWebsiteSettingsBtn" class="btn">
+              Save Website Settings
+            </button>
+          </div>
+
+          <div
+            id="websiteManagementMessage"
+            class="message"
+            role="status"
+          ></div>
+        </form>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      © 2026 RB Tech Solution | Master Admin Panel
     </footer>
-</div>
-  </main>
 
-  <script>
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
-  </script>
+  </section>
 
   <script type="module" src="./master-admin.js"></script>
 
