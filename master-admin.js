@@ -11,9 +11,7 @@ import {
   onAuthStateChanged,
   signOut,
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  deleteUser
+  createUserWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 import {
@@ -21,10 +19,9 @@ import {
   getDoc,
   collection,
   getDocs,
-  query,
-  where,
   setDoc,
   updateDoc,
+  deleteDoc,
   serverTimestamp,
   Timestamp,
   writeBatch
@@ -34,144 +31,136 @@ import {
 // CONFIGURATION
 // ========================================
 
-const UPI_ID = "9353689775@upi";
 const MASTER_ADMIN_UID = "J13WbOAxtNWe3u7lQN4pSXLUMjI3";
 const FIREBASE_PROJECT_ID = "rb-tech-solution";
-const CUSTOMER_AUTH_APP_NAME = "customer-account-creator";
+const UPI_ID = "9353689775@upi";
+
+const PASSWORD_RESET_API =
+  "https://rb-tech-tenant-api.ajayhasda623.workers.dev/admin/update-customer-password";
 
 let isMasterAdminVerified = false;
 let subscriptionRequestsContainer = null;
-
-// Secondary Firebase Auth.
-// Customer account creation will not log out Master Admin.
-const existingSecondaryApp = getApps().find(
-  app => app.name === CUSTOMER_AUTH_APP_NAME
-);
-
-const customerAuthApp = existingSecondaryApp ||
-  initializeApp(auth.app.options, CUSTOMER_AUTH_APP_NAME);
-
-const customerAuth = getAuth(customerAuthApp);
+let selectedPasswordCustomerId = null;
+let customerAuth = null;
 
 // ========================================
-// HTML ELEMENTS
+// DOM ELEMENTS
 // ========================================
 
-const logoutBtn = document.getElementById("masterLogoutBtn");
+const $ = id => document.getElementById(id);
 
-const customerForm = document.getElementById("customerForm");
-const customerTableBody = document.getElementById("customerTableBody");
-const createCustomerBtn = document.getElementById("createCustomerBtn");
-const customerMessage = document.getElementById("customerMessage");
+const loginSection = $("loginSection");
+const dashboardSection = $("dashboardSection");
 
-const loginSection = document.getElementById("loginSection");
-const dashboardSection = document.getElementById("dashboardSection");
+const masterLoginForm = $("masterLoginForm");
+const masterEmail = $("masterEmail");
+const masterPassword = $("masterPassword");
+const masterLoginBtn = $("masterLoginBtn");
+const loginMessage = $("loginMessage");
 
-const masterLoginForm = document.getElementById("masterLoginForm");
-const masterEmail = document.getElementById("masterEmail");
-const masterPassword = document.getElementById("masterPassword");
-const masterLoginBtn = document.getElementById("masterLoginBtn");
-const loginMessage = document.getElementById("loginMessage");
+const logoutBtn = $("masterLogoutBtn");
 
-// Website Management
-const websiteManagementForm =
-  document.getElementById("websiteManagementForm");
+const customerForm = $("customerForm");
+const customerTableBody = $("customerTableBody");
 
-const websiteCustomerSelect =
-  document.getElementById("websiteCustomerSelect");
+const customerMessage = $("customerMessage");
+const websiteManagementMessage = $("websiteManagementMessage");
+const editCustomerMessage = $("editCustomerMessage");
 
-const customDomainInput =
-  document.getElementById("customDomain");
+const createCustomerBtn = $("createCustomerBtn");
 
-const websiteLogoInput =
-  document.getElementById("websiteLogo");
+const websiteManagementForm = $("websiteManagementForm");
+const websiteCustomerSelect = $("websiteCustomerSelect");
+const customDomainInput = $("customDomain");
+const websiteLogoInput = $("websiteLogo");
+const websiteActiveInput = $("websiteActive");
+const domainVerificationStatus = $("domainVerificationStatus");
+const saveWebsiteSettingsBtn = $("saveWebsiteSettingsBtn");
 
-const websiteActiveInput =
-  document.getElementById("websiteActive");
+const editCustomerSection = $("editCustomerSection");
+const editCustomerForm = $("editCustomerForm");
+const editCustomerId = $("editCustomerId");
+const editBusinessName = $("editBusinessName");
+const editOwnerName = $("editOwnerName");
+const editCustomerEmail = $("editCustomerEmail");
+const editCustomerUid = $("editCustomerUid");
+const editCustomerPhone = $("editCustomerPhone");
+const editCustomerWhatsApp = $("editCustomerWhatsApp");
+const editCustomerSlug = $("editCustomerSlug");
+const editCustomDomain = $("editCustomDomain");
+const editSubscriptionPlan = $("editSubscriptionPlan");
+const editSubscriptionAmount = $("editSubscriptionAmount");
+const editSubscriptionStart = $("editSubscriptionStart");
+const editSubscriptionExpiry = $("editSubscriptionExpiry");
+const editCustomerStatus = $("editCustomerStatus");
+const editCustomerAddress = $("editCustomerAddress");
 
-const domainVerificationStatus =
-  document.getElementById("domainVerificationStatus");
+const saveCustomerEditBtn = $("saveCustomerEditBtn");
+const cancelCustomerEditBtn = $("cancelCustomerEditBtn");
 
-const saveWebsiteSettingsBtn =
-  document.getElementById("saveWebsiteSettingsBtn");
-
-const websiteManagementMessage =
-  document.getElementById("websiteManagementMessage");
-
-// Edit Customer
-const editCustomerSection =
-  document.getElementById("editCustomerSection");
-
-const editCustomerForm =
-  document.getElementById("editCustomerForm");
-
-const editCustomerMessage =
-  document.getElementById("editCustomerMessage");
-
-const cancelCustomerEditBtn =
-  document.getElementById("cancelCustomerEditBtn");
+// Password modal
+const passwordModal = $("customerPasswordModal");
+const passwordForm = $("customerPasswordForm");
+const resetNewPassword = $("resetNewPassword");
+const resetConfirmPassword = $("resetConfirmPassword");
+const resetCustomerInfo = $("resetCustomerInfo");
+const passwordMessage = $("customerPasswordMessage");
+const savePasswordBtn = $("saveCustomerPasswordBtn");
+const cancelPasswordBtn = $("cancelCustomerPasswordBtn");
 
 // ========================================
 // GENERAL HELPERS
 // ========================================
 
-function showMessage(message, color = "#b91c1c") {
-  if (!customerMessage) return;
+function showMessage(message, color = "#dc3545") {
+  const element = $("dashboardMessage");
+  if (!element) {
+    console.log(message);
+    return;
+  }
 
-  customerMessage.textContent = message;
-  customerMessage.style.color = color;
+  element.textContent = message;
+  element.style.color = color;
 }
 
-function showLoginMessage(message, color = "#b91c1c") {
+function showLoginMessage(message, color = "#dc3545") {
   if (!loginMessage) return;
-
   loginMessage.textContent = message;
   loginMessage.style.color = color;
 }
 
-function showWebsiteMessage(message, color = "#b91c1c") {
-  if (!websiteManagementMessage) return;
+function showCustomerMessage(message, color = "#dc3545") {
+  if (!customerMessage) return;
+  customerMessage.textContent = message;
+  customerMessage.style.color = color;
+}
 
+function showWebsiteMessage(message, color = "#dc3545") {
+  if (!websiteManagementMessage) return;
   websiteManagementMessage.textContent = message;
   websiteManagementMessage.style.color = color;
 }
 
-function showEditMessage(message, color = "#b91c1c") {
+function showEditMessage(message, color = "#dc3545") {
   if (!editCustomerMessage) return;
-
   editCustomerMessage.textContent = message;
   editCustomerMessage.style.color = color;
 }
 
 function setDashboardEnabled(enabled) {
-  [
-    customerForm,
-    websiteManagementForm,
-    editCustomerForm
-  ].forEach(form => {
-    if (!form) return;
+  if (!dashboardSection) return;
 
-    form.querySelectorAll("input, select, textarea, button")
-      .forEach(element => {
-        element.disabled = !enabled;
-      });
+  dashboardSection.querySelectorAll(
+    "input, select, textarea, button"
+  ).forEach(element => {
+    if (element.id === "masterLogoutBtn") return;
+    element.disabled = !enabled;
   });
-
-  const refreshButton = document.getElementById(
-    "refreshSubscriptionRequests"
-  );
-
-  if (refreshButton) {
-    refreshButton.disabled = !enabled;
-  }
 }
 
 function setStat(id, value) {
-  const element = document.getElementById(id);
-
-  if (element) {
-    element.textContent = String(value);
-  }
+  const element = $(id);
+  if (element) element.textContent = String(value ?? 0);
 }
 
 function escapeHTML(value) {
@@ -184,189 +173,145 @@ function escapeHTML(value) {
   })[char]);
 }
 
-function getValue(id) {
-  return String(document.getElementById(id)?.value ?? "").trim();
-}
-
 function getDate(value) {
   if (!value) return null;
 
-  if (typeof value.toDate === "function") {
-    return value.toDate();
+  if (value instanceof Date) return value;
+
+  if (value.toDate) return value.toDate();
+
+  if (typeof value === "string") {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
   }
 
-  const date = new Date(value);
+  if (typeof value.seconds === "number") {
+    return new Date(value.seconds * 1000);
+  }
 
-  return Number.isNaN(date.getTime()) ? null : date;
+  return null;
 }
 
 function formatDate(value) {
   const date = getDate(value);
+  if (!date) return "—";
 
-  if (!date) return "Not set";
-
-  return date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric"
-  });
+  return date.toLocaleDateString("en-IN");
 }
 
 function formatDateTime(value) {
   const date = getDate(value);
+  if (!date) return "—";
 
-  if (!date) return "Not available";
-
-  return date.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-}
-
-function dateToInput(value) {
-  const date = getDate(value);
-
-  if (!date) return "";
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+  return date.toLocaleString("en-IN");
 }
 
 function getTodayInputDate() {
-  return dateToInput(new Date());
+  const date = new Date();
+  const offset = date.getTimezoneOffset();
+
+  return new Date(date.getTime() - offset * 60000)
+    .toISOString()
+    .slice(0, 10);
 }
 
 function normalizeSlug(value) {
   return String(value || "")
     .trim()
     .toLowerCase()
-    .replace(/\s+/g, "-");
+    .replace(/[^a-z0-9-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 function normalizeDomain(value) {
-  return String(value || "").trim().toLowerCase();
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/.*$/, "")
+    .replace(/\.$/, "");
 }
 
 function isValidDomain(domain) {
-  if (!domain) return true;
-
-  if (
-    domain.includes("://") ||
-    domain.includes("/") ||
-    domain.includes(":") ||
-    domain.includes(" ")
-  ) {
-    return false;
-  }
+  if (!domain || domain.length > 253) return false;
 
   return /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(domain);
 }
 
-function isValidLogoURL(url) {
-  if (!url) return true;
+function isValidLogoURL(value) {
+  if (!value) return true;
 
   try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:";
+    return new URL(value).protocol === "https:";
   } catch {
     return false;
   }
 }
 
 // ========================================
-// SUBSCRIPTION PLANS
+// SUBSCRIPTION HELPERS
 // ========================================
 
-const PLAN_MONTHS = {
-  monthly: 1,
-  "3months": 3,
-  "6months": 6,
-  yearly: 12,
-  "3years": 36
+const SUBSCRIPTION_PLANS = {
+  monthly: "1 Month",
+  "3months": "3 Months",
+  "6months": "6 Months",
+  yearly: "1 Year",
+  "3years": "3 Years"
 };
 
 function normalizePlan(plan) {
-  const value = String(plan || "").toLowerCase().trim();
+  const value = String(plan || "").trim().toLowerCase();
 
-  // Support old customer records.
-  if (value === "1month") return "monthly";
-  if (value === "1year") return "yearly";
-
-  return Object.prototype.hasOwnProperty.call(PLAN_MONTHS, value)
-    ? value
-    : "";
+  return Object.prototype.hasOwnProperty.call(
+    SUBSCRIPTION_PLANS,
+    value
+  ) ? value : null;
 }
 
 function getPlanLabel(plan) {
-  const normalized = normalizePlan(plan);
-
-  const labels = {
-    monthly: "1 Month",
-    "3months": "3 Months",
-    "6months": "6 Months",
-    yearly: "1 Year",
-    "3years": "3 Years"
-  };
-
-  return labels[normalized] || String(plan || "—");
+  return SUBSCRIPTION_PLANS[normalizePlan(plan)] || "Unknown";
 }
 
 function calculateExpiry(startDate, plan) {
-  const monthsToAdd = PLAN_MONTHS[normalizePlan(plan)];
+  const date = new Date(startDate);
+  const normalized = normalizePlan(plan);
 
-  if (!monthsToAdd) {
+  if (!normalized) {
     throw new Error("Invalid subscription plan.");
   }
 
-  const expiry = new Date(startDate);
-
-  if (Number.isNaN(expiry.getTime())) {
-    throw new Error("Invalid subscription start date.");
+  if (normalized === "monthly") {
+    date.setMonth(date.getMonth() + 1);
   }
 
-  const originalDay = expiry.getDate();
+  if (normalized === "3months") {
+    date.setMonth(date.getMonth() + 3);
+  }
 
-  const targetMonthIndex =
-    expiry.getMonth() + monthsToAdd;
+  if (normalized === "6months") {
+    date.setMonth(date.getMonth() + 6);
+  }
 
-  const targetYear =
-    expiry.getFullYear() +
-    Math.floor(targetMonthIndex / 12);
+  if (normalized === "yearly") {
+    date.setFullYear(date.getFullYear() + 1);
+  }
 
-  const targetMonth = targetMonthIndex % 12;
+  if (normalized === "3years") {
+    date.setFullYear(date.getFullYear() + 3);
+  }
 
-  const lastDay = new Date(
-    targetYear,
-    targetMonth + 1,
-    0
-  ).getDate();
-
-  expiry.setDate(1);
-  expiry.setFullYear(targetYear, targetMonth, 1);
-  expiry.setDate(Math.min(originalDay, lastDay));
-
-  return expiry;
+  return date;
 }
 
-function getCustomerStatus(customer) {
-  const expiry = getDate(customer.subscriptionExpiry);
-  const status = String(customer.status || "").toLowerCase();
+function getCustomerStatus(expiry) {
+  const date = getDate(expiry);
 
-  if (status !== "active") {
-    return status === "expired" ? "Expired" : "Inactive";
-  }
+  if (!date) return "Expired";
 
-  if (expiry && expiry <= new Date()) {
-    return "Expired";
-  }
-
-  return "Active";
+  return date.getTime() >= Date.now() ? "Active" : "Expired";
 }
 
 // ========================================
@@ -374,663 +319,330 @@ function getCustomerStatus(customer) {
 // ========================================
 
 async function checkMasterAdmin(user) {
-  if (!user?.uid) {
-    throw new Error("Please login with your Master Admin account.");
+  if (!user) {
+    throw new Error("Please login first.");
   }
 
   if (user.uid !== MASTER_ADMIN_UID) {
-    throw new Error(
-      "Login UID mismatch. Please use the correct Master Admin account."
-    );
+    throw new Error("This account is not authorized as Master Admin.");
   }
 
-  if (db.app.options.projectId !== FIREBASE_PROJECT_ID) {
-    throw new Error("Wrong Firebase project connected.");
+  const projectId = auth.app.options.projectId;
+
+  if (projectId !== FIREBASE_PROJECT_ID) {
+    throw new Error("Firebase project mismatch.");
   }
 
-  const adminRef = doc(db, "admin", MASTER_ADMIN_UID);
+  const adminRef = doc(db, "admin", user.uid);
   const adminSnap = await getDoc(adminRef);
 
   if (!adminSnap.exists()) {
-    throw new Error("Master Admin document not found.");
+    throw new Error("Master Admin record not found.");
   }
 
   const adminData = adminSnap.data();
 
   if (adminData.Active !== true) {
-    throw new Error(
-      "Admin account is inactive. Active must be Boolean true."
-    );
+    throw new Error("Master Admin account is inactive.");
   }
 
   if (adminData.Role !== "MasterAdmin") {
-    throw new Error(
-      'Firestore Role must be exactly "MasterAdmin".'
-    );
+    throw new Error("Master Admin permission denied.");
   }
 
   return true;
 }
 
 // ========================================
-// LOAD CUSTOMERS
+// SECONDARY FIREBASE AUTH
+// ========================================
+
+function initializeCustomerAuth() {
+  const existing = getApps().find(
+    app => app.name === "customer-account-creator"
+  );
+
+  const app = existing || initializeApp(
+    auth.app.options,
+    "customer-account-creator"
+  );
+
+  customerAuth = getAuth(app);
+}
+
+// ========================================
+// CUSTOMER LIST
 // ========================================
 
 async function loadCustomers() {
-  if (!customerTableBody) return;
+  const snapshot = await getDocs(
+    collection(db, "customers")
+  );
 
-  customerTableBody.innerHTML =
-    '<tr><td colspan="12">Loading customers...</td></tr>';
+  const customers = snapshot.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
 
-  const snapshot = await getDocs(collection(db, "customers"));
-
-  let total = 0;
   let active = 0;
   let expired = 0;
 
-  const rows = [];
+  customers.forEach(customer => {
+    const status = getCustomerStatus(
+      customer.subscriptionExpiry
+    );
 
-  snapshot.forEach(item => {
-    const customer = item.data();
-    const customerId = item.id;
+    if (status === "Active") active++;
+    else expired++;
+  });
 
-    total++;
+  setStat("totalCustomers", customers.length);
+  setStat("activeCustomers", active);
+  setStat("expiredCustomers", expired);
 
-    const statusText = getCustomerStatus(customer);
+  if (!customerTableBody) return;
 
-    if (statusText === "Active") active++;
-    if (statusText === "Expired") expired++;
+  if (!customers.length) {
+    customerTableBody.innerHTML =
+      '<tr><td colspan="12">No customers found.</td></tr>';
+    return;
+  }
 
-    const statusClass = statusText.toLowerCase();
+  customerTableBody.innerHTML = customers.map(customer => {
+    const status = getCustomerStatus(
+      customer.subscriptionExpiry
+    );
 
-    rows.push(`
+    const statusClass =
+      status === "Active" ? "active" : "expired";
+
+    return `
       <tr>
-        <td>${escapeHTML(customer.businessName || "Unnamed Business")}</td>
+        <td>${escapeHTML(customer.businessName || "—")}</td>
         <td>${escapeHTML(customer.ownerName || "—")}</td>
         <td>${escapeHTML(customer.email || "—")}</td>
-        <td style="min-width:150px;word-break:break-all;">
-          ${escapeHTML(customer.uid || "—")}
-        </td>
-        <td>${escapeHTML(customer.slug || customerId)}</td>
+        <td>${escapeHTML(customer.uid || "—")}</td>
+        <td>${escapeHTML(customer.slug || customer.id)}</td>
         <td>${escapeHTML(customer.customDomain || "—")}</td>
         <td>${escapeHTML(getPlanLabel(customer.plan))}</td>
         <td>${escapeHTML(formatDate(customer.subscriptionStart))}</td>
         <td>${escapeHTML(formatDate(customer.subscriptionExpiry))}</td>
         <td>
           <span class="status ${statusClass}">
-            ${escapeHTML(statusText)}
+            ${status}
           </span>
         </td>
-        <td>${escapeHTML(customerId)}</td>
-        <td style="min-width:170px;">
-          <button
-  type="button"
-  class="btn btn-small btn-view"
-  data-customer-action="view"
-  data-customer-id="${escapeHTML(customerId)}"
->
-  <i class="fa-solid fa-eye"></i> View
-</button>
+        <td>${escapeHTML(customer.id)}</td>
+        <td>
+          <button class="btn btn-small"
+            data-action="view"
+            data-id="${escapeHTML(customer.id)}">
+            View
+          </button>
 
-          <button
-            type="button"
-            class="btn btn-small btn-warning"
-            data-customer-action="reset"
-            data-customer-id="${escapeHTML(customerId)}"
-          >Password Reset</button>
+          <button class="btn btn-secondary btn-small"
+            data-action="edit"
+            data-id="${escapeHTML(customer.id)}">
+            Edit
+          </button>
+
+          <button class="btn btn-warning btn-small"
+            data-action="reset"
+            data-id="${escapeHTML(customer.id)}">
+            Password
+          </button>
         </td>
       </tr>
-    `);
-  });
-
-  setStat("totalCustomers", total);
-  setStat("activeCustomers", active);
-  setStat("expiredCustomers", expired);
-
-  customerTableBody.innerHTML = rows.length
-    ? rows.join("")
-    : '<tr><td colspan="12">No customer records found.</td></tr>';
+    `;
+  }).join("");
 }
-
-// ========================================
-// CUSTOMER TABLE ACTIONS
-// ========================================
 
 if (customerTableBody) {
   customerTableBody.addEventListener("click", async event => {
-    const button = event.target.closest("[data-customer-action]");
-
+    const button = event.target.closest("[data-action]");
     if (!button) return;
 
     if (!isMasterAdminVerified) {
-      showMessage("Master Admin verification is required.");
+      showMessage("Master Admin verification required.");
       return;
     }
 
-    const customerId = button.dataset.customerId;
-    const action = button.dataset.customerAction;
+    const customerId = button.dataset.id;
+    const action = button.dataset.action;
 
-    if (!customerId) return;
+    try {
+      if (action === "view") {
+        await openViewCustomer(customerId);
+      }
 
-    if (action === "view") {
-      await openViewCustomer(customerId);
-    }
+      if (action === "edit") {
+        await openEditCustomer(customerId);
+      }
 
-    if (action === "edit") {
-      await openEditCustomer(customerId);
-    }
-
-    if (action === "reset") {
-      await openCustomerPasswordReset(customerId);
+      if (action === "reset") {
+        await openCustomerPasswordReset(customerId);
+      }
+    } catch (error) {
+      console.error(error);
+      alert(error.message);
     }
   });
 }
 
 // ========================================
-// CUSTOMER VIEW MODAL
+// VIEW CUSTOMER
 // ========================================
-
-function createCustomerViewModal() {
-  if (document.getElementById("customerViewModal")) return;
-
-  const style = document.createElement("style");
-
-  style.textContent = `
-    #customerViewModal {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(5, 15, 30, .72);
-      backdrop-filter: blur(5px);
-    }
-
-    #customerViewModal.show {
-      display: flex;
-    }
-
-    .customer-view-card {
-      width: 100%;
-      max-width: 760px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 18px;
-      box-shadow: 0 25px 70px rgba(0,0,0,.25);
-      animation: customerModalIn .2s ease;
-    }
-
-    @keyframes customerModalIn {
-      from { opacity: 0; transform: translateY(15px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .customer-view-header {
-      padding: 23px;
-      color: white;
-      background: linear-gradient(135deg,#075b30,#08a045);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .customer-view-header h2 {
-      margin: 0;
-      font-size: 21px;
-    }
-
-    .customer-view-close {
-      border: 0;
-      background: rgba(255,255,255,.18);
-      color: white;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 20px;
-    }
-
-    .customer-view-body {
-      padding: 23px;
-    }
-
-    .customer-view-section {
-      margin-bottom: 22px;
-    }
-
-    .customer-view-section h3 {
-      font-size: 15px;
-      color: #075b30;
-      padding-bottom: 10px;
-      margin: 0 0 13px;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    .customer-view-grid {
-      display: grid;
-      grid-template-columns: repeat(2,minmax(0,1fr));
-      gap: 12px;
-    }
-
-    .customer-view-field {
-      padding: 13px;
-      border: 1px solid #e5e7eb;
-      background: #f8fafc;
-      border-radius: 10px;
-      min-width: 0;
-    }
-
-    .customer-view-field small {
-      display: block;
-      color: #64748b;
-      margin-bottom: 6px;
-      font-size: 11px;
-    }
-
-    .customer-view-field strong {
-      display: block;
-      color: #172033;
-      font-size: 13px;
-      overflow-wrap: anywhere;
-    }
-
-    .customer-view-footer {
-      display: flex;
-      justify-content: flex-end;
-      padding: 15px 23px;
-      border-top: 1px solid #e5e7eb;
-    }
-
-    .customer-view-footer button {
-      padding: 10px 22px;
-      border: 0;
-      border-radius: 8px;
-      color: white;
-      background: #075b30;
-      cursor: pointer;
-    }
-
-    .btn-view {
-      background: #075b30 !important;
-      color: white !important;
-      margin-right: 5px;
-    }
-
-    @media(max-width:550px) {
-      .customer-view-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .customer-view-card {
-        max-height: 94vh;
-      }
-
-      .customer-view-body {
-        padding: 15px;
-      }
-    }
-  `;
-
-  document.head.appendChild(style);
-
-  const modal = document.createElement("div");
-  modal.id = "customerViewModal";
-
-  modal.innerHTML = `
-    <div class="customer-view-card">
-      <div class="customer-view-header">
-        <div>
-          <h2 id="viewCustomerTitle">Customer Details</h2>
-          <small>Complete customer information</small>
-        </div>
-        <button type="button"
-          class="customer-view-close"
-          id="closeCustomerView">×</button>
-      </div>
-
-      <div class="customer-view-body" id="customerViewBody">
-        Loading...
-      </div>
-
-      <div class="customer-view-footer">
-        <button type="button" id="closeCustomerViewBottom">
-          Close
-        </button>
-      </div>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-
-  const closeModal = () => modal.classList.remove("show");
-
-  document.getElementById("closeCustomerView")
-    .addEventListener("click", closeModal);
-
-  document.getElementById("closeCustomerViewBottom")
-    .addEventListener("click", closeModal);
-
-  modal.addEventListener("click", event => {
-    if (event.target === modal) closeModal();
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeModal();
-  });
-}
-
-function customerDetail(label, value) {
-  return `
-    <div class="customer-view-field">
-      <small>${escapeHTML(label)}</small>
-      <strong>${escapeHTML(value || "Not provided")}</strong>
-    </div>
-  `;
-}
 
 async function openViewCustomer(customerId) {
-  if (!isMasterAdminVerified || !auth.currentUser) {
-    showMessage("Master Admin verification is required.");
-    return;
+  const snapshot = await getDoc(
+    doc(db, "customers", customerId)
+  );
+
+  if (!snapshot.exists()) {
+    throw new Error("Customer not found.");
   }
 
-  try {
-    await checkMasterAdmin(auth.currentUser);
+  const customer = snapshot.data();
 
-    createCustomerViewModal();
-
-    const modal = document.getElementById("customerViewModal");
-    const body = document.getElementById("customerViewBody");
-
-    modal.classList.add("show");
-    body.textContent = "Loading customer details...";
-
-    const customerRef = doc(db, "customers", customerId);
-    const customerSnap = await getDoc(customerRef);
-
-    if (!customerSnap.exists()) {
-      throw new Error("Customer record not found.");
-    }
-
-    const customer = customerSnap.data();
-
-    document.getElementById("viewCustomerTitle").textContent =
-      customer.businessName || "Customer Details";
-
-    const status = getCustomerStatus(customer);
-
-    body.innerHTML = `
-      <div class="customer-view-section">
-        <h3>Business Information</h3>
-        <div class="customer-view-grid">
-          ${customerDetail("Business Name", customer.businessName)}
-          ${customerDetail("Owner Name", customer.ownerName)}
-          ${customerDetail("Customer ID", customerId)}
-          ${customerDetail("Website Slug", customer.slug || customerId)}
-          ${customerDetail("Phone", customer.phone)}
-          ${customerDetail("WhatsApp", customer.whatsapp)}
-          ${customerDetail("Email / Login ID", customer.email)}
-          ${customerDetail("Customer UID", customer.uid)}
-          ${customerDetail("Address", customer.address)}
-        </div>
-      </div>
-
-      <div class="customer-view-section">
-        <h3>Website Information</h3>
-        <div class="customer-view-grid">
-          ${customerDetail("Custom Domain", customer.customDomain)}
-          ${customerDetail("Website Logo", customer.websiteLogo)}
-          ${customerDetail("Website Status",
-            customer.websiteActive === false ? "Disabled" : "Enabled")}
-          ${customerDetail("Domain Verification",
-            customer.domainVerified === true ? "Verified" : "Pending")}
-        </div>
-      </div>
-
-      <div class="customer-view-section">
-        <h3>Subscription Information</h3>
-        <div class="customer-view-grid">
-          ${customerDetail("Subscription Plan", getPlanLabel(customer.plan))}
-          ${customerDetail("Subscription Amount",
-            customer.subscriptionAmount != null
-              ? "₹" + customer.subscriptionAmount
-              : "Not set")}
-          ${customerDetail("Start Date",
-            formatDate(customer.subscriptionStart))}
-          ${customerDetail("Expiry Date",
-            formatDate(customer.subscriptionExpiry))}
-          ${customerDetail("Current Status", status)}
-        </div>
-      </div>
-
-      <div class="customer-view-section">
-        <h3>Account Security</h3>
-        <div class="customer-view-grid">
-          ${customerDetail("Login Email", customer.email)}
-          ${customerDetail("Password",
-            "Hidden — Firebase securely manages passwords")}
-          ${customerDetail("Account Created",
-            formatDateTime(customer.createdAt))}
-          ${customerDetail("Last Updated",
-            formatDateTime(customer.updatedAt))}
-        </div>
-      </div>
-    `;
-
-  } catch (error) {
-    console.error("View customer error:", error);
-    showMessage("Unable to view customer: " + error.message);
-  }
+  alert(
+    "CUSTOMER DETAILS\n\n" +
+    "Business: " + (customer.businessName || "—") +
+    "\nOwner: " + (customer.ownerName || "—") +
+    "\nEmail: " + (customer.email || "—") +
+    "\nPhone: " + (customer.phone || "—") +
+    "\nWhatsApp: " + (customer.whatsapp || "—") +
+    "\nUID: " + (customer.uid || "—") +
+    "\nCustomer ID: " + customerId +
+    "\nWebsite: " + (customer.customDomain || "—") +
+    "\nPlan: " + getPlanLabel(customer.plan) +
+    "\nExpiry: " + formatDate(customer.subscriptionExpiry) +
+    "\nStatus: " + getCustomerStatus(customer.subscriptionExpiry)
+  );
 }
 
 // ========================================
-// CREATE CUSTOMER AUTH ACCOUNT + PROFILE
+// CREATE CUSTOMER
 // ========================================
 
-async function createCustomer(event) {
-  event.preventDefault();
+if (customerForm) {
+  customerForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-  if (!isMasterAdminVerified || !auth.currentUser) {
-    showMessage("Master Admin verification is required.");
-    return;
-  }
+    if (!isMasterAdminVerified || !auth.currentUser) {
+      showCustomerMessage("Master Admin verification required.");
+      return;
+    }
 
-  const businessName = getValue("businessName");
-  const ownerName = getValue("ownerName");
-  const email = getValue("customerEmail").toLowerCase();
-  const password = getValue("customerPassword");
-  const phone = getValue("customerPhone");
-  const whatsapp = getValue("customerWhatsApp");
-  const slug = normalizeSlug(getValue("customerSlug"));
-  const plan = normalizePlan(getValue("subscriptionPlan"));
-  const amount = Number(getValue("subscriptionAmount"));
-  const startValue = getValue("subscriptionStart");
-  const status = getValue("customerStatus").toLowerCase();
-  const address = getValue("customerAddress");
+    const businessName = $("businessName")?.value.trim();
+    const ownerName = $("ownerName")?.value.trim();
+    const email = $("customerEmail")?.value.trim().toLowerCase();
+    const password = $("customerPassword")?.value;
+    const phone = $("customerPhone")?.value.trim();
+    const whatsapp = $("customerWhatsApp")?.value.trim();
+    const slug = normalizeSlug($("customerSlug")?.value);
+    const plan = normalizePlan($("subscriptionPlan")?.value);
+    const amount = Number($("subscriptionAmount")?.value);
+    const startValue = $("subscriptionStart")?.value;
+    const status = $("customerStatus")?.value;
+    const address = $("customerAddress")?.value.trim();
 
-  if (
-    !businessName ||
-    !ownerName ||
-    !email ||
-    !password ||
-    !phone ||
-    !slug ||
-    !startValue
-  ) {
-    showMessage("Please fill all required fields.");
-    return;
-  }
+    if (!businessName || !ownerName || !email || !phone || !slug) {
+      showCustomerMessage("Please complete all required fields.");
+      return;
+    }
 
-  if (password.length < 6) {
-    showMessage("Password must contain at least 6 characters.");
-    return;
-  }
+    if (password.length < 6) {
+      showCustomerMessage("Password must contain at least 6 characters.");
+      return;
+    }
 
-  if (!/^[a-z0-9-]+$/.test(slug)) {
-    showMessage(
-      "Website Slug: use only lowercase letters, numbers and hyphens."
-    );
-    return;
-  }
+    if (!plan || !Number.isFinite(amount) || amount < 0) {
+      showCustomerMessage("Invalid subscription plan or amount.");
+      return;
+    }
 
-  if (!plan) {
-    showMessage("Please select a valid subscription plan.");
-    return;
-  }
+    if (!startValue) {
+      showCustomerMessage("Please select subscription start date.");
+      return;
+    }
 
-  if (!Number.isFinite(amount) || amount <= 0) {
-    showMessage("Please enter a valid subscription amount.");
-    return;
-  }
-
-  if (!["active", "expired"].includes(status)) {
-    showMessage("Invalid customer status.");
-    return;
-  }
-
-  const startDate = new Date(`${startValue}T00:00:00`);
-
-  if (Number.isNaN(startDate.getTime())) {
-    showMessage("Please enter a valid subscription start date.");
-    return;
-  }
-
-  const expiryDate = calculateExpiry(startDate, plan);
-
-  if (createCustomerBtn) {
     createCustomerBtn.disabled = true;
-    createCustomerBtn.textContent = "Creating Account...";
-  }
+    createCustomerBtn.textContent = "Creating...";
 
-  let createdCustomerUser = null;
+    let createdUser = null;
 
-  try {
-    await checkMasterAdmin(auth.currentUser);
+    try {
+      await checkMasterAdmin(auth.currentUser);
 
-    const customerRef = doc(db, "customers", slug);
-    const existingCustomer = await getDoc(customerRef);
+      const customerRef = doc(db, "customers", slug);
+      const existingCustomer = await getDoc(customerRef);
 
-    if (existingCustomer.exists()) {
-      throw new Error("This Customer Website Slug already exists.");
-    }
-
-    // Check duplicate email in customer profiles.
-    const emailQuery = query(
-      collection(db, "customers"),
-      where("email", "==", email)
-    );
-
-    const emailSnapshot = await getDocs(emailQuery);
-
-    if (!emailSnapshot.empty) {
-      throw new Error("This email is already linked to a customer.");
-    }
-
-    // Create Auth account using secondary Auth.
-    // Primary Master Admin session remains unchanged.
-    const credential = await createUserWithEmailAndPassword(
-      customerAuth,
-      email,
-      password
-    );
-
-    createdCustomerUser = credential.user;
-
-    const customerUid = createdCustomerUser.uid;
-
-    const customerData = {
-      businessName,
-      ownerName,
-      email,
-      phone,
-      uid: customerUid,
-      slug,
-      plan,
-      subscriptionAmount: amount,
-      subscriptionStart: Timestamp.fromDate(startDate),
-      subscriptionExpiry: Timestamp.fromDate(expiryDate),
-      status,
-      whatsapp,
-      address,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    };
-
-    await setDoc(customerRef, customerData);
-
-    showMessage(
-      "Customer account created successfully. Customer ID: " + slug,
-      "#087f3c"
-    );
-
-    customerForm.reset();
-
-    const startInput = document.getElementById("subscriptionStart");
-
-    if (startInput) {
-      startInput.value = getTodayInputDate();
-    }
-
-    await loadCustomers();
-    await loadWebsiteCustomerOptions();
-
-    // Secondary account remains signed in only in the secondary Auth instance.
-    // It does not replace the primary Master Admin session.
-
-  } catch (error) {
-    console.error("Create customer error:", error);
-
-    // If Auth creation succeeded but Firestore profile failed,
-    // attempt to remove the newly created Auth account.
-    if (createdCustomerUser) {
-      try {
-        await deleteUser(createdCustomerUser);
-      } catch (cleanupError) {
-        console.error(
-          "Customer Auth cleanup failed:",
-          cleanupError
-        );
-
-        showMessage(
-          "Profile creation failed. Auth account cleanup also failed. " +
-          "Please check Firebase Authentication before retrying. " +
-          error.message
-        );
-
-        return;
+      if (existingCustomer.exists()) {
+        throw new Error("This customer slug already exists.");
       }
-    }
 
-    if (error.code === "auth/email-already-in-use") {
-      showMessage("This email already has a Firebase Authentication account.");
-    } else if (error.code === "auth/weak-password") {
-      showMessage("Please use a stronger password.");
-    } else if (error.code === "auth/operation-not-allowed") {
-      showMessage(
-        "Email/Password sign-in is not enabled in Firebase Authentication."
-      );
-    } else if (error.code === "permission-denied") {
-      showMessage(
-        "Permission denied. Please check Firestore Security Rules."
-      );
-    } else {
-      showMessage("Customer creation failed: " + error.message);
-    }
+      initializeCustomerAuth();
 
-  } finally {
-    if (createCustomerBtn) {
+      const credential = await createUserWithEmailAndPassword(
+        customerAuth,
+        email,
+        password
+      );
+
+      createdUser = credential.user;
+
+      const startDate = new Date(startValue + "T00:00:00");
+      const expiry = calculateExpiry(startDate, plan);
+
+      await setDoc(customerRef, {
+        uid: createdUser.uid,
+        businessName,
+        ownerName,
+        email,
+        phone,
+        whatsapp,
+        slug,
+        plan,
+        subscriptionAmount: amount,
+        subscriptionStart: Timestamp.fromDate(startDate),
+        subscriptionExpiry: Timestamp.fromDate(expiry),
+        status: status === "Expired" ? "expired" : "active",
+        address,
+        customDomain: "",
+        websiteLogo: "",
+        websiteActive: false,
+        domainVerified: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      customerForm.reset();
+
+      const startInput = $("subscriptionStart");
+      if (startInput) startInput.value = getTodayInputDate();
+
+      showCustomerMessage(
+        "Customer account created successfully.",
+        "#087f3c"
+      );
+
+      await loadCustomers();
+      await loadWebsiteCustomerOptions();
+
+    } catch (error) {
+      console.error("Customer creation error:", error);
+
+      showCustomerMessage(
+        "Customer creation failed: " + error.message
+      );
+
+      // If Auth account was created but Firestore profile failed,
+      // do not silently delete the Auth account.
+    } finally {
       createCustomerBtn.disabled = false;
       createCustomerBtn.textContent = "Create Customer Account";
     }
-  }
-}
-
-if (customerForm) {
-  customerForm.addEventListener("submit", createCustomer);
+  });
 }
 
 // ========================================
@@ -1038,257 +650,166 @@ if (customerForm) {
 // ========================================
 
 async function openEditCustomer(customerId) {
-  try {
-    await checkMasterAdmin(auth.currentUser);
+  const snapshot = await getDoc(
+    doc(db, "customers", customerId)
+  );
 
-    const customerRef = doc(db, "customers", customerId);
-    const customerSnap = await getDoc(customerRef);
-
-    if (!customerSnap.exists()) {
-      throw new Error("Customer record not found.");
-    }
-
-    const customer = customerSnap.data();
-
-    document.getElementById("editCustomerId").value = customerId;
-    document.getElementById("editBusinessName").value =
-      customer.businessName || "";
-
-    document.getElementById("editOwnerName").value =
-      customer.ownerName || "";
-
-    document.getElementById("editCustomerEmail").value =
-      customer.email || "";
-
-    document.getElementById("editCustomerUid").value =
-      customer.uid || "";
-
-    document.getElementById("editCustomerPhone").value =
-      customer.phone || "";
-
-    document.getElementById("editCustomerWhatsApp").value =
-      customer.whatsapp || "";
-
-    document.getElementById("editCustomerSlug").value =
-      customer.slug || customerId;
-
-    document.getElementById("editCustomDomain").value =
-      customer.customDomain || "";
-
-    document.getElementById("editSubscriptionPlan").value =
-      normalizePlan(customer.plan) || "monthly";
-
-    document.getElementById("editSubscriptionAmount").value =
-      customer.subscriptionAmount ?? "";
-
-    document.getElementById("editSubscriptionStart").value =
-      dateToInput(customer.subscriptionStart);
-
-    document.getElementById("editSubscriptionExpiry").value =
-      dateToInput(customer.subscriptionExpiry);
-
-    document.getElementById("editCustomerStatus").value =
-      getCustomerStatus(customer);
-
-    document.getElementById("editCustomerAddress").value =
-      customer.address || "";
-
-    showEditMessage("");
-
-    editCustomerSection.classList.remove("hidden");
-
-    editCustomerSection.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-
-  } catch (error) {
-    console.error("Open customer edit error:", error);
-    showMessage("Unable to open customer: " + error.message);
-  }
-}
-
-async function saveCustomerEdit(event) {
-  event.preventDefault();
-
-  if (!isMasterAdminVerified || !auth.currentUser) {
-    showEditMessage("Master Admin verification is required.");
-    return;
+  if (!snapshot.exists()) {
+    throw new Error("Customer not found.");
   }
 
-  const customerId = getValue("editCustomerId");
+  const customer = snapshot.data();
 
-  const businessName = getValue("editBusinessName");
-  const ownerName = getValue("editOwnerName");
-  const phone = getValue("editCustomerPhone");
-  const whatsapp = getValue("editCustomerWhatsApp");
-  const domain = normalizeDomain(getValue("editCustomDomain"));
-  const plan = normalizePlan(getValue("editSubscriptionPlan"));
-  const amount = Number(getValue("editSubscriptionAmount"));
-  const startValue = getValue("editSubscriptionStart");
-  const expiryValue = getValue("editSubscriptionExpiry");
-  const status = getValue("editCustomerStatus").toLowerCase();
-  const address = getValue("editCustomerAddress");
+  editCustomerId.value = customerId;
+  editBusinessName.value = customer.businessName || "";
+  editOwnerName.value = customer.ownerName || "";
+  editCustomerEmail.value = customer.email || "";
+  editCustomerUid.value = customer.uid || "";
+  editCustomerPhone.value = customer.phone || "";
+  editCustomerWhatsApp.value = customer.whatsapp || "";
+  editCustomerSlug.value = customer.slug || customerId;
+  editCustomDomain.value = customer.customDomain || "";
+  editSubscriptionPlan.value = normalizePlan(customer.plan) || "monthly";
+  editSubscriptionAmount.value = customer.subscriptionAmount ?? 0;
+  editSubscriptionStart.value =
+    getDate(customer.subscriptionStart)?.toISOString().slice(0, 10) || "";
+  editSubscriptionExpiry.value =
+    getDate(customer.subscriptionExpiry)?.toISOString().slice(0, 10) || "";
+  editCustomerStatus.value =
+    getCustomerStatus(customer.subscriptionExpiry);
+  editCustomerAddress.value = customer.address || "";
 
-  if (!customerId || !businessName || !ownerName || !phone) {
-    showEditMessage("Please fill all required fields.");
-    return;
-  }
-
-  if (!plan) {
-    showEditMessage("Please select a valid subscription plan.");
-    return;
-  }
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    showEditMessage("Please enter a valid subscription amount.");
-    return;
-  }
-
-  if (!["active", "expired"].includes(status)) {
-    showEditMessage("Invalid customer status.");
-    return;
-  }
-
-  if (!isValidDomain(domain)) {
-    showEditMessage("Please enter a valid domain, e.g. example.com");
-    return;
-  }
-
-  const startDate = new Date(`${startValue}T00:00:00`);
-  const expiryDate = new Date(`${expiryValue}T00:00:00`);
-
-  if (
-    !startValue ||
-    !expiryValue ||
-    Number.isNaN(startDate.getTime()) ||
-    Number.isNaN(expiryDate.getTime()) ||
-    expiryDate <= startDate
-  ) {
-    showEditMessage("Please enter valid start and expiry dates.");
-    return;
-  }
-
-  const saveButton = document.getElementById("saveCustomerEditBtn");
-
-  if (saveButton) {
-    saveButton.disabled = true;
-    saveButton.textContent = "Saving...";
-  }
-
-  try {
-    await checkMasterAdmin(auth.currentUser);
-
-    const customerRef = doc(db, "customers", customerId);
-    const customerSnap = await getDoc(customerRef);
-
-    if (!customerSnap.exists()) {
-      throw new Error("Customer record not found.");
-    }
-
-    const oldCustomer = customerSnap.data();
-    const oldDomain = normalizeDomain(oldCustomer.customDomain);
-
-    // Prevent assigning the same domain to multiple customers.
-    const customersSnapshot = await getDocs(
-      collection(db, "customers")
-    );
-
-    for (const item of customersSnapshot.docs) {
-      if (item.id === customerId) continue;
-
-      const existingDomain = normalizeDomain(
-        item.data().customDomain
-      );
-
-      if (domain && existingDomain === domain) {
-        throw new Error(
-          "This domain is already assigned to another customer."
-        );
-      }
-    }
-
-    const domainChanged = oldDomain !== domain;
-
-    const batch = writeBatch(db);
-
-    const updateData = {
-      businessName,
-      ownerName,
-      phone,
-      whatsapp,
-      plan,
-      subscriptionAmount: amount,
-      subscriptionStart: Timestamp.fromDate(startDate),
-      subscriptionExpiry: Timestamp.fromDate(expiryDate),
-      status,
-      address,
-      updatedAt: serverTimestamp()
-    };
-
-    if (domainChanged) {
-      updateData.customDomain = domain;
-      updateData.domainVerified = false;
-      updateData.domainVerifiedAt = null;
-    }
-
-    batch.update(customerRef, updateData);
-
-    // Preserve publicWebsites routing.
-    if (domainChanged && oldDomain) {
-      batch.delete(doc(db, "publicWebsites", oldDomain));
-    }
-
-    if (domain) {
-      const publicWebsiteRef = doc(
-        db,
-        "publicWebsites",
-        domain
-      );
-
-      const domainVerified = domainChanged
-        ? false
-        : oldCustomer.domainVerified === true;
-
-      const websiteActive = oldCustomer.websiteActive !== false;
-
-      batch.set(publicWebsiteRef, {
-        customerId,
-        active: websiteActive && domainVerified,
-        domainVerified,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
-
-    await batch.commit();
-
-    showEditMessage(
-      "Customer details updated successfully.",
-      "#087f3c"
-    );
-
-    await loadCustomers();
-    await loadWebsiteCustomerOptions();
-
-    if (websiteCustomerSelect) {
-      websiteCustomerSelect.value = customerId;
-      await loadSelectedWebsiteSettings();
-    }
-
-  } catch (error) {
-    console.error("Customer edit error:", error);
-    showEditMessage("Update failed: " + error.message);
-
-  } finally {
-    if (saveButton) {
-      saveButton.disabled = false;
-      saveButton.textContent = "Save Changes";
-    }
-  }
+  editCustomerSection.classList.remove("hidden");
+  editCustomerSection.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
 
 if (editCustomerForm) {
-  editCustomerForm.addEventListener("submit", saveCustomerEdit);
+  editCustomerForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!isMasterAdminVerified) {
+      showEditMessage("Master Admin verification required.");
+      return;
+    }
+
+    saveCustomerEditBtn.disabled = true;
+
+    try {
+      await checkMasterAdmin(auth.currentUser);
+
+      const customerId = editCustomerId.value;
+      const plan = normalizePlan(editSubscriptionPlan.value);
+
+      if (!plan) throw new Error("Invalid subscription plan.");
+
+      const amount = Number(editSubscriptionAmount.value);
+
+      if (!Number.isFinite(amount) || amount < 0) {
+        throw new Error("Invalid subscription amount.");
+      }
+
+      const start = new Date(
+        editSubscriptionStart.value + "T00:00:00"
+      );
+
+      const expiry = new Date(
+        editSubscriptionExpiry.value + "T00:00:00"
+      );
+
+      if (
+        !editSubscriptionStart.value ||
+        !editSubscriptionExpiry.value ||
+        Number.isNaN(start.getTime()) ||
+        Number.isNaN(expiry.getTime())
+      ) {
+        throw new Error("Invalid subscription dates.");
+      }
+
+      if (expiry <= start) {
+        throw new Error("Expiry date must be after start date.");
+      }
+
+      const domain = normalizeDomain(editCustomDomain.value);
+
+      if (domain && !isValidDomain(domain)) {
+        throw new Error("Invalid custom domain.");
+      }
+
+      const customersSnapshot = await getDocs(
+        collection(db, "customers")
+      );
+
+      for (const item of customersSnapshot.docs) {
+        if (item.id === customerId) continue;
+
+        if (
+          normalizeDomain(item.data().customDomain) === domain &&
+          domain
+        ) {
+          throw new Error("Domain already assigned to another customer.");
+        }
+      }
+
+      const customerRef = doc(db, "customers", customerId);
+      const customerSnap = await getDoc(customerRef);
+
+      if (!customerSnap.exists()) {
+        throw new Error("Customer record not found.");
+      }
+
+      const oldCustomer = customerSnap.data();
+      const oldDomain = normalizeDomain(oldCustomer.customDomain);
+
+      const batch = writeBatch(db);
+
+      batch.update(customerRef, {
+        businessName: editBusinessName.value.trim(),
+        ownerName: editOwnerName.value.trim(),
+        phone: editCustomerPhone.value.trim(),
+        whatsapp: editCustomerWhatsApp.value.trim(),
+        customDomain: domain,
+        plan,
+        subscriptionAmount: amount,
+        subscriptionStart: Timestamp.fromDate(start),
+        subscriptionExpiry: Timestamp.fromDate(expiry),
+        status: editCustomerStatus.value.toLowerCase(),
+        address: editCustomerAddress.value.trim(),
+        updatedAt: serverTimestamp()
+      });
+
+      if (oldDomain && oldDomain !== domain) {
+        batch.delete(doc(db, "publicWebsites", oldDomain));
+      }
+
+      if (domain) {
+        batch.set(
+          doc(db, "publicWebsites", domain),
+          {
+            customerId,
+            active: false,
+            domainVerified: false,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+      }
+
+      await batch.commit();
+
+      showEditMessage("Customer updated successfully.", "#087f3c");
+
+      await loadCustomers();
+
+    } catch (error) {
+      console.error("Customer edit error:", error);
+      showEditMessage(error.message);
+    } finally {
+      saveCustomerEditBtn.disabled = false;
+    }
+  });
 }
 
 if (cancelCustomerEditBtn) {
@@ -1303,7 +824,10 @@ if (cancelCustomerEditBtn) {
 // ========================================
 
 async function loadEnquiries() {
-  const snapshot = await getDocs(collection(db, "enquiries"));
+  const snapshot = await getDocs(
+    collection(db, "enquiries")
+  );
+
   setStat("totalEnquiries", snapshot.size);
 }
 
@@ -1317,7 +841,9 @@ async function loadWebsiteCustomerOptions() {
   websiteCustomerSelect.innerHTML =
     '<option value="">Loading customers...</option>';
 
-  const snapshot = await getDocs(collection(db, "customers"));
+  const snapshot = await getDocs(
+    collection(db, "customers")
+  );
 
   websiteCustomerSelect.innerHTML =
     '<option value="">Select Customer</option>';
@@ -1335,7 +861,7 @@ async function loadWebsiteCustomerOptions() {
 }
 
 // ========================================
-// LOAD SELECTED WEBSITE SETTINGS
+// LOAD WEBSITE SETTINGS
 // ========================================
 
 async function loadSelectedWebsiteSettings() {
@@ -1354,37 +880,26 @@ async function loadSelectedWebsiteSettings() {
   }
 
   try {
-    const customerRef = doc(db, "customers", customerId);
-    const customerSnap = await getDoc(customerRef);
+    const snapshot = await getDoc(
+      doc(db, "customers", customerId)
+    );
 
-    if (!customerSnap.exists()) {
+    if (!snapshot.exists()) {
       throw new Error("Customer record not found.");
     }
 
-    const customer = customerSnap.data();
+    const customer = snapshot.data();
 
-    if (customDomainInput) {
-      customDomainInput.value = customer.customDomain || "";
-    }
+    customDomainInput.value = customer.customDomain || "";
+    websiteLogoInput.value = customer.websiteLogo || "";
+    websiteActiveInput.checked = customer.websiteActive === true;
 
-    if (websiteLogoInput) {
-      websiteLogoInput.value = customer.websiteLogo || "";
-    }
-
-    if (websiteActiveInput) {
-      websiteActiveInput.checked =
-        customer.websiteActive !== false;
-    }
-
-    if (domainVerificationStatus) {
-      domainVerificationStatus.value =
-        customer.domainVerified === true ? "true" : "false";
-    }
+    domainVerificationStatus.value =
+      customer.domainVerified === true ? "true" : "false";
 
     showWebsiteMessage("");
 
   } catch (error) {
-    console.error("Website settings loading error:", error);
     showWebsiteMessage(error.message);
   }
 }
@@ -1400,145 +915,122 @@ if (websiteCustomerSelect) {
 // SAVE WEBSITE SETTINGS
 // ========================================
 
-async function saveWebsiteSettings(event) {
-  event.preventDefault();
+if (websiteManagementForm) {
+  websiteManagementForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-  if (!isMasterAdminVerified || !auth.currentUser) {
-    showWebsiteMessage("Master Admin verification is required.");
-    return;
-  }
+    if (!isMasterAdminVerified || !auth.currentUser) {
+      showWebsiteMessage("Master Admin verification required.");
+      return;
+    }
 
-  const customerId = websiteCustomerSelect?.value;
-  const domain = normalizeDomain(customDomainInput?.value);
-  const logo = String(websiteLogoInput?.value || "").trim();
-  const websiteActive = websiteActiveInput?.checked === true;
+    const customerId = websiteCustomerSelect.value;
+    const domain = normalizeDomain(customDomainInput.value);
+    const logo = websiteLogoInput.value.trim();
+    const active = websiteActiveInput.checked;
 
-  if (!customerId) {
-    showWebsiteMessage("Please select a customer.");
-    return;
-  }
+    if (!customerId) {
+      showWebsiteMessage("Please select a customer.");
+      return;
+    }
 
-  if (!isValidDomain(domain)) {
-    showWebsiteMessage(
-      "Please enter a valid domain, e.g. example.com"
-    );
-    return;
-  }
+    if (domain && !isValidDomain(domain)) {
+      showWebsiteMessage("Please enter a valid domain.");
+      return;
+    }
 
-  if (!isValidLogoURL(logo)) {
-    showWebsiteMessage(
-      "Logo URL must be a valid HTTPS URL."
-    );
-    return;
-  }
+    if (!isValidLogoURL(logo)) {
+      showWebsiteMessage("Logo URL must be HTTPS.");
+      return;
+    }
 
-  if (saveWebsiteSettingsBtn) {
     saveWebsiteSettingsBtn.disabled = true;
-    saveWebsiteSettingsBtn.textContent = "Saving...";
-  }
 
-  try {
-    await checkMasterAdmin(auth.currentUser);
+    try {
+      await checkMasterAdmin(auth.currentUser);
 
-    const customersSnapshot = await getDocs(
-      collection(db, "customers")
-    );
-
-    for (const item of customersSnapshot.docs) {
-      if (item.id === customerId) continue;
-
-      const existingDomain = normalizeDomain(
-        item.data().customDomain
+      const customersSnapshot = await getDocs(
+        collection(db, "customers")
       );
 
-      if (domain && existingDomain === domain) {
-        throw new Error(
-          "This domain is already assigned to another customer."
+      for (const item of customersSnapshot.docs) {
+        if (item.id === customerId) continue;
+
+        const otherDomain = normalizeDomain(
+          item.data().customDomain
+        );
+
+        if (domain && otherDomain === domain) {
+          throw new Error("Domain already assigned to another customer.");
+        }
+      }
+
+      const customerRef = doc(db, "customers", customerId);
+      const customerSnap = await getDoc(customerRef);
+
+      if (!customerSnap.exists()) {
+        throw new Error("Customer record not found.");
+      }
+
+      const oldCustomer = customerSnap.data();
+      const oldDomain = normalizeDomain(oldCustomer.customDomain);
+
+      const verified =
+        Boolean(domain) &&
+        domain === oldDomain &&
+        oldCustomer.domainVerified === true;
+
+      const batch = writeBatch(db);
+
+      batch.update(customerRef, {
+        customDomain: domain,
+        websiteLogo: logo,
+        websiteActive: active,
+        updatedAt: serverTimestamp(),
+        ...(oldDomain !== domain
+          ? {
+              domainVerified: false,
+              domainVerifiedAt: null
+            }
+          : {})
+      });
+
+      if (oldDomain && oldDomain !== domain) {
+        batch.delete(doc(db, "publicWebsites", oldDomain));
+      }
+
+      if (domain) {
+        batch.set(
+          doc(db, "publicWebsites", domain),
+          {
+            customerId,
+            active: active && verified,
+            domainVerified: verified,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
         );
       }
-    }
 
-    const customerRef = doc(db, "customers", customerId);
-    const customerSnap = await getDoc(customerRef);
+      await batch.commit();
 
-    if (!customerSnap.exists()) {
-      throw new Error("Customer record not found.");
-    }
+      domainVerificationStatus.value =
+        verified ? "true" : "false";
 
-    const oldCustomer = customerSnap.data();
-    const oldDomain = normalizeDomain(oldCustomer.customDomain);
-
-    const domainVerified =
-      Boolean(domain) &&
-      oldDomain === domain &&
-      oldCustomer.domainVerified === true;
-
-    const updateData = {
-      customDomain: domain,
-      websiteLogo: logo,
-      websiteActive,
-      updatedAt: serverTimestamp()
-    };
-
-    if (oldDomain !== domain) {
-      updateData.domainVerified = false;
-      updateData.domainVerifiedAt = null;
-    }
-
-    const batch = writeBatch(db);
-
-    batch.update(customerRef, updateData);
-
-    if (oldDomain && oldDomain !== domain) {
-      batch.delete(doc(db, "publicWebsites", oldDomain));
-    }
-
-    if (domain) {
-      const publicWebsiteRef = doc(
-        db,
-        "publicWebsites",
-        domain
+      showWebsiteMessage(
+        "Website settings saved successfully.",
+        "#087f3c"
       );
 
-      batch.set(publicWebsiteRef, {
-        customerId,
-        active: websiteActive && domainVerified,
-        domainVerified,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
+      await loadCustomers();
 
-    await batch.commit();
-
-    if (domainVerificationStatus) {
-      domainVerificationStatus.value =
-        domainVerified ? "true" : "false";
-    }
-
-    showWebsiteMessage(
-      "Website settings saved successfully for " + customerId,
-      "#087f3c"
-    );
-
-    await loadCustomers();
-
-  } catch (error) {
-    console.error("Website settings save error:", error);
-    showWebsiteMessage("Save failed: " + error.message);
-
-  } finally {
-    if (saveWebsiteSettingsBtn) {
+    } catch (error) {
+      console.error(error);
+      showWebsiteMessage("Save failed: " + error.message);
+    } finally {
       saveWebsiteSettingsBtn.disabled = false;
-      saveWebsiteSettingsBtn.textContent = "Save Website Settings";
     }
-  }
-}
-
-if (websiteManagementForm) {
-  websiteManagementForm.addEventListener(
-    "submit",
-    saveWebsiteSettings
-  );
+  });
 }
 
 // ========================================
@@ -1546,27 +1038,15 @@ if (websiteManagementForm) {
 // ========================================
 
 function createSubscriptionPanel() {
-  const panel = document.getElementById(
-    "subscriptionRequestsPanel"
-  );
+  subscriptionRequestsContainer = $("subscriptionRequestsList");
 
-  if (!panel) {
-    throw new Error(
-      "Subscription Requests panel not found in HTML."
-    );
+  if (!subscriptionRequestsContainer) {
+    throw new Error("Subscription requests list not found.");
   }
 
-  subscriptionRequestsContainer =
-    document.getElementById("subscriptionRequestsList");
+  const refreshButton = $("refreshSubscriptionRequests");
 
-  const refreshButton = document.getElementById(
-    "refreshSubscriptionRequests"
-  );
-
-  if (
-    refreshButton &&
-    refreshButton.dataset.bound !== "true"
-  ) {
+  if (refreshButton && refreshButton.dataset.bound !== "true") {
     refreshButton.dataset.bound = "true";
 
     refreshButton.addEventListener("click", async () => {
@@ -1576,37 +1056,25 @@ function createSubscriptionPanel() {
     });
   }
 
-  if (
-    subscriptionRequestsContainer &&
-    subscriptionRequestsContainer.dataset.bound !== "true"
-  ) {
+  if (subscriptionRequestsContainer.dataset.bound !== "true") {
     subscriptionRequestsContainer.dataset.bound = "true";
 
     subscriptionRequestsContainer.addEventListener(
       "click",
       async event => {
-        const button = event.target.closest(
-          "[data-request-action]"
-        );
-
+        const button = event.target.closest("[data-request-action]");
         if (!button) return;
 
-        if (!isMasterAdminVerified) {
-          showMessage("Master Admin verification is required.");
-          return;
+        if (!isMasterAdminVerified) return;
+
+        const id = button.dataset.requestId;
+
+        if (button.dataset.requestAction === "approve") {
+          await approveSubscriptionRequest(id, button);
         }
 
-        const action = button.dataset.requestAction;
-        const requestId = button.dataset.requestId;
-
-        if (!requestId) return;
-
-        if (action === "approve") {
-          await approveSubscriptionRequest(requestId, button);
-        }
-
-        if (action === "reject") {
-          await rejectSubscriptionRequest(requestId, button);
+        if (button.dataset.requestAction === "reject") {
+          await rejectSubscriptionRequest(id, button);
         }
       }
     );
@@ -1622,10 +1090,8 @@ async function loadSubscriptionRequests() {
     createSubscriptionPanel();
   }
 
-  if (!subscriptionRequestsContainer) return;
-
   subscriptionRequestsContainer.innerHTML =
-    '<p style="color:#64748b;">Loading subscription requests...</p>';
+    "<p>Loading subscription requests...</p>";
 
   try {
     const snapshot = await getDocs(
@@ -1637,162 +1103,88 @@ async function loadSubscriptionRequests() {
       ...item.data()
     }));
 
-    requests.sort((a, b) => {
-      const dateA = getDate(a.createdAt)?.getTime() || 0;
-      const dateB = getDate(b.createdAt)?.getTime() || 0;
+    requests.sort((a, b) =>
+      (getDate(b.createdAt)?.getTime() || 0) -
+      (getDate(a.createdAt)?.getTime() || 0)
+    );
 
-      return dateB - dateA;
-    });
+    setStat(
+      "totalSubscriptionRequests",
+      requests.length
+    );
 
-    const pendingCount = requests.filter(
-      item => item.status === "pending"
-    ).length;
+    setStat(
+      "pendingSubscriptionRequests",
+      requests.filter(r => r.status === "pending").length
+    );
 
-    const approvedCount = requests.filter(
-      item => item.status === "approved"
-    ).length;
-
-    setStat("totalSubscriptionRequests", requests.length);
-    setStat("pendingSubscriptionRequests", pendingCount);
-    setStat("approvedSubscriptionRequests", approvedCount);
+    setStat(
+      "approvedSubscriptionRequests",
+      requests.filter(r => r.status === "approved").length
+    );
 
     if (!requests.length) {
-      subscriptionRequestsContainer.innerHTML = `
-        <div style="
-          padding:20px;
-          text-align:center;
-          background:#f8fafc;
-          border-radius:10px;
-          color:#64748b;
-        ">
-          No subscription renewal requests found.
-        </div>
-      `;
+      subscriptionRequestsContainer.textContent =
+        "No subscription renewal requests found.";
       return;
     }
 
-    subscriptionRequestsContainer.innerHTML = requests.map(request => {
-      const status = String(
-        request.status || "pending"
-      ).toLowerCase();
+    subscriptionRequestsContainer.innerHTML =
+      requests.map(request => {
+        const status = String(
+          request.status || "pending"
+        ).toLowerCase();
 
-      const statusColor =
-        status === "approved" ? "#15803d" :
-        status === "rejected" ? "#b91c1c" :
-        "#c2410c";
+        const actions = status === "pending"
+          ? `
+            <div class="form-actions">
+              <button class="btn"
+                data-request-action="approve"
+                data-request-id="${escapeHTML(request.id)}">
+                Approve Payment
+              </button>
 
-      const statusBackground =
-        status === "approved" ? "#dcfce7" :
-        status === "rejected" ? "#fee2e2" :
-        "#ffedd5";
+              <button class="btn btn-danger"
+                data-request-action="reject"
+                data-request-id="${escapeHTML(request.id)}">
+                Reject
+              </button>
+            </div>
+          `
+          : `<strong>${escapeHTML(status.toUpperCase())}</strong>`;
 
-      const actions = status === "pending"
-        ? `
-          <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:15px;">
-            <button
-              type="button"
-              data-request-action="approve"
-              data-request-id="${escapeHTML(request.id)}"
-              style="padding:10px 17px;border:0;border-radius:7px;background:#15803d;color:white;cursor:pointer;"
-            >Approve Payment</button>
+        return `
+          <article class="panel">
+            <h3>${escapeHTML(request.businessName || "Customer")}</h3>
 
-            <button
-              type="button"
-              data-request-action="reject"
-              data-request-id="${escapeHTML(request.id)}"
-              style="padding:10px 17px;border:0;border-radius:7px;background:#b91c1c;color:white;cursor:pointer;"
-            >Reject</button>
-          </div>
-        `
-        : `
-          <p style="margin:14px 0 0;color:${statusColor};font-weight:bold;">
-            ${escapeHTML(status.toUpperCase())}
-            ${request.reviewedAt
-              ? " · Reviewed: " + escapeHTML(formatDateTime(request.reviewedAt))
-              : ""}
-          </p>
+            <p>Customer ID: ${escapeHTML(request.customerId || "—")}</p>
+            <p>Customer UID: ${escapeHTML(request.customerUid || "—")}</p>
+            <p>Plan: ${escapeHTML(getPlanLabel(request.plan))}</p>
+            <p>Amount: ₹${escapeHTML(request.amount ?? "—")}</p>
+            <p>UTR: ${escapeHTML(request.utr || "Not provided")}</p>
+            <p>UPI ID: ${escapeHTML(request.upiId || "—")}</p>
+            <p>Request Date: ${escapeHTML(formatDateTime(request.createdAt))}</p>
+            ${actions}
+          </article>
         `;
-
-      return `
-        <article style="
-          padding:17px;
-          margin-bottom:13px;
-          border:1px solid #e2e8f0;
-          border-radius:11px;
-          background:white;
-        ">
-          <div style="
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            flex-wrap:wrap;
-            gap:10px;
-          ">
-            <h3 style="margin:0;font-size:18px;">
-              ${escapeHTML(request.businessName || "Customer")}
-            </h3>
-
-            <span style="
-              padding:6px 11px;
-              border-radius:20px;
-              background:${statusBackground};
-              color:${statusColor};
-              font-size:12px;
-              font-weight:bold;
-            ">
-              ${escapeHTML(status.toUpperCase())}
-            </span>
-          </div>
-
-          <div style="
-            display:grid;
-            grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-            gap:12px;
-            margin-top:15px;
-          ">
-            <div><small>Customer ID</small><div>${escapeHTML(request.customerId || "—")}</div></div>
-            <div><small>Customer UID</small><div style="word-break:break-all;">${escapeHTML(request.customerUid || "—")}</div></div>
-            <div><small>Plan</small><div>${escapeHTML(getPlanLabel(request.plan))}</div></div>
-            <div><small>Payment Amount</small><div style="font-weight:bold;">₹${escapeHTML(request.amount ?? "—")}</div></div>
-            <div><small>Payment Method</small><div>${escapeHTML(request.paymentMethod || "UPI")}</div></div>
-            <div><small>UPI ID</small><div>${escapeHTML(request.upiId || UPI_ID)}</div></div>
-            <div><small>UTR / Transaction Reference</small><div style="font-weight:bold;word-break:break-all;color:#075b30;">${escapeHTML(request.utr || "Not provided")}</div></div>
-            <div><small>Request Date</small><div>${escapeHTML(formatDateTime(request.createdAt))}</div></div>
-          </div>
-
-          ${actions}
-        </article>
-      `;
-    }).join("");
+      }).join("");
 
   } catch (error) {
-    console.error("Subscription request loading error:", error);
+    console.error(error);
 
-    subscriptionRequestsContainer.innerHTML = `
-      <div style="
-        padding:15px;
-        background:#fee2e2;
-        color:#991b1b;
-        border-radius:9px;
-      ">
-        Unable to load subscription requests:
-        ${escapeHTML(error.message)}
-      </div>
-    `;
+    subscriptionRequestsContainer.textContent =
+      "Unable to load requests: " + error.message;
   }
 }
 
 // ========================================
-// APPROVE SUBSCRIPTION REQUEST
+// APPROVE SUBSCRIPTION
 // ========================================
 
 async function approveSubscriptionRequest(requestId, button) {
-  const confirmed = confirm(
-    "Have you verified this UTR/payment in your UPI or bank app?\n\n" +
-    "Only approve after confirming that payment was received."
-  );
-
-  if (!confirmed) return;
+  if (!confirm(
+    "Have you verified this UTR/payment in your bank or UPI app?"
+  )) return;
 
   button.disabled = true;
   button.textContent = "Approving...";
@@ -1809,17 +1201,25 @@ async function approveSubscriptionRequest(requestId, button) {
     const requestSnap = await getDoc(requestRef);
 
     if (!requestSnap.exists()) {
-      throw new Error("Subscription request not found.");
+      throw new Error("Request not found.");
     }
 
     const request = requestSnap.data();
 
     if (request.status !== "pending") {
-      throw new Error("This request has already been reviewed.");
+      throw new Error("Request already reviewed.");
     }
 
     if (!request.customerId || !request.customerUid) {
-      throw new Error("Customer information is missing.");
+      throw new Error("Customer information missing.");
+    }
+
+    if (!request.utr || String(request.utr).trim().length < 6) {
+      throw new Error("Valid UTR is required.");
+    }
+
+    if (request.upiId !== UPI_ID) {
+      throw new Error("UPI ID does not match.");
     }
 
     const customerRef = doc(
@@ -1831,39 +1231,23 @@ async function approveSubscriptionRequest(requestId, button) {
     const customerSnap = await getDoc(customerRef);
 
     if (!customerSnap.exists()) {
-      throw new Error("Customer profile not found.");
+      throw new Error("Customer not found.");
     }
 
     const customer = customerSnap.data();
 
     if (customer.uid !== request.customerUid) {
-      throw new Error("Customer UID does not match.");
+      throw new Error("Customer UID mismatch.");
     }
 
-    const customerPlan = normalizePlan(customer.plan);
-    const requestPlan = normalizePlan(request.plan);
-
-    if (!customerPlan || !requestPlan) {
-      throw new Error("Invalid subscription plan.");
-    }
+    const plan = normalizePlan(request.plan);
 
     if (
-      Number(customer.subscriptionAmount) !== Number(request.amount) ||
-      customerPlan !== requestPlan
+      !plan ||
+      plan !== normalizePlan(customer.plan) ||
+      Number(request.amount) !== Number(customer.subscriptionAmount)
     ) {
-      throw new Error(
-        "Request amount or plan does not match the customer plan."
-      );
-    }
-
-    if (!request.utr || String(request.utr).trim().length < 6) {
-      throw new Error("Valid UTR/reference is missing.");
-    }
-
-    if (request.upiId !== UPI_ID) {
-      throw new Error(
-        "UPI ID does not match the configured payment ID."
-      );
+      throw new Error("Payment amount or plan mismatch.");
     }
 
     const now = new Date();
@@ -1874,7 +1258,7 @@ async function approveSubscriptionRequest(requestId, button) {
 
     const newExpiry = calculateExpiry(
       extensionStart,
-      customerPlan
+      plan
     );
 
     const batch = writeBatch(db);
@@ -1882,7 +1266,7 @@ async function approveSubscriptionRequest(requestId, button) {
     batch.update(customerRef, {
       subscriptionStart: Timestamp.fromDate(extensionStart),
       subscriptionExpiry: Timestamp.fromDate(newExpiry),
-      plan: customerPlan,
+      plan,
       status: "active",
       updatedAt: serverTimestamp()
     });
@@ -1896,23 +1280,16 @@ async function approveSubscriptionRequest(requestId, button) {
     await batch.commit();
 
     alert(
-      "Payment approved successfully!\n\n" +
-      "Customer: " + (customer.businessName || request.businessName) +
-      "\nNew Expiry: " + formatDate(newExpiry)
-    );
-
-    showMessage(
-      "Subscription approved. New expiry: " + formatDate(newExpiry),
-      "#087f3c"
+      "Payment approved successfully.\nNew expiry: " +
+      formatDate(newExpiry)
     );
 
     await loadSubscriptionRequests();
     await loadCustomers();
 
   } catch (error) {
-    console.error("Subscription approval error:", error);
-
-    showMessage("Approval failed: " + error.message);
+    console.error(error);
+    alert("Approval failed: " + error.message);
 
     button.disabled = false;
     button.textContent = "Approve Payment";
@@ -1920,11 +1297,11 @@ async function approveSubscriptionRequest(requestId, button) {
 }
 
 // ========================================
-// REJECT SUBSCRIPTION REQUEST
+// REJECT SUBSCRIPTION
 // ========================================
 
 async function rejectSubscriptionRequest(requestId, button) {
-  if (!confirm("Are you sure you want to reject this payment request?")) {
+  if (!confirm("Are you sure you want to reject this request?")) {
     return;
   }
 
@@ -1940,37 +1317,27 @@ async function rejectSubscriptionRequest(requestId, button) {
       requestId
     );
 
-    const requestSnap = await getDoc(requestRef);
+    const snapshot = await getDoc(requestRef);
 
-    if (!requestSnap.exists()) {
-      throw new Error("Subscription request not found.");
+    if (!snapshot.exists()) {
+      throw new Error("Request not found.");
     }
 
-    if (requestSnap.data().status !== "pending") {
-      throw new Error("This request has already been reviewed.");
+    if (snapshot.data().status !== "pending") {
+      throw new Error("Request already reviewed.");
     }
 
-    const batch = writeBatch(db);
-
-    batch.update(requestRef, {
+    await updateDoc(requestRef, {
       status: "rejected",
       reviewedAt: serverTimestamp(),
       reviewedBy: auth.currentUser.uid
     });
 
-    await batch.commit();
-
-    showMessage(
-      "Subscription request rejected.",
-      "#087f3c"
-    );
-
     await loadSubscriptionRequests();
 
   } catch (error) {
-    console.error("Subscription rejection error:", error);
-
-    showMessage("Rejection failed: " + error.message);
+    console.error(error);
+    alert("Rejection failed: " + error.message);
 
     button.disabled = false;
     button.textContent = "Reject";
@@ -1978,51 +1345,176 @@ async function rejectSubscriptionRequest(requestId, button) {
 }
 
 // ========================================
-// LOAD DASHBOARD
+// PASSWORD RESET
+// ========================================
+
+function setupPasswordToggle(buttonId, input) {
+  const button = $(buttonId);
+
+  if (!button || !input) return;
+
+  button.addEventListener("click", () => {
+    const showing = input.type === "password";
+
+    input.type = showing ? "text" : "password";
+    button.textContent = showing ? "Hide" : "Show";
+  });
+}
+
+setupPasswordToggle("toggleNewPassword", resetNewPassword);
+setupPasswordToggle("toggleConfirmPassword", resetConfirmPassword);
+
+async function openCustomerPasswordReset(customerId) {
+  if (!auth.currentUser || !isMasterAdminVerified) {
+    throw new Error("Master Admin verification required.");
+  }
+
+  const snapshot = await getDoc(
+    doc(db, "customers", customerId)
+  );
+
+  if (!snapshot.exists()) {
+    throw new Error("Customer not found.");
+  }
+
+  const customer = snapshot.data();
+
+  if (!customer.uid) {
+    throw new Error("Customer Firebase UID missing.");
+  }
+
+  selectedPasswordCustomerId = customerId;
+
+  resetCustomerInfo.textContent =
+    `${customer.businessName || "Customer"} | ${customer.email || ""}`;
+
+  passwordForm.reset();
+  passwordMessage.textContent = "";
+
+  passwordModal.hidden = false;
+}
+
+function closeCustomerPasswordReset() {
+  if (savePasswordBtn?.disabled) return;
+
+  passwordModal.hidden = true;
+  passwordForm.reset();
+  passwordMessage.textContent = "";
+  selectedPasswordCustomerId = null;
+}
+
+if (cancelPasswordBtn) {
+  cancelPasswordBtn.addEventListener(
+    "click",
+    closeCustomerPasswordReset
+  );
+}
+
+if (passwordForm) {
+  passwordForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const newPassword = resetNewPassword.value;
+    const confirmPassword = resetConfirmPassword.value;
+
+    if (!selectedPasswordCustomerId) {
+      passwordMessage.textContent = "Please select a customer.";
+      return;
+    }
+
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      passwordMessage.textContent =
+        "Password must be between 6 and 128 characters.";
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      passwordMessage.textContent =
+        "Passwords do not match.";
+      return;
+    }
+
+    if (!auth.currentUser || !isMasterAdminVerified) {
+      passwordMessage.textContent =
+        "Master Admin session expired.";
+      return;
+    }
+
+    savePasswordBtn.disabled = true;
+    savePasswordBtn.textContent = "Updating...";
+
+    try {
+      await checkMasterAdmin(auth.currentUser);
+
+      const token = await auth.currentUser.getIdToken(true);
+
+      const response = await fetch(PASSWORD_RESET_API, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          customerId: selectedPasswordCustomerId,
+          newPassword
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Password update failed."
+        );
+      }
+
+      passwordMessage.textContent =
+        "Customer password updated successfully.";
+
+      passwordForm.reset();
+
+      setTimeout(() => {
+        passwordModal.hidden = true;
+        selectedPasswordCustomerId = null;
+        passwordMessage.textContent = "";
+      }, 1500);
+
+    } catch (error) {
+      console.error(error);
+      passwordMessage.textContent = error.message;
+    } finally {
+      savePasswordBtn.disabled = false;
+      savePasswordBtn.textContent = "Save Password";
+    }
+  });
+}
+
+// ========================================
+// DASHBOARD LOAD
 // ========================================
 
 async function loadDashboard() {
-  showMessage("Loading dashboard data...", "#64748b");
+  showMessage("Loading dashboard...", "#64748b");
 
   const errors = [];
 
-  try {
-    await loadCustomers();
-  } catch (error) {
-    console.error("Customer loading error:", error);
-    errors.push("Customers: " + error.message);
+  const tasks = [
+    ["Customers", loadCustomers],
+    ["Website options", loadWebsiteCustomerOptions],
+    ["Enquiries", loadEnquiries],
+    ["Subscription requests", async () => {
+      createSubscriptionPanel();
+      await loadSubscriptionRequests();
+    }]
+  ];
 
-    if (customerTableBody) {
-      customerTableBody.innerHTML = `
-        <tr>
-          <td colspan="12">
-            Unable to load customers: ${escapeHTML(error.message)}
-          </td>
-        </tr>
-      `;
+  for (const [name, task] of tasks) {
+    try {
+      await task();
+    } catch (error) {
+      console.error(name, error);
+      errors.push(name + ": " + error.message);
     }
-  }
-
-  try {
-    await loadWebsiteCustomerOptions();
-  } catch (error) {
-    console.error("Website management loading error:", error);
-    errors.push("Website Management: " + error.message);
-  }
-
-  try {
-    await loadEnquiries();
-  } catch (error) {
-    console.error("Enquiry loading error:", error);
-    errors.push("Enquiries: " + error.message);
-  }
-
-  try {
-    createSubscriptionPanel();
-    await loadSubscriptionRequests();
-  } catch (error) {
-    console.error("Subscription requests error:", error);
-    errors.push("Subscription requests: " + error.message);
   }
 
   if (errors.length) {
@@ -2031,35 +1523,26 @@ async function loadDashboard() {
   }
 
   showMessage(
-    "Master Admin verified. Dashboard data loaded successfully.",
+    "Master Admin verified. Dashboard loaded successfully.",
     "#087f3c"
   );
 }
 
 // ========================================
-// MASTER ADMIN LOGIN
+// LOGIN
 // ========================================
 
 if (masterLoginForm) {
   masterLoginForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    if (!masterEmail?.value.trim() || !masterPassword?.value) {
-      showLoginMessage(
-        "Please enter your email and password."
-      );
+    if (!masterEmail.value.trim() || !masterPassword.value) {
+      showLoginMessage("Enter email and password.");
       return;
     }
 
-    if (masterLoginBtn) {
-      masterLoginBtn.disabled = true;
-      masterLoginBtn.textContent = "Checking...";
-    }
-
-    showLoginMessage(
-      "Verifying Master Admin...",
-      "#64748b"
-    );
+    masterLoginBtn.disabled = true;
+    masterLoginBtn.textContent = "Checking...";
 
     try {
       await authReady;
@@ -2070,23 +1553,15 @@ if (masterLoginForm) {
         masterPassword.value
       );
 
-      // Auth state listener will verify Master Admin.
-
     } catch (error) {
-      console.error("Master Admin login error:", error);
+      console.error(error);
       showLoginMessage(error.message);
 
     } finally {
-      if (masterLoginBtn) {
-        masterLoginBtn.disabled = false;
-        masterLoginBtn.textContent = "Login";
-      }
+      masterLoginBtn.disabled = false;
+      masterLoginBtn.textContent = "Login";
     }
   });
-} else {
-  console.error(
-    "Master Admin login form not found. Check masterLoginForm ID."
-  );
 }
 
 // ========================================
@@ -2101,28 +1576,18 @@ async function initializeMasterAdmin() {
     setDashboardEnabled(false);
 
     if (!user) {
-      if (dashboardSection) {
-        dashboardSection.classList.add("hidden");
-      }
-
-      if (loginSection) {
-        loginSection.classList.remove("hidden");
-      }
+      dashboardSection?.classList.add("hidden");
+      loginSection?.classList.remove("hidden");
 
       showMessage("");
       showLoginMessage("");
 
-      if (masterPassword) {
-        masterPassword.value = "";
-      }
+      if (masterPassword) masterPassword.value = "";
 
       return;
     }
 
-    showLoginMessage(
-      "Checking Master Admin permission...",
-      "#64748b"
-    );
+    showLoginMessage("Checking Master Admin permission...", "#64748b");
 
     try {
       await checkMasterAdmin(user);
@@ -2131,19 +1596,12 @@ async function initializeMasterAdmin() {
 
       isMasterAdminVerified = true;
 
-      if (loginSection) {
-        loginSection.classList.add("hidden");
-      }
-
-      if (dashboardSection) {
-        dashboardSection.classList.remove("hidden");
-      }
+      loginSection?.classList.add("hidden");
+      dashboardSection?.classList.remove("hidden");
 
       setDashboardEnabled(true);
 
-      const startInput = document.getElementById(
-        "subscriptionStart"
-      );
+      const startInput = $("subscriptionStart");
 
       if (startInput && !startInput.value) {
         startInput.value = getTodayInputDate();
@@ -2159,13 +1617,8 @@ async function initializeMasterAdmin() {
       isMasterAdminVerified = false;
       setDashboardEnabled(false);
 
-      if (dashboardSection) {
-        dashboardSection.classList.add("hidden");
-      }
-
-      if (loginSection) {
-        loginSection.classList.remove("hidden");
-      }
+      dashboardSection?.classList.add("hidden");
+      loginSection?.classList.remove("hidden");
 
       showLoginMessage(error.message);
 
@@ -2173,19 +1626,6 @@ async function initializeMasterAdmin() {
         await signOut(auth);
       }
     }
-
-  }, error => {
-    console.error("Authentication error:", error);
-
-    if (dashboardSection) {
-      dashboardSection.classList.add("hidden");
-    }
-
-    if (loginSection) {
-      loginSection.classList.remove("hidden");
-    }
-
-    showLoginMessage(error.message);
   });
 }
 
@@ -2204,8 +1644,7 @@ if (logoutBtn) {
       window.location.replace("./master-admin.html");
 
     } catch (error) {
-      console.error("Logout error:", error);
-
+      console.error(error);
       showMessage("Logout failed: " + error.message);
 
       logoutBtn.disabled = false;
@@ -2224,194 +1663,7 @@ initializeMasterAdmin().catch(error => {
   console.error("Initialization error:", error);
 
   setDashboardEnabled(false);
-  showLoginMessage("Unable to initialize: " + error.message);
-});
-
-// ============================================
-// CUSTOMER PASSWORD RESET
-// ============================================
-
-const PASSWORD_RESET_API =
-  "https://rb-tech-tenant-api.ajayhasda623.workers.dev/admin/update-customer-password";
-
-const passwordModal =
-  document.getElementById("customerPasswordModal");
-
-const passwordForm =
-  document.getElementById("customerPasswordForm");
-
-const resetNewPassword =
-  document.getElementById("resetNewPassword");
-
-const resetConfirmPassword =
-  document.getElementById("resetConfirmPassword");
-
-const resetCustomerInfo =
-  document.getElementById("resetCustomerInfo");
-
-const passwordMessage =
-  document.getElementById("customerPasswordMessage");
-
-const savePasswordBtn =
-  document.getElementById("saveCustomerPasswordBtn");
-
-const cancelPasswordBtn =
-  document.getElementById("cancelCustomerPasswordBtn");
-
-let selectedPasswordCustomerId = null;
-
-// Show / Hide password
-
-function setupPasswordToggle(buttonId, input) {
-  const button = document.getElementById(buttonId);
-
-  if (!button || !input) return;
-
-  button.addEventListener("click", () => {
-    const showing = input.type === "password";
-
-    input.type = showing ? "text" : "password";
-    button.textContent = showing ? "Hide" : "Show";
-
-    button.setAttribute(
-      "aria-label",
-      showing ? "Hide password" : "Show password"
-    );
-  });
-}
-
-setupPasswordToggle("toggleNewPassword", resetNewPassword);
-setupPasswordToggle("toggleConfirmPassword", resetConfirmPassword);
-
-// Open modal
-
-async function openCustomerPasswordReset(customerId) {
-  try {
-    if (!auth.currentUser || !isMasterAdminVerified) {
-      throw new Error("Master Admin verification required.");
-    }
-
-    const customerRef = doc(db, "customers", customerId);
-    const customerSnap = await getDoc(customerRef);
-
-    if (!customerSnap.exists()) {
-      throw new Error("Customer record not found.");
-    }
-
-    const customer = customerSnap.data();
-
-    if (!customer.uid) {
-      throw new Error("Customer Firebase UID not found.");
-    }
-
-    selectedPasswordCustomerId = customerId;
-
-    resetCustomerInfo.textContent =
-      `${customer.businessName || customer.name || "Customer"} | ${customer.email || ""}`;
-
-    resetNewPassword.value = "";
-    resetConfirmPassword.value = "";
-    passwordMessage.textContent = "";
-
-    passwordModal.hidden = false;
-
-  } catch (error) {
-    console.error("Password reset modal error:", error);
-    alert(error.message || "Unable to open password reset.");
-  }
-}// Close modal
-
-function closeCustomerPasswordReset() {
-  if (savePasswordBtn.disabled) return;
-
-  passwordModal.hidden = true;
-  passwordForm.reset();
-  passwordMessage.textContent = "";
-  selectedPasswordCustomerId = null;
-}
-
-cancelPasswordBtn.addEventListener(
-  "click",
-  closeCustomerPasswordReset
-);
-
-// Save new password
-
-passwordForm.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const newPassword = resetNewPassword.value;
-  const confirmPassword = resetConfirmPassword.value;
-
-  if (!selectedPasswordCustomerId) {
-    passwordMessage.textContent = "Please select a customer.";
-    return;
-  }
-
-  if (newPassword.length < 6 || newPassword.length > 128) {
-    passwordMessage.textContent =
-      "Password must be between 6 and 128 characters.";
-    return;
-  }
-
-  if (newPassword !== confirmPassword) {
-    passwordMessage.textContent =
-      "New Password and Confirm Password do not match.";
-    return;
-  }
-
-  const currentUser = auth.currentUser;
-
-  if (!currentUser) {
-    passwordMessage.textContent =
-      "Master Admin login session expired. Please login again.";
-    return;
-  }
-
-  savePasswordBtn.disabled = true;
-  savePasswordBtn.textContent = "Updating...";
-  passwordMessage.textContent = "Updating customer password...";
-
-  try {
-    const token = await currentUser.getIdToken(true);
-
-    const response = await fetch(PASSWORD_RESET_API, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        customerId: selectedPasswordCustomerId,
-        newPassword
-      })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Password update failed."
-      );
-    }
-
-    passwordMessage.textContent =
-      "Customer password updated successfully.";
-
-    passwordForm.reset();
-
-    setTimeout(() => {
-      passwordModal.hidden = true;
-      selectedPasswordCustomerId = null;
-      passwordMessage.textContent = "";
-    }, 1500);
-
-  } catch (error) {
-    passwordMessage.textContent =
-      error.message || "Unable to update password.";
-
-  } finally {
-    savePasswordBtn.disabled = false;
-    savePasswordBtn.textContent = "Save Password";
-  }
+  showLoginMessage(
+    "Unable to initialize: " + error.message
+  );
 });
