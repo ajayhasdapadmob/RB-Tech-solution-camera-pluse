@@ -515,7 +515,7 @@ if (customerTableBody) {
     }
 
     if (action === "reset") {
-      await resetCustomerPassword(customerId, button);
+     await sendCustomerPasswordResetEmail(customerId, button);
     }
   });
 }
@@ -995,7 +995,7 @@ if (cancelCustomerEditBtn) {
 // CUSTOMER PASSWORD RESET
 // ========================================
 
-async function resetCustomerPassword(customerId, button) {
+async function sendCustomerPasswordResetEmail(customerId, button) {
   if (!isMasterAdminVerified || !auth.currentUser) {
     showMessage("Master Admin verification is required.");
     return;
