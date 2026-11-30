@@ -464,11 +464,13 @@ async function loadCustomers() {
         <td>${escapeHTML(customerId)}</td>
         <td style="min-width:170px;">
           <button
-            type="button"
-            class="btn btn-small"
-            data-customer-action="edit"
-            data-customer-id="${escapeHTML(customerId)}"
-          >Edit</button>
+  type="button"
+  class="btn btn-small btn-view"
+  data-customer-action="view"
+  data-customer-id="${escapeHTML(customerId)}"
+>
+  <i class="fa-solid fa-eye"></i> View
+</button>
 
           <button
             type="button"
@@ -510,14 +512,318 @@ if (customerTableBody) {
 
     if (!customerId) return;
 
-    if (action === "edit") {
-      await openEditCustomer(customerId);
-    }
+    if (action === "view") {
+  await openViewCustomer(customerId);
+}
 
+if (action === "edit") {
+  await openEditCustomer(customerId);
+}
     if (action === "reset") {
       await resetCustomerPassword(customerId, button);
     }
   });
+}
+
+// ========================================
+// CUSTOMER VIEW MODAL
+// ========================================
+
+function createCustomerViewModal() {
+  if (document.getElementById("customerViewModal")) return;
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #customerViewModal {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(5, 15, 30, .72);
+      backdrop-filter: blur(5px);
+    }
+
+    #customerViewModal.show {
+      display: flex;
+    }
+
+    .customer-view-card {
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 25px 70px rgba(0,0,0,.25);
+      animation: customerModalIn .2s ease;
+    }
+
+    @keyframes customerModalIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .customer-view-header {
+      padding: 23px;
+      color: white;
+      background: linear-gradient(135deg,#075b30,#08a045);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .customer-view-header h2 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .customer-view-close {
+      border: 0;
+      background: rgba(255,255,255,.18);
+      color: white;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .customer-view-body {
+      padding: 23px;
+    }
+
+    .customer-view-section {
+      margin-bottom: 22px;
+    }
+
+    .customer-view-section h3 {
+      font-size: 15px;
+      color: #075b30;
+      padding-bottom: 10px;
+      margin: 0 0 13px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .customer-view-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .customer-view-field {
+      padding: 13px;
+      border: 1px solid #e5e7eb;
+      background: #f8fafc;
+      border-radius: 10px;
+      min-width: 0;
+    }
+
+    .customer-view-field small {
+      display: block;
+      color: #64748b;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+
+    .customer-view-field strong {
+      display: block;
+      color: #172033;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .customer-view-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 15px 23px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .customer-view-footer button {
+      padding: 10px 22px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #075b30;
+      cursor: pointer;
+    }
+
+    .btn-view {
+      background: #075b30 !important;
+      color: white !important;
+      margin-right: 5px;
+    }
+
+    @media(max-width:550px) {
+      .customer-view-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .customer-view-card {
+        max-height: 94vh;
+      }
+
+      .customer-view-body {
+        padding: 15px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const modal = document.createElement("div");
+  modal.id = "customerViewModal";
+
+  modal.innerHTML = `
+    <div class="customer-view-card">
+      <div class="customer-view-header">
+        <div>
+          <h2 id="viewCustomerTitle">Customer Details</h2>
+          <small>Complete customer information</small>
+        </div>
+        <button type="button"
+          class="customer-view-close"
+          id="closeCustomerView">×</button>
+      </div>
+
+      <div class="customer-view-body" id="customerViewBody">
+        Loading...
+      </div>
+
+      <div class="customer-view-footer">
+        <button type="button" id="closeCustomerViewBottom">
+          Close
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const closeModal = () => modal.classList.remove("show");
+
+  document.getElementById("closeCustomerView")
+    .addEventListener("click", closeModal);
+
+  document.getElementById("closeCustomerViewBottom")
+    .addEventListener("click", closeModal);
+
+  modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeModal();
+  });
+}
+
+function customerDetail(label, value) {
+  return `
+    <div class="customer-view-field">
+      <small>${escapeHTML(label)}</small>
+      <strong>${escapeHTML(value || "Not provided")}</strong>
+    </div>
+  `;
+}
+
+async function openViewCustomer(customerId) {
+  if (!isMasterAdminVerified || !auth.currentUser) {
+    showMessage("Master Admin verification is required.");
+    return;
+  }
+
+  try {
+    await checkMasterAdmin(auth.currentUser);
+
+    createCustomerViewModal();
+
+    const modal = document.getElementById("customerViewModal");
+    const body = document.getElementById("customerViewBody");
+
+    modal.classList.add("show");
+    body.textContent = "Loading customer details...";
+
+    const customerRef = doc(db, "customers", customerId);
+    const customerSnap = await getDoc(customerRef);
+
+    if (!customerSnap.exists()) {
+      throw new Error("Customer record not found.");
+    }
+
+    const customer = customerSnap.data();
+
+    document.getElementById("viewCustomerTitle").textContent =
+      customer.businessName || "Customer Details";
+
+    const status = getCustomerStatus(customer);
+
+    body.innerHTML = `
+      <div class="customer-view-section">
+        <h3>Business Information</h3>
+        <div class="customer-view-grid">
+          ${customerDetail("Business Name", customer.businessName)}
+          ${customerDetail("Owner Name", customer.ownerName)}
+          ${customerDetail("Customer ID", customerId)}
+          ${customerDetail("Website Slug", customer.slug || customerId)}
+          ${customerDetail("Phone", customer.phone)}
+          ${customerDetail("WhatsApp", customer.whatsapp)}
+          ${customerDetail("Email / Login ID", customer.email)}
+          ${customerDetail("Customer UID", customer.uid)}
+          ${customerDetail("Address", customer.address)}
+        </div>
+      </div>
+
+      <div class="customer-view-section">
+        <h3>Website Information</h3>
+        <div class="customer-view-grid">
+          ${customerDetail("Custom Domain", customer.customDomain)}
+          ${customerDetail("Website Logo", customer.websiteLogo)}
+          ${customerDetail("Website Status",
+            customer.websiteActive === false ? "Disabled" : "Enabled")}
+          ${customerDetail("Domain Verification",
+            customer.domainVerified === true ? "Verified" : "Pending")}
+        </div>
+      </div>
+
+      <div class="customer-view-section">
+        <h3>Subscription Information</h3>
+        <div class="customer-view-grid">
+          ${customerDetail("Subscription Plan", getPlanLabel(customer.plan))}
+          ${customerDetail("Subscription Amount",
+            customer.subscriptionAmount != null
+              ? "₹" + customer.subscriptionAmount
+              : "Not set")}
+          ${customerDetail("Start Date",
+            formatDate(customer.subscriptionStart))}
+          ${customerDetail("Expiry Date",
+            formatDate(customer.subscriptionExpiry))}
+          ${customerDetail("Current Status", status)}
+        </div>
+      </div>
+
+      <div class="customer-view-section">
+        <h3>Account Security</h3>
+        <div class="customer-view-grid">
+          ${customerDetail("Login Email", customer.email)}
+          ${customerDetail("Password",
+            "Hidden — Firebase securely manages passwords")}
+          ${customerDetail("Account Created",
+            formatDateTime(customer.createdAt))}
+          ${customerDetail("Last Updated",
+            formatDateTime(customer.updatedAt))}
+        </div>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("View customer error:", error);
+    showMessage("Unable to view customer: " + error.message);
+  }
 }
 
 // ========================================
