@@ -3,7 +3,7 @@ const PROJECT_ID = "rb-tech-solution";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SCOPE = "https://www.googleapis.com/auth/datastore";
 
-// Admin pages ko hamesha accessible rakhein
+// Admin pages ko subscription expiry se exempt rakhein
 function isAdminPath(path) {
   const allowed = [
     "/customer-admin",
@@ -21,11 +21,11 @@ function isAdminPath(path) {
   return allowed.includes(path);
 }
 
-// Admin pages ke CSS, JS, images aur API ko allow karein
+// Static assets aur APIs ko allow karein
 function isAssetOrApi(path) {
   if (path.startsWith("/api/")) return true;
 
-  return /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot)$/i.test(path);
+  return /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|map)$/i.test(path);
 }
 
 function base64UrlBytes(bytes) {
@@ -47,25 +47,36 @@ function base64UrlJson(value) {
   );
 }
 
-
+// Private key ko PKCS8 bytes mein convert karein
 function pemToBytes(pem) {
+  if (typeof pem !== "string" || !pem.trim()) {
+    throw new Error("Service account private_key is missing");
+  }
+
   const normalized = pem.replace(/\\n/g, "\n");
 
   const clean = normalized
     .replace(/-----BEGIN PRIVATE KEY-----/g, "")
     .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/\s/g, "");
-
-  const binary = atob(clean);
+    .replace(/[\r\n\s]/g, "");
 
   return Uint8Array.from(
-    binary,
+    atob(clean),
     c => c.charCodeAt(0)
   );
 }
 
-
+// Firebase OAuth access token
 async function getAccessToken(account) {
+  if (
+    account.type !== "service_account" ||
+    !account.client_email ||
+    !account.private_key ||
+    !account.private_key_id
+  ) {
+    throw new Error("Invalid Firebase service account JSON fields");
+  }
+
   const now = Math.floor(Date.now() / 1000);
 
   const header = {
@@ -119,23 +130,24 @@ async function getAccessToken(account) {
     })
   });
 
- const result = await response.json();
+  const result = await response.json();
 
-if (!response.ok || !result.access_token) {
-  console.error("Firebase Auth Error:", {
-    status: response.status,
-    error: result.error,
-    description: result.error_description
-  });
+  if (!response.ok || !result.access_token) {
+    console.error("Firebase Auth Error:", {
+      status: response.status,
+      error: result.error,
+      description: result.error_description
+    });
 
-  throw new Error(
-    `Firebase authentication failed: HTTP ${response.status}`
-  );
-}
+    throw new Error(
+      `Firebase authentication failed: HTTP ${response.status}`
+    );
+  }
 
   return result.access_token;
 }
 
+// Firestore document fetch
 async function getDocument(path, token) {
   const response = await fetch(
     `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${path}`,
@@ -146,25 +158,28 @@ async function getDocument(path, token) {
     }
   );
 
-  if (response.status === 404) return null;
+  if (response.status === 404) {
+    return null;
+  }
 
   if (!response.ok) {
-  const errorText = await response.text();
+    const errorText = await response.text();
 
-  console.error("Firestore Error:", {
-    status: response.status,
-    path,
-    response: errorText.slice(0, 1000)
-  });
+    console.error("Firestore Error:", {
+      status: response.status,
+      path,
+      response: errorText.slice(0, 1000)
+    });
 
-  throw new Error(
-    `Firestore request failed: HTTP ${response.status}`
-  );
-}
+    throw new Error(
+      `Firestore request failed: HTTP ${response.status}`
+    );
+  }
 
   return response.json();
 }
 
+// Blocked page
 function blockedPage(message) {
   return new Response(`<!DOCTYPE html>
 <html lang="en">
@@ -217,44 +232,62 @@ p{color:#c9d8e3;line-height:1.7}
   });
 }
 
+// Main middleware
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const path = url.pathname.toLowerCase();
 
-  // Admin login aur dashboard ko expiry se exempt rakhein
+  // Admin aur API routes accessible rahenge
   if (isAdminPath(path) || isAssetOrApi(path)) {
     return context.next();
   }
 
-  // Domain mapping ke liye www prefix hata dein
-  const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+  const hostname = url.hostname
+    .toLowerCase()
+    .replace(/^www\./, "");
 
   try {
-    const account = JSON.parse(
-      env.FIREBASE_SERVICE_ACCOUNT_JSON
-    );
+    if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+      throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON secret missing");
+    }
+
+    let account;
+
+    try {
+      account = JSON.parse(
+        env.FIREBASE_SERVICE_ACCOUNT_JSON
+      );
+    } catch {
+      throw new Error("Firebase service account secret is not valid JSON");
+    }
 
     const token = await getAccessToken(account);
 
-    // Website mapping check
+    // Domain mapping
     const website = await getDocument(
       `publicWebsites/${encodeURIComponent(hostname)}`,
       token
     );
 
-    // Is project ke doosre unmapped hosts ko disturb na karein
+    // Unmapped hosts ko existing behavior ke saath allow karein
     if (!website) {
+      console.log("No website mapping found:", hostname);
       return context.next();
     }
 
     const websiteFields = website.fields || {};
 
+    const mappedDomain =
+      websiteFields.domain?.stringValue?.toLowerCase();
+
     if (
       websiteFields.active?.booleanValue !== true ||
       websiteFields.domainVerified?.booleanValue !== true ||
-      websiteFields.domain?.stringValue?.toLowerCase() !== hostname
+      mappedDomain !== hostname
     ) {
+      console.error("Website mapping inactive or invalid:", hostname);
+
       return blockedPage(
         "This website is currently inactive or its domain is not verified."
       );
@@ -264,12 +297,10 @@ export async function onRequest(context) {
       websiteFields.customerId?.stringValue;
 
     if (!customerId) {
-      return blockedPage(
-        "Website account information is unavailable."
-      );
+      throw new Error("Customer ID missing in website mapping");
     }
 
-    // Customer subscription check
+    // Customer subscription
     const customer = await getDocument(
       `customers/${encodeURIComponent(customerId)}`,
       token
@@ -283,25 +314,39 @@ export async function onRequest(context) {
 
     const customerFields = customer.fields || {};
 
-    const status = customerFields.status?.stringValue;
-    const expiry = customerFields.subscriptionExpiry?.timestampValue;
+    const status =
+      customerFields.status?.stringValue?.toLowerCase();
+
+    const expiry =
+      customerFields.subscriptionExpiry?.timestampValue;
+
+    const expiryTime = expiry
+      ? Date.parse(expiry)
+      : NaN;
 
     if (
       status !== "active" ||
-      !expiry ||
-      new Date(expiry).getTime() <= Date.now()
+      !Number.isFinite(expiryTime) ||
+      expiryTime <= Date.now()
     ) {
+      console.log("Subscription inactive or expired:", {
+        customerId,
+        status,
+        expiry
+      });
+
       return blockedPage(
         "This website's subscription has expired. Please contact the administrator to renew the subscription."
       );
     }
 
     // Active subscription: public website allowed
+    console.log("Website subscription verified:", hostname);
+
     return context.next();
 
-  
-   } catch (error) {
-    console.error("Website subscription check failed:", {
+  } catch (error) {
+    console.error("Website subscription verification failed:", {
       message: error?.message,
       stack: error?.stack
     });
