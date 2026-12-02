@@ -1457,6 +1457,18 @@
     })();
   </script>
 
+<script>
+  // Hide broken images instead of showing broken-image icon and alt text
+  document.addEventListener("error", function (event) {
+    const image = event.target;
+
+    if (image instanceof HTMLImageElement) {
+      image.style.display = "none";
+      image.removeAttribute("alt");
+    }
+  }, true);
+</script>
+
   <!-- EXISTING APP JAVASCRIPT -->
   <script type="module" src="app.js"></script>
 
