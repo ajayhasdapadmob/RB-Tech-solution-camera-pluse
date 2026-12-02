@@ -3238,9 +3238,10 @@ async function loadSubscriptionRequests() {
   if (!currentUser || !currentCustomer) return [];
 
   const requestsQuery = query(
-    collection(db, "subscriptionRequests"),
-    where("customerUid", "==", currentUser.uid)
-  );
+  collection(db, "subscriptionRequests"),
+  where("customerUid", "==", currentUser.uid),
+  where("customerId", "==", currentCustomer.id)
+);
 
   const snapshot = await getDocs(requestsQuery);
 
