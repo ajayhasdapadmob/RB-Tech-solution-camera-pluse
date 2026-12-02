@@ -1,3 +1,4 @@
+
 import { db } from "./firebase.js";
 
 import {
@@ -18,8 +19,8 @@ const INTELLO_WHATSAPP_NUMBER = "919448735433";
 const INTELLO_EMAIL = "intelloelectric@gmail.com";
 const MEDIA_API_BASE =
   "https://rb-tech-media-api.ajayhasda623.workers.dev";
-const INTELLO_LOGO = "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-solution-camera-pluse/main/images/products/intello-logo.png";
-const DEFAULT_IMAGE = "https://ajayhasdapadmob.github.io/RB-Tech-solution-camera-pluse/images/products/jaise%20camera-01.jpg.png";
+const INTELLO_LOGO = "images/products/intello-logo.png";
+const DEFAULT_IMAGE = "images/products/intello-logo.png";
 
 /* ================= TENANT RESOLVER ================= */
 async function resolveWebsiteTenant() {
@@ -297,6 +298,27 @@ function normalizeArray(value) {
 
   return [];
 }
+
+function getProductImage(product) {
+  return safeURL(
+    product.imageUrl ||
+    product.image ||
+    product.photo ||
+    product.productImage ||
+    getFallbackImage()
+  );
+}
+
+function getProductName(product) {
+  return product.name || product.productName || "Security Product";
+}
+
+function getProductCategory(product) {
+  return product.category || "Accessories";
+}
+
+function isTrending(product) {
+  return (
 
 function getProductImage(product) {
   return safeURL(
@@ -638,45 +660,18 @@ function addProductDetailsStyles() {
       cursor: pointer;
     }
 
-    .rb-detail-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 15px;
-      flex-wrap: wrap;
-    }
-
-    .rb-detail-actions button {
-      padding: 11px 16px;
-      border: 0;
-      background: #087f95;
-      color: #fff;
-      cursor: pointer;
-      border-radius: 3px;
-      font-weight: 700;
-    }
-
-    @media(max-width:850px) {
-      #productModal #modalContent {
-        padding: 20px 14px;
-      }
-
-      .rb-detail-layout {
-        grid-template-columns: 1fr;
-      }
-
-      .rb-rfi-column {
-        order: 2;
-      }
-    }
-
-    @media(max-width:520px) {
+    @media (max-width: 800px) {
       #productModal {
         padding: 5px;
       }
 
       #productModal #modalContent {
+        padding: 16px;
         margin: 5px auto;
-        padding: 17px 11px;
+      }
+
+      .rb-detail-layout {
+        grid-template-columns: 1fr;
       }
 
       .rb-detail-product {
@@ -686,278 +681,11 @@ function addProductDetailsStyles() {
       .rb-detail-photo img {
         height: 190px;
       }
-
-      .rb-detail-header h2 {
-        font-size: 20px;
-        padding-right: 25px;
-      }
-
-      .rb-spec-table {
-        font-size: 12px;
-      }
-
-      .rb-spec-table th,
-      .rb-spec-table td {
-        padding: 8px 6px;
-      }
     }
   `;
 
   document.head.appendChild(style);
 }
-/* ================= CATEGORY IMAGES =================
-   Existing Firebase category image is preferred.
-   If unavailable, use remote category image.
-===================================================== */
-function renderCategoryImages() {
-  const categoryData = {
-    "IP Cameras": {
-      aliases: ["ip cameras", "ip camera", "network camera", "network cameras"],
-      online: "https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?w=800"
-    },
-    "DVR & NVR": {
-      aliases: ["dvr and nvr", "dvr", "nvr", "digital video recorder", "network video recorder"],
-      online: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800"
-    },
-    "CCTV Cameras": {
-      aliases: ["cctv cameras", "cctv camera", "analog hd cameras", "analog cctv"],
-      online: "https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=800"
-    },
-    "Wireless Cameras": {
-      aliases: ["wireless cameras", "wireless camera", "wifi camera", "wi fi camera"],
-      online: "https://images.unsplash.com/photo-1588508065123-287b28e013da?w=800"
-    },
-    "PTZ Cameras": {
-      aliases: ["ptz cameras", "ptz camera", "speed dome", "speed dome ptz"],
-      online: "https://www.gowifi.co.nz/images/stories/virtuemart/product/MS-C8241-X36PE.jpg"
-    },
-    "Video Door Phone": {
-      aliases: ["video door phone", "video door phones", "video doorbell"],
-      online: "https://images.unsplash.com/photo-1558002038-1055907df827?w=800"
-    },
-    "Biometric Systems": {
-      aliases: ["biometric systems", "biometric system", "biometric", "time attendance", "fingerprint scanner"],
-      online: "https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=800"
-    },
-    "Networking": {
-      aliases: ["networking", "networking switches", "network switch", "network switches", "switches"],
-      online: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800"
-    },
-    "Storage": {
-      aliases: ["storage", "storage memory", "memory", "hard disk", "hdd", "ssd"],
-      online: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800"
-    },
-    "Accessories": {
-      aliases: ["accessories", "accessory", "cctv accessories"],
-      online: "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=800"
-    }
-  };
-
-  const normalize = value => String(value || "")
-    .toLowerCase()
-    .trim()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  const imageOf = product => {
-    const value =
-      product.imageUrl ||
-      product.image ||
-      product.photo ||
-      product.productImage ||
-      "";
-
-    return /^https?:\/\//i.test(String(value).trim())
-      ? String(value).trim()
-      : "";
-  };
-
-  document.querySelectorAll(
-    "#productCategories .category-card[data-category]"
-  ).forEach(card => {
-    const category = card.dataset.category;
-    const img = card.querySelector("img");
-    const config = categoryData[category];
-
-    if (!img || !config) return;
-
-    const aliases = config.aliases.map(normalize);
-
-    const matchingProduct = allProducts.find(product =>
-      aliases.includes(normalize(getProductCategory(product))) &&
-      imageOf(product)
-    );
-
-    img.dataset.onlineFallback = config.online;
-    img.dataset.imageSource = matchingProduct ? "product" : "online";
-
-    img.onerror = function () {
-      if (this.dataset.imageSource === "product") {
-        this.dataset.imageSource = "online";
-        this.src = this.dataset.onlineFallback;
-      } else {
-        this.onerror = null;
-        this.classList.add("category-image-unavailable");
-        this.alt = category + " image unavailable";
-      }
-    };
-
-    img.alt = category;
-    img.loading = "eager";
-
-    img.src = matchingProduct
-      ? imageOf(matchingProduct)
-      : config.online;
-  });
-}
-
-/* ================= LOAD PRODUCTS ================= */
-async function loadProducts() {
-  const grid = document.getElementById("productGrid");
-  const trendingGrid = document.getElementById("trendingGrid");
-
-  if (grid) grid.innerHTML = "<p>Loading products...</p>";
-
-  try {
-    const productMap = new Map();
-
-    if (!currentTenantId || !["legacy", "customer"].includes(currentWebsiteMode)) {
-      throw new Error("Website tenant is not verified.");
-    }
-
-    if (currentWebsiteMode === "legacy") {
-      try {
-        const oldSnap = await getDocs(
-          query(collection(db, "products"), where("active", "==", true))
-        );
-
-        oldSnap.forEach(item => productMap.set("products:" + item.id, {
-          id: item.id,
-          ...item.data(),
-          sourceCollection: "products"
-        }));
-
-      } catch (error) {
-        console.warn("Legacy products not loaded:", error);
-      }
-    }
-
-    const customerSnap = await getDocs(query(
-      collection(db, "customerProducts"),
-      where("customerId", "==", currentTenantId),
-      where("active", "==", true)
-    ));
-
-    customerSnap.forEach(item => productMap.set("customerProducts:" + item.id, {
-      id: item.id,
-      ...item.data(),
-      sourceCollection: "customerProducts"
-    }));
-
-    allProducts = Array.from(productMap.values());
-    filteredProducts = [...allProducts];
-
-    renderCategoryImages();
-    renderProducts();
-    renderTrendingProducts();
-
-  } catch (error) {
-    console.error("Product loading error:", error);
-
-    allProducts = [];
-    filteredProducts = [];
-
-    renderCategoryImages();
-
-    if (grid) {
-      grid.innerHTML = "<p>Unable to load products. Please try again later.</p>";
-    }
-
-    if (trendingGrid) {
-      trendingGrid.innerHTML = "<p>Trending products are currently unavailable.</p>";
-    }
-  }
-}
-
-/* ================= PRODUCT CARDS ================= */
-function productCardHTML(product) {
-  const name = escapeHTML(getProductName(product));
-  const category = escapeHTML(getProductCategory(product));
-  const model = escapeHTML(product.model || "");
-  const image = escapeHTML(getProductImage(product));
-  const id = escapeHTML(product.id);
-
-  return `
-    <div class="product-card">
-      <div class="product-image" onclick="window.openProductDetails('${id}')">
-        <img src="${image}" alt="${name}" loading="lazy"
-          onerror="this.onerror=null;this.src='${getFallbackImage()}'">
-      </div>
-
-      <div class="product-info">
-        <span class="product-category">${category}</span>
-        <h3>${name}</h3>
-        ${model ? `<p>Model: ${model}</p>` : ""}
-
-        <button type="button" onclick="window.openProductDetails('${id}')">
-          VIEW DETAILS
-        </button>
-
-        <button type="button" onclick="window.whatsappProduct('${id}')">
-          ENQUIRE NOW
-        </button>
-      </div>
-    </div>`;
-}
-
-function renderProducts() {
-  const grid = document.getElementById("productGrid");
-  if (!grid) return;
-
-  grid.innerHTML = filteredProducts.length
-    ? filteredProducts.map(productCardHTML).join("")
-    : "<p>No products found.</p>";
-}
-
-function renderTrendingProducts() {
-  const grid = document.getElementById("trendingGrid");
-  if (!grid) return;
-
-  const trending = allProducts.filter(isTrending);
-
-  grid.innerHTML = trending.length
-    ? trending.map(productCardHTML).join("")
-    : "<p>No trending products available.</p>";
-}
-
-/* ================= SEARCH AND FILTER ================= */
-function filterProducts() {
-  const search = document.getElementById("searchInput")?.value.trim().toLowerCase() || "";
-  const category = document.getElementById("categoryFilter")?.value || "";
-
-  filteredProducts = allProducts.filter(product => {
-    const searchable = [
-      product.name,
-      product.productName,
-      product.model,
-      product.category,
-      product.description
-    ].filter(Boolean).join(" ").toLowerCase();
-
-    return (!search || searchable.includes(search)) &&
-      (!category || getProductCategory(product) === category);
-  });
-
-  renderProducts();
-}
-
-/* ================= SPECIFICATIONS ================= */
-function specificationsHTML(specifications) {
-  if (!specifications) return "";
-
-  let rows = [];
 
   if (Array.isArray(specifications)) {
     rows = specifications.map(item => ({
@@ -1277,7 +1005,6 @@ async function sendEnquiryEmail(data) {
   console.log("Enquiry email notification sent:", result);
   return result;
 }
-
 
 /* ================= SAVE ENQUIRY ================= */
 async function saveEnquiry(data) {
