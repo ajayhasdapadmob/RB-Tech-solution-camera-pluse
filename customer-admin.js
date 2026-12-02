@@ -3300,7 +3300,18 @@ async function submitRenewalRequest(event) {
       submitButton.textContent = "Submitting...";
     }
 
-    const existingRequests = await loadSubscriptionRequests();
+    let existingRequests = [];
+
+try {
+  existingRequests = await loadSubscriptionRequests();
+  console.log("RENEWAL HISTORY READ SUCCESS:", existingRequests);
+
+} catch (historyError) {
+  console.error("RENEWAL HISTORY READ FAILED:", historyError);
+  throw new Error(
+    "Renewal history permission error: " + historyError.message
+  );
+}
 
     const pendingRequest = existingRequests.find(
       request =>
