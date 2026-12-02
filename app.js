@@ -19,7 +19,7 @@ const INTELLO_EMAIL = "intelloelectric@gmail.com";
 const MEDIA_API_BASE =
   "https://rb-tech-media-api.ajayhasda623.workers.dev";
 const INTELLO_LOGO = "images/products/intello-logo.png";
-const DEFAULT_IMAGE = "https://ajayhasdapadmob.github.io/RB-Tech-solution-camera-pluse/images/products/jaise%20camera-01.jpg.png";
+const DEFAULT_IMAGE = "images/products/intello-logo.png";
 
 /* ================= TENANT RESOLVER ================= */
 async function resolveWebsiteTenant() {
@@ -797,15 +797,28 @@ function renderCategoryImages() {
       if (this.dataset.imageSource === "product") {
         this.dataset.imageSource = "online";
         this.src = this.dataset.onlineFallback;
-      } else {
-        this.onerror = null;
-        this.classList.add("category-image-unavailable");
-        this.alt = category + " image unavailable";
+        return;
       }
+
+      if (this.dataset.imageSource !== "logo") {
+        this.dataset.imageSource = "logo";
+        this.src = INTELLO_LOGO;
+        return;
+      }
+
+      // If even the local fallback cannot load, remove the broken-image icon.
+      const placeholder = document.createElement("div");
+      placeholder.className = "category-image-unavailable";
+      placeholder.textContent = category;
+      placeholder.setAttribute("role", "img");
+      placeholder.setAttribute("aria-label", category + " image unavailable");
+      placeholder.style.cssText =
+        "width:100%;height:100%;min-height:120px;display:grid;place-items:center;background:#f1f5f3;color:#64748b;text-align:center;padding:12px;box-sizing:border-box;";
+      this.replaceWith(placeholder);
     };
 
     img.alt = category;
-    img.loading = "lazy";
+    img.loading = "eager";
 
     img.src = matchingProduct
       ? imageOf(matchingProduct)
