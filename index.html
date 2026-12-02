@@ -569,7 +569,7 @@
 
       if (
         img instanceof HTMLImageElement &&
-        img.closest(".hero-section")
+        (img.closest(".hero-section") || img.closest(".category-card"))
       ) {
         img.style.display = "none";
       }
@@ -592,8 +592,10 @@
   <div class="brand-info">
     <img
       id="siteBrandLogo"
-      src="https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-solution-camera-pluse/main/images/products/intello-logo.png"
+      src="images/products/intello-logo.png"
       alt="Intello Electric Logo"
+      fetchpriority="high"
+      decoding="async"
     >
 
     <h1 id="siteBrandName" style="display:none;">
@@ -681,11 +683,7 @@
   <!-- HERO MEDIA -->
   <section class="hero-section" id="home">
     <div id="heroMarketingSlider" class="hero-marketing-slider">
-      <img
-        src="images/products/jaise%20camera-01.jpg.png"
-        alt="Intello Electric"
-        class="hero-static-image"
-      >
+      <!-- Hero media is loaded from active homepage marketing items by marketing.js. -->
     </div>
   </section>
 
@@ -717,52 +715,52 @@
 
     <div class="category-grid">
       <button class="category-card" type="button" data-category="IP Cameras">
-        <img src="images/categories/ip-cameras.jpg" alt="IP Cameras">
+        <img src="images/categories/ip-cameras.jpg" alt="IP Cameras" loading="lazy" decoding="async">
         <h3>IP Cameras</h3>
       </button>
 
       <button class="category-card" type="button" data-category="DVR & NVR">
-        <img src="images/categories/dvr-nvr.jpg" alt="DVR & NVR">
+        <img src="images/categories/dvr-nvr.jpg" alt="DVR & NVR" loading="lazy" decoding="async">
         <h3>DVR & NVR</h3>
       </button>
 
       <button class="category-card" type="button" data-category="CCTV Cameras">
-        <img src="images/categories/cctv-cameras.jpg" alt="CCTV Cameras">
+        <img src="images/categories/cctv-cameras.jpg" alt="CCTV Cameras" loading="lazy" decoding="async">
         <h3>CCTV Cameras</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Wireless Cameras">
-        <img src="images/categories/wireless-cameras.jpg" alt="Wireless Cameras">
+        <img src="images/categories/wireless-cameras.jpg" alt="Wireless Cameras" loading="lazy" decoding="async">
         <h3>Wireless Cameras</h3>
       </button>
 
       <button class="category-card" type="button" data-category="PTZ Cameras">
-        <img src="images/categories/ptz-cameras.jpg" alt="PTZ Cameras">
+        <img src="images/categories/ptz-cameras.jpg" alt="PTZ Cameras" loading="lazy" decoding="async">
         <h3>PTZ Cameras</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Video Door Phone">
-        <img src="images/categories/video-door-phone.jpg" alt="Video Door Phone">
+        <img src="images/categories/video-door-phone.jpg" alt="Video Door Phone" loading="lazy" decoding="async">
         <h3>Video Door Phone</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Biometric Systems">
-        <img src="images/categories/biometric-systems.jpg" alt="Biometric Systems">
+        <img src="images/categories/biometric-systems.jpg" alt="Biometric Systems" loading="lazy" decoding="async">
         <h3>Biometric Systems</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Networking">
-        <img src="images/categories/networking.jpg" alt="Networking">
+        <img src="images/categories/networking.jpg" alt="Networking" loading="lazy" decoding="async">
         <h3>Networking</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Storage">
-        <img src="images/categories/storage.jpg" alt="Storage">
+        <img src="images/categories/storage.jpg" alt="Storage" loading="lazy" decoding="async">
         <h3>Storage</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Accessories">
-        <img src="images/categories/accessories.jpg" alt="Accessories">
+        <img src="images/categories/accessories.jpg" alt="Accessories" loading="lazy" decoding="async">
         <h3>Accessories</h3>
       </button>
     </div>
@@ -1456,18 +1454,6 @@
       console.log("Intello Electric branding activated.");
     })();
   </script>
-
-<script>
-  // Hide broken images instead of showing broken-image icon and alt text
-  document.addEventListener("error", function (event) {
-    const image = event.target;
-
-    if (image instanceof HTMLImageElement) {
-      image.style.display = "none";
-      image.removeAttribute("alt");
-    }
-  }, true);
-</script>
 
   <!-- EXISTING APP JAVASCRIPT -->
   <script type="module" src="app.js"></script>
