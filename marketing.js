@@ -66,6 +66,38 @@ function escapeHTML(value = "") {
   - URL inside angle brackets
 */
 
+function showUnavailableImage(img) {
+  if (!img || !img.parentNode || img.dataset.fallbackShown === "true") return;
+
+  img.dataset.fallbackShown = "true";
+
+  const placeholder = document.createElement("div");
+  placeholder.className = "marketing-image-unavailable";
+  placeholder.setAttribute("role", "img");
+  placeholder.setAttribute("aria-label", img.alt || "Image unavailable");
+  placeholder.textContent = "Image unavailable";
+
+  placeholder.style.width = img.style.width || "100%";
+  placeholder.style.height = img.style.height || "190px";
+  placeholder.style.minHeight = "120px";
+  placeholder.style.display = "grid";
+  placeholder.style.placeItems = "center";
+  placeholder.style.boxSizing = "border-box";
+  placeholder.style.padding = "12px";
+  placeholder.style.background = "#f1f5f3";
+  placeholder.style.color = "#64748b";
+  placeholder.style.fontSize = "14px";
+  placeholder.style.textAlign = "center";
+
+  img.replaceWith(placeholder);
+}
+
+function attachImageFallback(img) {
+  if (!img) return;
+  img.addEventListener("error", () => showUnavailableImage(img), { once: true });
+  if (img.complete && img.naturalWidth === 0) showUnavailableImage(img);
+}
+
 function safeURL(value) {
   try {
     if (value === null || value === undefined) return "";
@@ -224,6 +256,7 @@ function openMarketingViewer(html) {
   }
 
   content.innerHTML = html;
+  content.querySelectorAll("img").forEach(attachImageFallback);
   viewer.classList.add("active");
 
   document.body.style.overflow = "hidden";
@@ -472,19 +505,11 @@ function createCard(item, type, index) {
     }
   }
 
-  // Image load error logging
+  // Replace failed marketing images with a clean placeholder.
   const photo = card.querySelector("img");
-
   if (photo) {
     photo.style.cursor = "pointer";
-
-    photo.addEventListener("error", () => {
-      console.error(
-        "Marketing image failed to load:",
-        photo.src,
-        item
-      );
-    });
+    attachImageFallback(photo);
   }
 
   return card;
@@ -554,13 +579,7 @@ if (photo) {
   photo.style.background = "#f5f5f5";
   photo.style.cursor = "pointer";
 
-  photo.addEventListener("error", () => {
-    console.error("Gallery photo failed:", photo.src);
-  });
-
-  photo.addEventListener("load", () => {
-    console.log("Gallery photo loaded:", photo.src);
-  });
+  attachImageFallback(photo);
 }
     return card;
   });
@@ -1101,9 +1120,7 @@ function renderHeroSlider(items) {
       img.style.objectPosition = "center center";
       img.style.flexShrink = "0";
 
-      img.addEventListener("error", () => {
-        console.error("Hero image failed to load:", img.src, item);
-      });
+      attachImageFallback(img);
 
       slide.appendChild(img);
     }
