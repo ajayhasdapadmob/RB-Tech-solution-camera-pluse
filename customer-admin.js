@@ -3268,6 +3268,8 @@ async function loadSubscriptionRequests() {
 async function submitRenewalRequest(event) {
   event.preventDefault();
 
+  console.log("NEW RENEWAL FUNCTION RUNNING");
+
   if (!currentUser || !currentCustomer) {
     showMessage(dashboardMessage, "Customer login required.");
     return;
@@ -3277,20 +3279,14 @@ async function submitRenewalRequest(event) {
   const submitButton = $("submitRenewalBtn");
 
   if (utr.length < 6 || utr.length > 50) {
-    showMessage(
-      dashboardMessage,
-      "Valid UTR enter kijiye (6–50 characters)."
-    );
+    showMessage(dashboardMessage, "Valid UTR enter kijiye (6–50 characters).");
     return;
   }
 
   const amount = Number(currentCustomer.subscriptionAmount);
 
   if (!Number.isFinite(amount) || amount <= 0) {
-    showMessage(
-      dashboardMessage,
-      "Subscription amount valid nahi hai. Admin se contact kijiye."
-    );
+    showMessage(dashboardMessage, "Subscription amount valid nahi hai.");
     return;
   }
 
@@ -3301,10 +3297,10 @@ async function submitRenewalRequest(event) {
     }
 
     console.log("RENEWAL DEBUG:", {
-      uid: currentUser?.uid,
-      customerId: currentCustomer?.id,
-      plan: currentCustomer?.plan,
-      amount: currentCustomer?.subscriptionAmount
+      uid: currentUser.uid,
+      customerId: currentCustomer.id,
+      plan: currentCustomer.plan,
+      amount: amount
     });
 
     let existingRequests = [];
@@ -3312,57 +3308,42 @@ async function submitRenewalRequest(event) {
     try {
       existingRequests = await loadSubscriptionRequests();
       console.log("RENEWAL HISTORY READ SUCCESS:", existingRequests);
-    } catch (historyError) {
-      console.error("RENEWAL HISTORY READ FAILED:", historyError);
-      throw new Error("History read failed: " + historyError.message);
+    } catch (error) {
+      console.error("RENEWAL HISTORY READ FAILED:", error);
+      throw error;
     }
 
-    console.log("RENEWAL: Now checking pending requests...");
-
     const pendingRequest = existingRequests.find(
-      request =>
-        String(request.status || "").toLowerCase() === "pending"
+      request => String(request.status || "").toLowerCase() === "pending"
     );
 
     if (pendingRequest) {
-      throw new Error(
-        "Aapki renewal request pehle se Pending hai. Admin ke response ka wait kijiye."
-      );
+      throw new Error("Aapki renewal request pehle se Pending hai.");
     }
 
-    await addDoc(
-      collection(db, "subscriptionRequests"),
-      {
-        customerId: currentCustomer.id,
-        customerUid: currentUser.uid,
+    console.log("RENEWAL: SAVING REQUEST NOW");
 
-        businessName:
-          currentCustomer.businessName ||
-          currentCustomer.ownerName ||
-          "Customer",
+    await addDoc(collection(db, "subscriptionRequests"), {
+      customerId: currentCustomer.id,
+      customerUid: currentUser.uid,
+      businessName: currentCustomer.businessName || currentCustomer.ownerName || "Customer",
+      plan: currentCustomer.plan || "monthly",
+      amount: amount,
+      utr: utr,
+      paymentMethod: "UPI",
+      upiId: RENEWAL_UPI_ID,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
 
-        plan: currentCustomer.plan || "monthly",
-        amount,
-        utr,
+    console.log("RENEWAL REQUEST SAVED SUCCESSFULLY");
 
-        paymentMethod: "UPI",
-        upiId: RENEWAL_UPI_ID,
-
-        status: "pending",
-        createdAt: serverTimestamp()
-      }
-    );
-
-    showMessage(
-      dashboardMessage,
-      "Renewal request successfully submitted.",
-      true
-    );
+    showMessage(dashboardMessage, "Renewal request successfully submitted.", true);
 
     await showSection("subscription");
 
   } catch (error) {
-    console.error("Renewal submission error:", error);
+    console.error("RENEWAL ERROR:", error);
 
     showMessage(
       dashboardMessage,
