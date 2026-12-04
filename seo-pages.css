@@ -1,0 +1,43 @@
+
+/* SEO service and guide pages - uses the existing Intello Electric theme */
+.seo-header-inner { min-height: 78px; }
+.seo-brand img { width: 190px; max-height: 58px; object-fit: contain; }
+.seo-nav { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px 20px; }
+.seo-nav a { color:var(--text); font-weight:700; font-size:14px; }
+.seo-nav a:hover { color:var(--green); }
+.seo-main { min-height:60vh; }
+.seo-breadcrumb { max-width:1120px; margin:0 auto; padding:20px 22px 0; color:var(--muted); font-size:13px; display:flex; gap:10px; flex-wrap:wrap; }
+.seo-breadcrumb a { color:var(--green-dark); }
+.seo-hero { max-width:1120px; margin:20px auto 0; padding:58px 6%; border-radius:16px; background:linear-gradient(125deg,#075b30,#08a045); color:#fff; }
+.seo-eyebrow { font-size:12px; font-weight:800; letter-spacing:1.5px; opacity:.9; margin-bottom:12px; }
+.seo-hero h1 { color:#fff; font-size:clamp(30px,5vw,46px); line-height:1.15; margin:0 0 18px; max-width:850px; }
+.seo-hero>p:not(.seo-eyebrow) { max-width:850px; font-size:17px; line-height:1.8; }
+.seo-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:25px; }
+.seo-button { display:inline-flex; align-items:center; justify-content:center; padding:12px 20px; border-radius:8px; background:#fff; color:#075b30; font-weight:800; }
+.seo-button-light { background:transparent; color:#fff; border:1px solid #ffffffa8; }
+.seo-content { max-width:1050px; margin:0 auto; padding:20px 22px 65px; }
+.seo-section { padding:28px 0; border-bottom:1px solid var(--border); }
+.seo-section h2,.seo-related h2,.seo-contact h2 { color:var(--green-dark); font-size:25px; margin:0 0 12px; }
+.seo-section p,.seo-contact p { line-height:1.85; color:var(--text); }
+.seo-faq-wrap { border:0; }
+.seo-faq { border:1px solid var(--border); border-radius:9px; padding:15px 18px; margin:12px 0; background:#fff; }
+.seo-faq summary { cursor:pointer; color:var(--dark); font-weight:700; }
+.seo-faq p { margin:12px 0 0; }
+.seo-related { padding:25px; margin:25px 0; border-radius:12px; background:var(--green-light); }
+.seo-related ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px 25px; padding-left:20px; }
+.seo-related a,.seo-contact a { color:var(--green-dark); font-weight:700; text-decoration:underline; }
+.seo-contact { padding:25px; border:1px solid var(--border); border-radius:12px; }
+.seo-footer .footer-grid { grid-template-columns:1.4fr repeat(3,1fr); }
+@media(max-width:760px) {
+ .seo-header-inner { align-items:center; flex-direction:column; gap:10px; padding:12px 5%; }
+ .seo-brand img { width:160px; }
+ .seo-nav { justify-content:center; gap:9px 15px; }
+ .seo-hero { margin:14px 14px 0; padding:38px 24px; }
+ .seo-content { padding:12px 20px 45px; }
+ .seo-footer .footer-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:480px) {
+ .seo-footer .footer-grid { grid-template-columns:1fr; }
+ .seo-nav a { font-size:13px; }
+ .seo-hero>p:not(.seo-eyebrow) { font-size:15px; }
+}
