@@ -1057,13 +1057,25 @@ async function setCustomerPassword(customerId, button) {
       }
     );
 
-    const result = await response.json();
+    
+const responseText = await response.text();
 
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.error || "Password update failed."
-      );
-    }
+let result = {};
+
+try {
+  result = responseText ? JSON.parse(responseText) : {};
+} catch {
+  throw new Error(
+    `Server returned invalid response. HTTP ${response.status}: ${responseText.slice(0, 300) || "Empty response"}`
+  );
+}
+
+if (!response.ok || !result.success) {
+  throw new Error(
+    result.error || `Password update failed. HTTP ${response.status}`
+  );
+}
+
 
     alert("Customer password updated successfully.");
 
