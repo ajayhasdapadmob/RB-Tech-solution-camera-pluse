@@ -33,3 +33,4 @@ function isAllowedOrigin(request, env) {
     return null;
   }
 }
+
