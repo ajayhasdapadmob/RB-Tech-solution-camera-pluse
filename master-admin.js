@@ -470,12 +470,15 @@ async function loadCustomers() {
             data-customer-id="${escapeHTML(customerId)}"
           >Edit</button>
 
-          <button
-            type="button"
-            class="btn btn-small btn-warning"
-            data-customer-action="reset"
-            data-customer-id="${escapeHTML(customerId)}"
-          >Password Reset</button>
+          
+              <button
+               type="button"
+                class="btn btn-small btn-warning"
+               data-customer-action="set-password"
+                 data-customer-id="${escapeHTML(customerId)}"
+                  >
+            Set Password
+           </button>               
         </td>
       </tr>
     `);
@@ -514,9 +517,10 @@ if (customerTableBody) {
       await openEditCustomer(customerId);
     }
 
-    if (action === "reset") {
-     await sendCustomerPasswordResetEmail(customerId, button);
-    }
+   
+ if (action === "set-password") {
+   await setCustomerPassword(customerId, button);
+   }
   });
 }
 
@@ -995,52 +999,77 @@ if (cancelCustomerEditBtn) {
 // CUSTOMER PASSWORD RESET
 // ========================================
 
-async function sendCustomerPasswordResetEmail(customerId, button) {
+
+async function setCustomerPassword(customerId, button) {
   if (!isMasterAdminVerified || !auth.currentUser) {
     showMessage("Master Admin verification is required.");
     return;
   }
 
-  if (!confirm(
-    "Send a password reset email to this customer?"
-  )) {
+  const newPassword = prompt(
+    "Enter new password for this customer (minimum 8 characters):"
+  );
+
+  if (newPassword === null) return;
+
+  if (newPassword.length < 8 || newPassword.length > 128) {
+    alert("Password must be 8 to 128 characters.");
+    return;
+  }
+
+  const confirmPassword = prompt(
+    "Confirm the new password:"
+  );
+
+  if (confirmPassword === null) return;
+
+  if (newPassword !== confirmPassword) {
+    alert("Passwords do not match.");
+    return;
+  }
+
+  if (!confirm("Set this customer's new password?")) {
     return;
   }
 
   const originalText = button.textContent;
 
   button.disabled = true;
-  button.textContent = "Sending...";
+  button.textContent = "Updating...";
 
   try {
     await checkMasterAdmin(auth.currentUser);
 
-    const customerRef = doc(db, "customers", customerId);
-    const customerSnap = await getDoc(customerRef);
+    const idToken = await auth.currentUser.getIdToken(true);
 
-    if (!customerSnap.exists()) {
-      throw new Error("Customer record not found.");
-    }
-
-    const email = String(
-      customerSnap.data().email || ""
-    ).trim();
-
-    if (!email) {
-      throw new Error("Customer email is missing.");
-    }
-
-    // Sends reset email without changing Master Admin session.
-    await sendPasswordResetEmail(auth, email);
-
-    alert(
-      "Password reset email sent successfully to:\n" + email
+    const response = await fetch(
+      "/api/set-customer-password",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${idToken}`
+        },
+        body: JSON.stringify({
+          customerId,
+          newPassword
+        })
+      }
     );
 
-  } catch (error) {
-    console.error("Password reset error:", error);
+    const result = await response.json();
 
-    alert("Password reset failed: " + error.message);
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Password update failed."
+      );
+    }
+
+    alert("Customer password updated successfully.");
+
+  } catch (error) {
+    console.error("Customer password update error:", error);
+    alert("Password update failed: " + error.message);
 
   } finally {
     button.disabled = false;
