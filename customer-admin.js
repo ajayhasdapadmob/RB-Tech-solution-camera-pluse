@@ -3033,7 +3033,49 @@ async function markEnquiryAsRead(enquiryId) {
     );
   }
 }
+async function deleteCustomerEnquiry(enquiryId) {
+  if (!currentCustomer || !currentUser) {
+    showMessage(dashboardMessage, "Customer login required.");
+    return;
+  }
 
+  try {
+    ensureActiveSubscription();
+
+    const enquiry = currentEnquiries.find(
+      item => item.id === enquiryId
+    );
+
+    if (!enquiry || enquiry.customerId !== currentCustomer.id) {
+      throw new Error("Aap is enquiry ko delete nahi kar sakte.");
+    }
+
+    if (!confirm("Kya aap is enquiry ko permanently delete karna chahte hain?")) {
+      return;
+    }
+
+    await deleteDoc(doc(db, "enquiries", enquiryId));
+
+    await loadCustomerEnquiries();
+    await updateDashboardCounts();
+
+    showMessage(
+      dashboardMessage,
+      "Enquiry deleted successfully.",
+      true
+    );
+
+    showEnquiries();
+
+  } catch (error) {
+    console.error("Enquiry delete error:", error);
+
+    showMessage(
+      dashboardMessage,
+      error.message || "Enquiry delete nahi hui."
+    );
+  }
+}
 /* =====================================
    SHOW CUSTOMER ENQUIRIES
 ===================================== */
@@ -3127,7 +3169,13 @@ function showEnquiries() {
               Mark as Read
             </button>
           `
-      }
+            <button class="danger"
+              type="button"
+              data-enquiry-delete="${escapeHTML(enquiry.id)}">
+              Delete
+            </button>
+        
+       }
 
     </article>
   `).join("");
@@ -3193,7 +3241,12 @@ function showEnquiries() {
       });
     });
 }
-
+    sectionContent.querySelectorAll("[data-enquiry-delete]")
+  .forEach(button => {
+    button.addEventListener("click", () => {
+      deleteCustomerEnquiry(button.dataset.enquiryDelete);
+    });
+  });
 /* =====================================
    SUBSCRIPTION RENEWAL HELPERS
 ===================================== */
