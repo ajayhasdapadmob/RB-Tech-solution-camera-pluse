@@ -52,7 +52,8 @@ const customerAuthApp = existingSecondaryApp ||
   initializeApp(auth.app.options, CUSTOMER_AUTH_APP_NAME);
 
 const customerAuth = getAuth(customerAuthApp);
-
+// Temporary password memory (browser session only)
+const temporaryCustomerPasswords = new Map();
 // ========================================
 // HTML ELEMENTS
 // ========================================
@@ -462,7 +463,7 @@ async function loadCustomers() {
           </span>
         </td>
         <td>${escapeHTML(customerId)}</td>
-        <td style="min-width:170px;">
+        <td style="min-width:220px;">
           <button
             type="button"
             class="btn btn-small"
@@ -470,7 +471,13 @@ async function loadCustomers() {
             data-customer-id="${escapeHTML(customerId)}"
           >Edit</button>
 
-          
+         <button
+            type="button"
+            class="btn btn-small btn-secondary"
+            data-customer-action="view-password"
+            data-customer-id="${escapeHTML(customerId)}"
+         >View Password</button>
+                         
               <button
                type="button"
                 class="btn btn-small btn-warning"
@@ -517,6 +524,18 @@ if (customerTableBody) {
       await openEditCustomer(customerId);
     }
 
+    if (action === "view-password") {
+  const password = temporaryCustomerPasswords.get(customerId);
+
+  if (password) {
+    alert("Customer Password:\n\n" + password);
+  } else {
+    alert(
+      "Password is not available in this session.\n\n" +
+      "Please use Set Password to create a new password."
+    );
+  }
+}
    
  if (action === "set-password") {
    await setCustomerPassword(customerId, button);
@@ -658,7 +677,7 @@ async function createCustomer(event) {
     };
 
     await setDoc(customerRef, customerData);
-
+    temporaryCustomerPasswords.set(slug, password);
     showMessage(
       "Customer account created successfully. Customer ID: " + slug,
       "#087f3c"
@@ -1076,7 +1095,7 @@ if (!response.ok || !result.success) {
   );
 }
 
-
+   temporaryCustomerPasswords.set(customerId, newPassword);
     alert("Customer password updated successfully.");
 
   } catch (error) {
