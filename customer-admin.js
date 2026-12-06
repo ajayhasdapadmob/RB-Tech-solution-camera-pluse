@@ -3033,11 +3033,13 @@ async function markEnquiryAsRead(enquiryId) {
     );
   }
 }
-async function deleteCustomerEnquiry(enquiryId) {
-  if (!currentCustomer || !currentUser) {
-    showMessage(dashboardMessage, "Customer login required.");
-    return;
-  }
+
+/* =====================================
+   DELETE CUSTOMER ENQUIRY
+===================================== */
+
+async function deleteEnquiry(enquiryId) {
+  if (!currentCustomer) return;
 
   try {
     ensureActiveSubscription();
@@ -3050,22 +3052,30 @@ async function deleteCustomerEnquiry(enquiryId) {
       throw new Error("Aap is enquiry ko delete nahi kar sakte.");
     }
 
-    if (!confirm("Kya aap is enquiry ko permanently delete karna chahte hain?")) {
-      return;
-    }
+    const confirmed = confirm(
+      "Kya aap is enquiry ko permanently delete karna chahte hain?\n\n" +
+      (enquiry.name || "Customer") + " - " +
+      (enquiry.productName || enquiry.product || "General Enquiry")
+    );
 
-    await deleteDoc(doc(db, "enquiries", enquiryId));
+    if (!confirmed) return;
 
-    await loadCustomerEnquiries();
+    await deleteDoc(
+      doc(db, "enquiries", enquiryId)
+    );
+
+    currentEnquiries = currentEnquiries.filter(
+      item => item.id !== enquiryId
+    );
+
     await updateDashboardCounts();
+    showEnquiries();
 
     showMessage(
       dashboardMessage,
-      "Enquiry deleted successfully.",
+      "Enquiry successfully deleted.",
       true
     );
-
-    showEnquiries();
 
   } catch (error) {
     console.error("Enquiry delete error:", error);
@@ -3076,6 +3086,7 @@ async function deleteCustomerEnquiry(enquiryId) {
     );
   }
 }
+
 /* =====================================
    SHOW CUSTOMER ENQUIRIES
 ===================================== */
@@ -3169,13 +3180,13 @@ function showEnquiries() {
               Mark as Read
             </button>
           `
-            <button class="danger"
-              type="button"
-              data-enquiry-delete="${escapeHTML(enquiry.id)}">
-              Delete
-            </button>
-        
-       }
+      }
+
+      <button class="danger"
+        type="button"
+        data-enquiry-delete="${escapeHTML(enquiry.id)}">
+        Delete Enquiry
+      </button>
 
     </article>
   `).join("");
@@ -3240,13 +3251,15 @@ function showEnquiries() {
         markEnquiryAsRead(button.dataset.enquiryRead);
       });
     });
-}
-    sectionContent.querySelectorAll("[data-enquiry-delete]")
-  .forEach(button => {
-    button.addEventListener("click", () => {
-      deleteCustomerEnquiry(button.dataset.enquiryDelete);
+
+  sectionContent.querySelectorAll("[data-enquiry-delete]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        deleteEnquiry(button.dataset.enquiryDelete);
+      });
     });
-  });
+}
+
 /* =====================================
    SUBSCRIPTION RENEWAL HELPERS
 ===================================== */
