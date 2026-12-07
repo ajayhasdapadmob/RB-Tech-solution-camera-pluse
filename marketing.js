@@ -68,27 +68,37 @@ function escapeHTML(value = "") {
 
 
 function showUnavailableImage(img) {
-  if (!img || !img.parentNode) return;
+  if (!img || !img.parentNode || img.dataset.fallbackShown === "true") return;
 
-  // Hero slider: remove the slide with broken image
-  const heroSlide = img.closest(".hero-marketing-slide");
+  img.dataset.fallbackShown = "true";
 
-  if (heroSlide) {
-    heroSlide.remove();
-    return;
-  }
+  const placeholder = document.createElement("div");
+  placeholder.className = "marketing-image-unavailable";
+  placeholder.setAttribute("role", "img");
+  placeholder.setAttribute("aria-label", img.alt || "Image unavailable");
+  placeholder.textContent = "Image unavailable";
 
-  // Marketing and Gallery: remove the complete broken card
-  const marketingCard = img.closest(".marketing-item");
+  placeholder.style.width = img.style.width || "100%";
+  placeholder.style.height = img.style.height || "190px";
+  placeholder.style.minHeight = "120px";
+  placeholder.style.display = "grid";
+  placeholder.style.placeItems = "center";
+  placeholder.style.boxSizing = "border-box";
+  placeholder.style.padding = "12px";
+  placeholder.style.background = "#f1f5f3";
+  placeholder.style.color = "#64748b";
+  placeholder.style.fontSize = "14px";
+  placeholder.style.textAlign = "center";
 
-  if (marketingCard) {
-    marketingCard.remove();
-    return;
-  }
-
-  // Other images: remove only the broken image
-  img.remove();
+  img.replaceWith(placeholder);
 }
+
+
+function attachImageFallback(img) {
+  if (!img) return;
+  img.addEventListener("error", () => showUnavailableImage(img), { once: true });
+  if (img.complete && img.naturalWidth === 0) showUnavailableImage(img);
+} 
 
 function attachImageFallback(img) {
   if (!img) return;
