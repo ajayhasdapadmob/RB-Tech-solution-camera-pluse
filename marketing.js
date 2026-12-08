@@ -1129,10 +1129,7 @@ function renderHeroSlider(items) {
       img.style.objectPosition = "center center";
       img.style.flexShrink = "0";
 
-      attachImageFallback(img);
-
-      slide.appendChild(img);
-    }
+      slide.appendChild(img);    }
 
     slider.appendChild(slide);
     slides.push(slide);
@@ -1174,7 +1171,49 @@ function renderHeroSlider(items) {
 
     return dot;
   });
+// Remove broken hero images and their slides
+slides.forEach(slide => {
+  const img = slide.querySelector("img");
+  if (!img) return;
 
+  const removeBrokenSlide = () => {
+    const index = slides.indexOf(slide);
+    if (index === -1) return;
+
+    clearTimeout(autoSlideTimer);
+
+    slides.splice(index, 1);
+    slide.remove();
+
+    if (dotButtons[index]) {
+      dotButtons[index].remove();
+      dotButtons.splice(index, 1);
+    }
+
+    if (slides.length === 0) {
+      slider.innerHTML = "";
+      return;
+    }
+
+    if (index < currentIndex) {
+      currentIndex--;
+    }
+
+    if (currentIndex >= slides.length) {
+      currentIndex = 0;
+    }
+
+    showSlide(currentIndex);
+  };
+
+  img.addEventListener("error", removeBrokenSlide, {
+    once: true
+  });
+
+  if (img.complete && img.naturalWidth === 0) {
+    queueMicrotask(removeBrokenSlide);
+  }
+});
   slider.append(previous, next, dots);
 
   function showSlide(index) {
