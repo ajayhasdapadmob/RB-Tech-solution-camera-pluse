@@ -10,7 +10,7 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-console.log("RB Marketing JS Loaded Successfully");
+console.log("Marketing JS Loaded Successfully");
 
 /* =====================================
    CONFIGURATION
@@ -28,21 +28,9 @@ const SECTION_CONFIG = {
 
 const $ = id => document.getElementById(id);
 
-/* =====================================
-   TENANT / DOMAIN SETTINGS
-===================================== */
-
 let marketingTenantId = "";
 let marketingTenantUid = "";
 let marketingWebsiteMode = "blocked";
-
-const LEGACY_HOSTS = [
-  "rb-tech-solution-camera-pluse.pages.dev",
-  "rb-tech-solution-camera-pluse-pages.pages.dev",
-  "ajayhasdapadmob.github.io",
-  "localhost",
-  "127.0.0.1"
-];
 
 /* =====================================
    COMMON FUNCTIONS
@@ -58,46 +46,6 @@ function escapeHTML(value = "") {
   })[char]);
 }
 
-/*
-  URL handling:
-  - Normal HTTP/HTTPS URL
-  - Markdown link
-  - URL inside quotes
-  - URL inside angle brackets
-*/
-
-function showUnavailableImage(img) {
-  if (!img || !img.parentNode || img.dataset.fallbackShown === "true") return;
-
-  img.dataset.fallbackShown = "true";
-
-  const placeholder = document.createElement("div");
-  placeholder.className = "marketing-image-unavailable";
-  placeholder.setAttribute("role", "img");
-  placeholder.setAttribute("aria-label", img.alt || "Image unavailable");
-  placeholder.textContent = "Image unavailable";
-
-  placeholder.style.width = img.style.width || "100%";
-  placeholder.style.height = img.style.height || "190px";
-  placeholder.style.minHeight = "120px";
-  placeholder.style.display = "grid";
-  placeholder.style.placeItems = "center";
-  placeholder.style.boxSizing = "border-box";
-  placeholder.style.padding = "12px";
-  placeholder.style.background = "#f1f5f3";
-  placeholder.style.color = "#64748b";
-  placeholder.style.fontSize = "14px";
-  placeholder.style.textAlign = "center";
-
-  img.replaceWith(placeholder);
-}
-
-function attachImageFallback(img) {
-  if (!img) return;
-  img.addEventListener("error", () => showUnavailableImage(img), { once: true });
-  if (img.complete && img.naturalWidth === 0) showUnavailableImage(img);
-}
-
 function safeURL(value) {
   try {
     if (value === null || value === undefined) return "";
@@ -106,7 +54,6 @@ function safeURL(value) {
 
     if (!raw) return "";
 
-    // Markdown link: [Image](https://example.com/image.jpg)
     const markdownMatch = raw.match(
       /\]\(\s*<?(https?:\/\/[^)\s>]+)>?\s*\)/i
     );
@@ -115,12 +62,10 @@ function safeURL(value) {
       raw = markdownMatch[1];
     }
 
-    // Remove surrounding quotes and brackets
     raw = raw
       .replace(/^[\s"'`<\[]+/, "")
       .replace(/[\s"'`\]>]+$/, "");
 
-    // URL must be absolute HTTP or HTTPS
     const url = new URL(raw);
 
     if (!["https:", "http:"].includes(url.protocol)) {
@@ -154,11 +99,9 @@ function getText(item) {
   return item.description || item.content || "";
 }
 
-/*
-  IMPORTANT FIX:
-  हर image field को अलग-अलग validate किया जाता है।
-  किसी एक गलत URL के कारण बाकी सही URL skip नहीं होंगे।
-*/
+/* =====================================
+   IMAGE URL SELECTOR
+===================================== */
 
 function getImage(item = {}) {
   const imageFields = [
@@ -184,10 +127,62 @@ function getImage(item = {}) {
 
 function getVideo(item = {}) {
   return safeURL(
-    item.mediaUrl ||
     item.videoUrl ||
+    item.mediaUrl ||
     item.fileUrl
   );
+}
+
+/* =====================================
+   IMAGE FALLBACK
+===================================== */
+
+function showUnavailableImage(img) {
+  if (
+    !img ||
+    !img.parentNode ||
+    img.dataset.fallbackShown === "true"
+  ) return;
+
+  img.dataset.fallbackShown = "true";
+
+  const placeholder = document.createElement("div");
+
+  placeholder.className = "marketing-image-unavailable";
+  placeholder.setAttribute("role", "img");
+  placeholder.setAttribute(
+    "aria-label",
+    img.alt || "Image unavailable"
+  );
+
+  placeholder.textContent = "Image unavailable";
+
+  placeholder.style.width = img.style.width || "100%";
+  placeholder.style.height = img.style.height || "190px";
+  placeholder.style.minHeight = "120px";
+  placeholder.style.display = "grid";
+  placeholder.style.placeItems = "center";
+  placeholder.style.boxSizing = "border-box";
+  placeholder.style.background = "#f1f5f3";
+  placeholder.style.color = "#64748b";
+  placeholder.style.fontSize = "14px";
+  placeholder.style.textAlign = "center";
+
+  img.replaceWith(placeholder);
+}
+
+function attachImageFallback(img) {
+  if (!img) return;
+
+  img.addEventListener(
+    "error",
+    () => showUnavailableImage(img),
+    { once: true }
+  );
+
+  if (img.complete && img.naturalWidth === 0) {
+    showUnavailableImage(img);
+  }
 }
 
 /* =====================================
@@ -201,7 +196,6 @@ function getGalleryImageKey(item) {
     return "cloudinary:" + publicId.toLowerCase();
   }
 
-  // Use the same reliable image URL selector
   const image = getImage(item);
 
   if (!image) return "";
@@ -226,7 +220,6 @@ function getUniqueGalleryItems(items = []) {
   items.forEach(item => {
     const key = getGalleryImageKey(item);
 
-    // No valid image URL: don't show an empty gallery card
     if (!key || seen.has(key)) return;
 
     seen.add(key);
@@ -256,9 +249,10 @@ function openMarketingViewer(html) {
   }
 
   content.innerHTML = html;
-  content.querySelectorAll("img").forEach(attachImageFallback);
-  viewer.classList.add("active");
 
+  content.querySelectorAll("img").forEach(attachImageFallback);
+
+  viewer.classList.add("active");
   document.body.style.overflow = "hidden";
 }
 
@@ -488,7 +482,6 @@ function createCard(item, type, index) {
     </div>
   `;
 
-  // Video autoplay
   if (type === "videos") {
     const video = card.querySelector("video");
 
@@ -505,11 +498,15 @@ function createCard(item, type, index) {
     }
   }
 
-  // Replace failed marketing images with a clean placeholder.
   const photo = card.querySelector("img");
+
   if (photo) {
     photo.style.cursor = "pointer";
-    attachImageFallback(photo);
+
+    // Gallery has its own failed-image removal handler.
+    if (type !== "gallery") {
+      attachImageFallback(photo);
+    }
   }
 
   return card;
@@ -560,27 +557,26 @@ function renderGallerySlider(grid, items) {
     card.style.boxSizing = "border-box";
     card.style.minWidth = "0";
     card.style.overflow = "hidden";
+    card.style.display = "block";
+    card.style.visibility = "visible";
+    card.style.opacity = "1";
+    card.style.background = "#ffffff";
+    card.style.minHeight = "230px";
 
     const photo = card.querySelector("img");
 
-card.style.display = "block";
-card.style.visibility = "visible";
-card.style.opacity = "1";
-card.style.background = "#ffffff";
-card.style.minHeight = "230px";
+    if (photo) {
+      photo.style.width = "100%";
+      photo.style.height = "190px";
+      photo.style.objectFit = "contain";
+      photo.style.display = "block";
+      photo.style.visibility = "visible";
+      photo.style.opacity = "1";
+      photo.style.background = "#f5f5f5";
+      photo.style.cursor = "pointer";
+      photo.loading = "eager";
+    }
 
-if (photo) {
-  photo.style.width = "100%";
-  photo.style.height = "190px";
-  photo.style.objectFit = "contain";
-  photo.style.display = "block";
-  photo.style.visibility = "visible";
-  photo.style.opacity = "1";
-  photo.style.background = "#f5f5f5";
-  photo.style.cursor = "pointer";
-
-  attachImageFallback(photo);
-}
     return card;
   });
 
@@ -653,13 +649,17 @@ if (photo) {
 
     if (cards.length <= visibleCount) return;
 
-    timer = setInterval(() => {
-      move(1);
-    }, 3000);
+    timer = setInterval(() => move(1), 3000);
   }
 
   function rebuild() {
     stopAuto();
+
+    if (!cards.length) {
+      slider.remove();
+      grid.innerHTML = "";
+      return;
+    }
 
     const width = viewport.clientWidth;
 
@@ -700,6 +700,54 @@ if (photo) {
 
     startAuto();
   }
+
+  // Remove broken gallery image cards completely.
+  function removeBrokenGalleryImage(photo, card) {
+    if (!card || card.dataset.removing === "true") return;
+
+    card.dataset.removing = "true";
+
+    const index = cards.indexOf(card);
+
+    if (index === -1) return;
+
+    console.error(
+      "Gallery image failed:",
+      photo.currentSrc || photo.src
+    );
+
+    cards.splice(index, 1);
+    card.remove();
+
+    if (!cards.length) {
+      stopAuto();
+      slider.remove();
+      grid.innerHTML = "";
+
+      console.warn("All gallery images failed to load.");
+      return;
+    }
+
+    rebuild();
+  }
+
+  cards.forEach(card => {
+    const photo = card.querySelector("img");
+
+    if (!photo) return;
+
+    const handleError = () => {
+      removeBrokenGalleryImage(photo, card);
+    };
+
+    photo.addEventListener("error", handleError, {
+      once: true
+    });
+
+    if (photo.complete && photo.naturalWidth === 0) {
+      queueMicrotask(handleError);
+    }
+  });
 
   left.addEventListener("click", () => move(-1));
   right.addEventListener("click", () => move(1));
@@ -775,6 +823,7 @@ function renderNormalSlider(grid, type, items) {
 
   function fillGroup(group) {
     let index = 0;
+
     const targetWidth = Math.max(
       viewport.clientWidth + 300,
       900
@@ -861,6 +910,7 @@ function renderNormalSlider(grid, type, items) {
     if (!lastTime) lastTime = timestamp;
 
     const elapsed = Math.min(timestamp - lastTime, 50);
+
     lastTime = timestamp;
 
     position += speed * elapsed / 1000;
@@ -880,6 +930,7 @@ function renderNormalSlider(grid, type, items) {
 
     paused = false;
     lastTime = 0;
+
     frameId = requestAnimationFrame(animate);
   }
 
@@ -930,7 +981,10 @@ function renderNormalSlider(grid, type, items) {
 
     if (!item) return;
 
-    if (type === "companyNews" || type === "printPress") {
+    if (
+      type === "companyNews" ||
+      type === "printPress"
+    ) {
       showArticle(item);
     }
 
@@ -1005,7 +1059,6 @@ function renderSection(type, items) {
    HOMEPAGE HERO SLIDER
 ===================================== */
 
-
 function renderHeroSlider(items) {
   const slider = $("heroMarketingSlider");
 
@@ -1031,6 +1084,7 @@ function renderHeroSlider(items) {
   });
 
   if (!mediaItems.length) {
+    slider.innerHTML = "";
     console.log("No homepage hero media available");
     return;
   }
@@ -1108,9 +1162,8 @@ function renderHeroSlider(items) {
           ? "Intello Electric"
           : "RB Tech Solution");
 
-      img.loading = index === 0 ? "eager" : "lazy";
+      img.loading = "eager";
 
-      // SHOW COMPLETE IMAGE WITHOUT CROPPING
       img.style.display = "block";
       img.style.width = "100%";
       img.style.height = "100%";
@@ -1119,8 +1172,6 @@ function renderHeroSlider(items) {
       img.style.objectFit = "contain";
       img.style.objectPosition = "center center";
       img.style.flexShrink = "0";
-
-      attachImageFallback(img);
 
       slide.appendChild(img);
     }
@@ -1171,6 +1222,11 @@ function renderHeroSlider(items) {
   function showSlide(index) {
     clearTimeout(autoSlideTimer);
 
+    if (!slides.length) {
+      currentIndex = 0;
+      return;
+    }
+
     currentIndex =
       (index + slides.length) % slides.length;
 
@@ -1213,6 +1269,64 @@ function renderHeroSlider(items) {
   function previousSlide() {
     showSlide(currentIndex - 1);
   }
+
+  // Remove failed hero image and its navigation dot.
+  function removeBrokenHeroSlide(slide) {
+    const index = slides.indexOf(slide);
+
+    if (index === -1) return;
+
+    const wasCurrent = index === currentIndex;
+
+    clearTimeout(autoSlideTimer);
+
+    slides.splice(index, 1);
+    slide.remove();
+
+    const dot = dotButtons[index];
+
+    if (dot) {
+      dot.remove();
+      dotButtons.splice(index, 1);
+    }
+
+    if (!slides.length) {
+      slider.innerHTML = "";
+      console.warn("All hero slides failed to load.");
+      return;
+    }
+
+    if (index < currentIndex) {
+      currentIndex--;
+    } else if (wasCurrent && currentIndex >= slides.length) {
+      currentIndex = 0;
+    }
+
+    showSlide(currentIndex);
+  }
+
+  slides.forEach(slide => {
+    const img = slide.querySelector("img");
+
+    if (!img) return;
+
+    const handleImageError = () => {
+      console.error(
+        "Hero image failed:",
+        img.currentSrc || img.src
+      );
+
+      removeBrokenHeroSlide(slide);
+    };
+
+    img.addEventListener("error", handleImageError, {
+      once: true
+    });
+
+    if (img.complete && img.naturalWidth === 0) {
+      queueMicrotask(handleImageError);
+    }
+  });
 
   previous.addEventListener("click", previousSlide);
   next.addEventListener("click", nextSlide);
@@ -1312,7 +1426,6 @@ function convertCustomerProductToGallery(product) {
 
 /* =====================================
    RESOLVE CURRENT WEBSITE TENANT
-   PUBLIC DOMAIN MAPPING
 ===================================== */
 
 async function resolveMarketingTenant() {
@@ -1326,7 +1439,6 @@ async function resolveMarketingTenant() {
   marketingTenantUid = "";
   marketingWebsiteMode = "blocked";
 
-  // RB Tech legacy website
   const isLegacyWebsite =
     hostname === "rb-tech-solution-camera-pluse.pages.dev" ||
     hostname === "rb-tech-solution-camera-pluse-pages.pages.dev" ||
@@ -1346,7 +1458,6 @@ async function resolveMarketingTenant() {
     return true;
   }
 
-  // Other customer domains
   try {
     const websiteRef = doc(
       db,
@@ -1441,7 +1552,6 @@ async function loadMarketingContent() {
 
     /* =====================================
        RB TECH SOLUTION - LEGACY WEBSITE
-       customerId = customer1
     ===================================== */
 
     if (marketingWebsiteMode === "legacy") {
@@ -1454,7 +1564,6 @@ async function loadMarketingContent() {
           )
         ),
 
-        // Old RB Tech products
         getDocs(
           query(
             collection(db, "products"),
@@ -1462,7 +1571,6 @@ async function loadMarketingContent() {
           )
         ),
 
-        // RB customer products
         getDocs(
           query(
             collection(db, "customerProducts"),
@@ -1514,7 +1622,6 @@ async function loadMarketingContent() {
 
     /* =====================================
        INTELLO / OTHER CUSTOMER WEBSITE
-       Only current customer ID
     ===================================== */
 
     else if (marketingWebsiteMode === "customer") {
@@ -1562,7 +1669,7 @@ async function loadMarketingContent() {
         );
       }
 
-      // Never load RB old products on a customer website
+      // Do not load RB products on another customer's website.
       oldProducts = [];
     }
 
