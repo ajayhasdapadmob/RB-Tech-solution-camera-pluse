@@ -64,7 +64,7 @@ function escapeHTML(value = "") {
   - Markdown link
   - URL inside quotes
   - URL inside angle brackets
-
+*/
 
 
 function showUnavailableImage(img) {
