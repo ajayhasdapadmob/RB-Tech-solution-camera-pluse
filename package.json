@@ -1,8 +1,10 @@
 
 {
-  "name": "rb-tech-solution-electric",
+  "name": "rb-tech-solution-upload-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "RB Tech Solution - Electrical Products and Services",
-  "scripts": {}
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
 }
+
