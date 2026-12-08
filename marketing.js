@@ -1,4 +1,3 @@
-
 import { db } from "./firebase.js";
 
 import {
@@ -106,7 +105,6 @@ function safeURL(value) {
 
     if (!raw) return "";
 
-    // Markdown link: [Image](https://example.com/image.jpg)
     const markdownMatch = raw.match(
       /\]\(\s*<?(https?:\/\/[^)\s>]+)>?\s*\)/i
     );
@@ -115,12 +113,10 @@ function safeURL(value) {
       raw = markdownMatch[1];
     }
 
-    // Remove surrounding quotes and brackets
     raw = raw
       .replace(/^[\s"'`<\[]+/, "")
       .replace(/[\s"'`\]>]+$/, "");
 
-    // URL must be absolute HTTP or HTTPS
     const url = new URL(raw);
 
     if (!["https:", "http:"].includes(url.protocol)) {
@@ -153,12 +149,6 @@ function formatDate(value) {
 function getText(item) {
   return item.description || item.content || "";
 }
-
-/*
-  IMPORTANT FIX:
-  हर image field को अलग-अलग validate किया जाता है।
-  किसी एक गलत URL के कारण बाकी सही URL skip नहीं होंगे।
-*/
 
 function getImage(item = {}) {
   const imageFields = [
@@ -201,7 +191,6 @@ function getGalleryImageKey(item) {
     return "cloudinary:" + publicId.toLowerCase();
   }
 
-  // Use the same reliable image URL selector
   const image = getImage(item);
 
   if (!image) return "";
@@ -226,7 +215,6 @@ function getUniqueGalleryItems(items = []) {
   items.forEach(item => {
     const key = getGalleryImageKey(item);
 
-    // No valid image URL: don't show an empty gallery card
     if (!key || seen.has(key)) return;
 
     seen.add(key);
@@ -399,7 +387,7 @@ function createCard(item, type, index) {
   card.dataset.marketingIndex = index;
   card.dataset.marketingType = type;
 
-  if (item.productSource) {
+  if (item.Source) {
     card.dataset.productSource = item.productSource;
   }
 
@@ -488,7 +476,6 @@ function createCard(item, type, index) {
     </div>
   `;
 
-  // Video autoplay
   if (type === "videos") {
     const video = card.querySelector("video");
 
@@ -505,11 +492,15 @@ function createCard(item, type, index) {
     }
   }
 
-  // Replace failed marketing images with a clean placeholder.
   const photo = card.querySelector("img");
+
   if (photo) {
     photo.style.cursor = "pointer";
-    attachImageFallback(photo);
+
+    // Gallery failures are handled by renderGallerySlider.
+    if (type !== "gallery") {
+      attachImageFallback(photo);
+    }
   }
 
   return card;
@@ -560,27 +551,26 @@ function renderGallerySlider(grid, items) {
     card.style.boxSizing = "border-box";
     card.style.minWidth = "0";
     card.style.overflow = "hidden";
+    card.style.display = "block";
+    card.style.visibility = "visible";
+    card.style.opacity = "1";
+    card.style.background = "#ffffff";
+    card.style.minHeight = "230px";
 
     const photo = card.querySelector("img");
 
-card.style.display = "block";
-card.style.visibility = "visible";
-card.style.opacity = "1";
-card.style.background = "#ffffff";
-card.style.minHeight = "230px";
+    if (photo) {
+      photo.style.width = "100%";
+      photo.style.height = "190px";
+      photo.style.objectFit = "contain";
+      photo.style.display = "block";
+      photo.style.visibility = "visible";
+      photo.style.opacity = "1";
+      photo.style.background = "#f5f5f5";
+      photo.style.cursor = "pointer";
+      photo.loading = "eager";
+    }
 
-if (photo) {
-  photo.style.width = "100%";
-  photo.style.height = "190px";
-  photo.style.objectFit = "contain";
-  photo.style.display = "block";
-  photo.style.visibility = "visible";
-  photo.style.opacity = "1";
-  photo.style.background = "#f5f5f5";
-  photo.style.cursor = "pointer";
-
-  attachImageFallback(photo);
-}
     return card;
   });
 
@@ -661,6 +651,12 @@ if (photo) {
   function rebuild() {
     stopAuto();
 
+    if (!cards.length) {
+      slider.remove();
+      grid.innerHTML = "";
+      return;
+    }
+
     const width = viewport.clientWidth;
 
     if (!width) return;
@@ -700,6 +696,40 @@ if (photo) {
 
     startAuto();
   }
+    // Remove failed gallery cards instead of displaying an "Image unavailable" box.
+  function removeBrokenGalleryImage(photo, card) {
+    if (!card || card.dataset.removing === "true") return;
+    card.dataset.removing = "true";
+
+    const index = cards.indexOf(card);
+    if (index === -1) return;
+
+    console.error("Gallery image failed to load:", photo.currentSrc || photo.src);
+    cards.splice(index, 1);
+    card.remove();
+
+    if (!cards.length) {
+      stopAuto();
+      slider.remove();
+      grid.innerHTML = "";
+      console.warn("Gallery slider: all gallery images failed to load.");
+      return;
+    }
+
+    rebuild();
+  }
+
+  cards.forEach(card => {
+    const photo = card.querySelector("img");
+    if (!photo) return;
+
+    const handleError = () => removeBrokenGalleryImage(photo, card);
+    photo.addEventListener("error", handleError, { once: true });
+
+    if (photo.complete && photo.naturalWidth === 0) {
+      queueMicrotask(handleError);
+    }
+  });
 
   left.addEventListener("click", () => move(-1));
   right.addEventListener("click", () => move(1));
@@ -711,7 +741,6 @@ if (photo) {
     if (event.target.closest("a, button")) return;
 
     const card = event.target.closest(".marketing-item");
-
     if (!card) return;
 
     const index = Number(card.dataset.marketingIndex);
@@ -918,11 +947,9 @@ function renderNormalSlider(grid, type, items) {
 
   track.addEventListener("click", event => {
     const card = event.target.closest(".marketing-item");
-
     if (!card) return;
 
     const clickedImage = event.target.closest("img");
-
     if (!clickedImage) return;
 
     const index = Number(card.dataset.marketingIndex);
@@ -959,7 +986,6 @@ function renderNormalSlider(grid, type, items) {
 
 function renderSection(type, items) {
   const config = SECTION_CONFIG[type];
-
   if (!config) return;
 
   const grid = $(config.grid);
@@ -1004,7 +1030,6 @@ function renderSection(type, items) {
 /* =====================================
    HOMEPAGE HERO SLIDER
 ===================================== */
-
 
 function renderHeroSlider(items) {
   const slider = $("heroMarketingSlider");
@@ -1078,7 +1103,6 @@ function renderHeroSlider(items) {
       video.style.background = "#000";
 
       const poster = getImage(item);
-
       if (poster) video.poster = poster;
 
       video.addEventListener("error", () => {
@@ -1108,9 +1132,9 @@ function renderHeroSlider(items) {
           ? "Intello Electric"
           : "RB Tech Solution");
 
-      img.loading = index === 0 ? "eager" : "lazy";
+      // Load all hero images eagerly so hidden slides can be checked reliably.
+      img.loading = "eager";
 
-      // SHOW COMPLETE IMAGE WITHOUT CROPPING
       img.style.display = "block";
       img.style.width = "100%";
       img.style.height = "100%";
@@ -1120,16 +1144,13 @@ function renderHeroSlider(items) {
       img.style.objectPosition = "center center";
       img.style.flexShrink = "0";
 
-      attachImageFallback(img);
-
       slide.appendChild(img);
     }
 
     slider.appendChild(slide);
     slides.push(slide);
   });
-
-  const previous = document.createElement("button");
+    const previous = document.createElement("button");
 
   previous.type = "button";
   previous.className =
@@ -1153,6 +1174,70 @@ function renderHeroSlider(items) {
 
     dot.type = "button";
     dot.className = "hero-marketing-dot";
+            console.error("Hero video loading failed:", item.title);
+
+        if (slides[currentIndex] === slide) {
+          clearTimeout(autoSlideTimer);
+          autoSlideTimer = setTimeout(nextSlide, 5000);
+        }
+      });
+
+      video.addEventListener("ended", () => {
+        if (slides[currentIndex] === slide) {
+          nextSlide();
+        }
+      });
+
+      slide.appendChild(video);
+
+    } else {
+      const img = document.createElement("img");
+
+      img.src = getImage(item);
+
+      img.alt = item.title ||
+        (marketingWebsiteMode === "customer"
+          ? "Intello Electric"
+          : "RB Tech Solution");
+
+      img.loading = index === 0 ? "eager" : "lazy";
+
+      img.style.display = "block";
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.maxWidth = "100%";
+      img.style.maxHeight = "100%";
+      img.style.objectFit = "contain";
+      img.style.objectPosition = "center center";
+      img.style.flexShrink = "0";
+
+      slide.appendChild(img);
+    }
+
+    slider.appendChild(slide);
+    slides.push(slide);
+  });
+
+  const previous = document.createElement("button");
+  previous.type = "button";
+  previous.className = "hero-marketing-arrow hero-marketing-prev";
+  previous.textContent = "‹";
+  previous.setAttribute("aria-label", "Previous slide");
+
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "hero-marketing-arrow hero-marketing-next";
+  next.textContent = "›";
+  next.setAttribute("aria-label", "Next slide");
+
+  const dots = document.createElement("div");
+  dots.className = "hero-marketing-dots";
+
+  const dotButtons = slides.map((slide, index) => {
+    const dot = document.createElement("button");
+
+    dot.type = "button";
+    dot.className = "hero-marketing-dot";
 
     dot.setAttribute(
       "aria-label",
@@ -1162,7 +1247,6 @@ function renderHeroSlider(items) {
     dot.addEventListener("click", () => showSlide(index));
 
     dots.appendChild(dot);
-
     return dot;
   });
 
@@ -1171,6 +1255,11 @@ function renderHeroSlider(items) {
   function showSlide(index) {
     clearTimeout(autoSlideTimer);
 
+    if (!slides.length) {
+      currentIndex = 0;
+      return;
+    }
+
     currentIndex =
       (index + slides.length) % slides.length;
 
@@ -1178,7 +1267,6 @@ function renderHeroSlider(items) {
       slide.classList.toggle("active", i === currentIndex);
 
       const video = slide.querySelector("video");
-
       if (!video) return;
 
       if (i === currentIndex) {
@@ -1214,6 +1302,61 @@ function renderHeroSlider(items) {
     showSlide(currentIndex - 1);
   }
 
+  // Failed hero images are removed from the slider.
+  function removeBrokenHeroSlide(slide) {
+    const index = slides.indexOf(slide);
+    if (index === -1) return;
+
+    const wasCurrent = index === currentIndex;
+    clearTimeout(autoSlideTimer);
+
+    slides.splice(index, 1);
+    slide.remove();
+
+    const dot = dotButtons[index];
+
+    if (dot) {
+      dot.remove();
+      dotButtons.splice(index, 1);
+    }
+
+    if (!slides.length) {
+      slider.innerHTML = "";
+      console.warn("Hero slider: all slides failed.");
+      return;
+    }
+
+    if (index < currentIndex) {
+      currentIndex--;
+    } else if (wasCurrent && currentIndex >= slides.length) {
+      currentIndex = 0;
+    }
+
+    showSlide(currentIndex);
+  }
+
+  slides.forEach(slide => {
+    const img = slide.querySelector("img");
+    if (!img) return;
+
+    const handleImageError = () => {
+      console.error(
+        "Hero image failed:",
+        img.currentSrc || img.src
+      );
+
+      removeBrokenHeroSlide(slide);
+    };
+
+    img.addEventListener("error", handleImageError, {
+      once: true
+    });
+
+    if (img.complete && img.naturalWidth === 0) {
+      queueMicrotask(handleImageError);
+    }
+  });
+
   previous.addEventListener("click", previousSlide);
   next.addEventListener("click", nextSlide);
 
@@ -1239,7 +1382,6 @@ function renderHeroSlider(items) {
     "items"
   );
 }
-
 /* =====================================
    CONVERT OLD RB PRODUCTS TO GALLERY
 ===================================== */
@@ -1309,12 +1451,6 @@ function convertCustomerProductToGallery(product) {
     createdAt: product.createdAt || null
   };
 }
-
-/* =====================================
-   RESOLVE CURRENT WEBSITE TENANT
-   PUBLIC DOMAIN MAPPING
-===================================== */
-
 async function resolveMarketingTenant() {
   const hostname = location.hostname
     .toLowerCase()
@@ -1326,7 +1462,6 @@ async function resolveMarketingTenant() {
   marketingTenantUid = "";
   marketingWebsiteMode = "blocked";
 
-  // RB Tech legacy website
   const isLegacyWebsite =
     hostname === "rb-tech-solution-camera-pluse.pages.dev" ||
     hostname === "rb-tech-solution-camera-pluse-pages.pages.dev" ||
@@ -1342,18 +1477,11 @@ async function resolveMarketingTenant() {
     marketingTenantId = "customer1";
 
     console.log("Marketing tenant: RB Tech Solution");
-
     return true;
   }
 
-  // Other customer domains
   try {
-    const websiteRef = doc(
-      db,
-      "publicWebsites",
-      hostname
-    );
-
+    const websiteRef = doc(db, "publicWebsites", hostname);
     const websiteSnap = await getDoc(websiteRef);
 
     if (!websiteSnap.exists()) {
@@ -1391,7 +1519,6 @@ async function resolveMarketingTenant() {
     marketingWebsiteMode = "customer";
 
     console.log("Marketing tenant:", marketingTenantId);
-
     return true;
 
   } catch (error) {
@@ -1439,11 +1566,6 @@ async function loadMarketingContent() {
     let oldProducts = [];
     let customerProducts = [];
 
-    /* =====================================
-       RB TECH SOLUTION - LEGACY WEBSITE
-       customerId = customer1
-    ===================================== */
-
     if (marketingWebsiteMode === "legacy") {
       const results = await Promise.allSettled([
         getDocs(
@@ -1454,7 +1576,6 @@ async function loadMarketingContent() {
           )
         ),
 
-        // Old RB Tech products
         getDocs(
           query(
             collection(db, "products"),
@@ -1462,7 +1583,6 @@ async function loadMarketingContent() {
           )
         ),
 
-        // RB customer products
         getDocs(
           query(
             collection(db, "customerProducts"),
@@ -1477,12 +1597,8 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
-        console.error(
-          "RB marketing error:",
-          results[0].reason
-        );
+        console.error("RB marketing error:", results[0].reason);
       }
 
       if (results[1].status === "fulfilled") {
@@ -1490,12 +1606,8 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
-        console.error(
-          "RB old products error:",
-          results[1].reason
-        );
+        console.error("RB old products error:", results[1].reason);
       }
 
       if (results[2].status === "fulfilled") {
@@ -1503,19 +1615,10 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
-        console.error(
-          "RB customer products error:",
-          results[2].reason
-        );
+        console.error("RB customer products error:", results[2].reason);
       }
     }
-
-    /* =====================================
-       INTELLO / OTHER CUSTOMER WEBSITE
-       Only current customer ID
-    ===================================== */
 
     else if (marketingWebsiteMode === "customer") {
       const results = await Promise.allSettled([
@@ -1541,7 +1644,6 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
         console.error(
           "Customer marketing error:",
@@ -1554,7 +1656,6 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
         console.error(
           "Customer products error:",
@@ -1562,13 +1663,8 @@ async function loadMarketingContent() {
         );
       }
 
-      // Never load RB old products on a customer website
       oldProducts = [];
     }
-
-    /* =====================================
-       CONVERT PRODUCTS TO GALLERY
-    ===================================== */
 
     const oldProductGallery = oldProducts
       .map(convertOldProductToGallery)
@@ -1584,27 +1680,14 @@ async function loadMarketingContent() {
       ...customerProductGallery
     ];
 
-    /* =====================================
-       HOMEPAGE TOP SLIDER
-    ===================================== */
-
     renderHeroSlider(allMarketingItems);
-
-    /* =====================================
-       RENDER ALL SECTIONS
-    ===================================== */
 
     Object.keys(SECTION_CONFIG).forEach(type => {
       renderSection(type, allMarketingItems);
     });
 
-    /* =====================================
-       DEBUG INFORMATION
-    ===================================== */
-
     console.log("Website mode:", marketingWebsiteMode);
     console.log("Tenant ID:", marketingTenantId);
-
     console.log("Marketing items:", marketingItems.length);
     console.log("Old products:", oldProducts.length);
     console.log("Customer products:", customerProducts.length);
