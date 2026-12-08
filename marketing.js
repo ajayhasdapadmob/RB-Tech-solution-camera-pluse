@@ -68,29 +68,39 @@ function escapeHTML(value = "") {
 
 
 function showUnavailableImage(img) {
-  if (!img || !img.parentNode || img.dataset.fallbackShown === "true") return;
+  if (!img || !img.parentNode) return;
 
-  img.dataset.fallbackShown = "true";
+  // Homepage hero slider
+  const heroSlide = img.closest(".hero-marketing-slide");
 
-  const placeholder = document.createElement("div");
-  placeholder.className = "marketing-image-unavailable";
-  placeholder.setAttribute("role", "img");
-  placeholder.setAttribute("aria-label", img.alt || "Image unavailable");
-  placeholder.textContent = "Image unavailable";
+  if (heroSlide) {
+    const heroSlider = heroSlide.closest("#heroMarketingSlider");
 
-  placeholder.style.width = img.style.width || "100%";
-  placeholder.style.height = img.style.height || "190px";
-  placeholder.style.minHeight = "120px";
-  placeholder.style.display = "grid";
-  placeholder.style.placeItems = "center";
-  placeholder.style.boxSizing = "border-box";
-  placeholder.style.padding = "12px";
-  placeholder.style.background = "#f1f5f3";
-  placeholder.style.color = "#64748b";
-  placeholder.style.fontSize = "14px";
-  placeholder.style.textAlign = "center";
+    // Hide failed slide without showing a placeholder
+    heroSlide.style.display = "none";
 
-  img.replaceWith(placeholder);
+    if (heroSlider) {
+      const visibleSlides = [
+        ...heroSlider.querySelectorAll(".hero-marketing-slide")
+      ].filter(slide => slide.style.display !== "none");
+
+      if (visibleSlides.length === 0) {
+        heroSlider.style.display = "none";
+      }
+    }
+    return;
+  }
+
+  // Marketing and Gallery cards
+  const card = img.closest(".marketing-item");
+
+  if (card) {
+    card.style.display = "none";
+    return;
+  }
+
+  // Other broken images
+  img.style.display = "none";
 }
 
 
