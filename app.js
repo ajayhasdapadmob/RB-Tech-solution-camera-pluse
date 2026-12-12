@@ -18,8 +18,8 @@ const INTELLO_WHATSAPP_NUMBER = "919448735433";
 const INTELLO_EMAIL = "intelloelectric@gmail.com";
 const MEDIA_API_BASE =
   "https://rb-tech-media-api.ajayhasda623.workers.dev";
-const INTELLO_LOGO = "images/products/intello-logo.webp";
-const DEFAULT_IMAGE = "images/products/intello-logo.webp";
+const INTELLO_LOGO = "images/products/intello-logo.png";
+const DEFAULT_IMAGE = "images/products/intello-logo.png";
 
 /* ================= TENANT RESOLVER ================= */
 async function resolveWebsiteTenant() {
