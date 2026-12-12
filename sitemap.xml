@@ -1,59 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
   <url>
     <loc>https://intelloelectric.com/</loc>
-    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-
-  <url>
-    <loc>https://intelloelectric.com/products.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
   <url>
     <loc>https://intelloelectric.com/inquiry.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
-
+  <url>
+    <loc>https://intelloelectric.com/privacy-policy.html</loc>
+    <priority>0.5</priority>
+  </url>
   <url>
     <loc>https://intelloelectric.com/cctv-camera.html</loc>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/cctv-camera-price.html</loc>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/cctv-installation.html</loc>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/best-cctv-camera.html</loc>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/computer-repair.html</loc>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/laptop-repair.html</loc>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/dvr-nvr.html</loc>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/ip-camera.html</loc>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/networking-solutions.html</loc>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/website-development.html</loc>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/software-development.html</loc>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://intelloelectric.com/billing-software.html</loc>
+    <priority>0.6</priority>
   </url>
-
 </urlset>
