@@ -13,7 +13,8 @@
   <meta name="theme-color" content="#087f3c">
 
   <link rel="canonical" href="https://intelloelectric.com/">
-  <link rel="icon" type="image/png" href="images/products/intello-favicon.png">
+  <link rel="icon" type="image/png" href="images/products/intello-favicon.webp">
+  <link rel="preload" as="image" href="images/products/intello-logo.webp" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
 
   <meta property="og:title" content="Intello Electric | Computer and CCTV Sales & Services">
@@ -592,8 +593,9 @@
   <div class="brand-info">
     <img
       id="siteBrandLogo"
-      src="images/products/intello-logo.png"
+      src="images/products/intello-logo.webp"
       alt="Intello Electric Logo"
+      width="2138" height="736" fetchpriority="high" decoding="async"
     >
 
     <h1 id="siteBrandName" style="display:none;">
@@ -679,9 +681,10 @@
   <section class="hero-section" id="home">
     <div id="heroMarketingSlider" class="hero-marketing-slider">
       <img
-        src="images/products/intello-logo.png"
+        src="images/products/intello-logo.webp"
         alt="Intello Electric"
         class="hero-static-image"
+        width="2138" height="736" fetchpriority="high" decoding="async"
       >
     </div>
   </section>
@@ -714,52 +717,52 @@
 
     <div class="category-grid">
       <button class="category-card" type="button" data-category="IP Cameras">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>IP Cameras</h3>
       </button>
 
       <button class="category-card" type="button" data-category="DVR & NVR">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>DVR & NVR</h3>
       </button>
 
       <button class="category-card" type="button" data-category="CCTV Cameras">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>CCTV Cameras</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Wireless Cameras">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>Wireless Cameras</h3>
       </button>
 
       <button class="category-card" type="button" data-category="PTZ Cameras">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>PTZ Cameras</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Video Door Phone">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>Video Door Phone</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Biometric Systems">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>Biometric Systems</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Networking">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>Networking</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Storage">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>Storage</h3>
       </button>
 
       <button class="category-card" type="button" data-category="Accessories">
-        <img src="images/products/intello-logo.png" alt="\1">
+        <img src="images/products/intello-logo.webp" alt="\1">
         <h3>Accessories</h3>
       </button>
     </div>
@@ -1269,7 +1272,7 @@
       const phoneNumber = "919448735433";
       const email = "intelloelectric@gmail.com";
       const whatsapp = "https://wa.me/" + phoneNumber;
-      const logo = "images/products/intello-logo.png";
+      const logo = "images/products/intello-logo.webp";
 
       document.title =
   "INTELLO ELECTRIC | Computer and CCTV Sales & Services";
@@ -1399,7 +1402,7 @@
       }
 
       const favicon = document.querySelector('link[rel="icon"]');
-      if (favicon) favicon.href = "images/products/intello-favicon.png";
+      if (favicon) favicon.href = "images/products/intello-favicon.webp";
 
       // Update any remaining legacy text in visible page content.
       const replacements = [
