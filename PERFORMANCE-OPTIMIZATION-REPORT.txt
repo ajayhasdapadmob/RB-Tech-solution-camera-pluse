@@ -1,0 +1,46 @@
+INTELLO ELECTRIC WEBSITE - PERFORMANCE UPDATE
+=============================================
+
+Changes made
+------------
+1. Optimized the existing Intello logo and favicon without changing their file paths:
+   - Logo: 2138 x 736, about 1.23 MB -> 1000 x 344, about 50 KB.
+   - Favicon: 1254 x 1254, about 1.53 MB -> 256 x 256, about 41 KB.
+   This reduces the download size while preserving the PNG filenames used across the site.
+
+2. Improved first-screen loading:
+   - Added a high-priority preload for the local logo used in the initial hero.
+   - Added connection hints for Firestore, Firebase static assets and Cloudinary.
+   - Added high fetch priority and asynchronous decoding for the initial hero image.
+
+3. Reduced Firestore reads:
+   - app.js now publishes the already-verified tenant context for marketing.js to reuse.
+   - marketing.js reuses app.js tenant verification instead of fetching publicWebsites a second time.
+   - marketing.js reuses the product records already fetched by app.js rather than querying products again.
+   - Legacy product collections are requested in parallel.
+
+4. Product image loading:
+   - First two product cards in each grid get high fetch priority.
+   - Remaining product images load lazily and decode asynchronously.
+   - Removed repeated category-image rendering from the initial app startup path.
+
+5. Marketing and video loading:
+   - Marketing video cards now show lightweight poster thumbnails instead of starting many video streams in the moving slider.
+   - Clicking a video card opens the full video player.
+   - Homepage hero video source is assigned only when its slide becomes active.
+   - Marketing card images use lazy loading and asynchronous decoding.
+
+6. Fixed duplicate legacy JavaScript:
+   - customer1/customer1/app.js contained three copies of the same renderer. Kept one copy to remove duplicate declarations.
+
+Validation
+----------
+- Node syntax check passed for all 17 JavaScript files.
+- Main app.js and marketing.js both pass syntax checks.
+- A real mobile/desktop Lighthouse or live network-waterfall test could not be completed in this environment.
+  After deployment, test the live site in Chrome DevTools Lighthouse (Mobile and Desktop) and Network.
+- No Firebase tenant verification, customer isolation, enquiry/RFI or admin security checks were intentionally bypassed.
+
+Deployment
+----------
+Upload the contents of this ZIP to the existing GitHub repository and let the existing Cloudflare Pages production deployment finish.

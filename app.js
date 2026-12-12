@@ -835,43 +835,62 @@ async function loadProducts() {
   if (grid) grid.innerHTML = "<p>Loading products...</p>";
 
   try {
-    const productMap = new Map();
-
     if (!currentTenantId || !["legacy", "customer"].includes(currentWebsiteMode)) {
       throw new Error("Website tenant is not verified.");
     }
 
+    const requests = [];
+
     if (currentWebsiteMode === "legacy") {
-      try {
-        const oldSnap = await getDocs(
-          query(collection(db, "products"), where("active", "==", true))
-        );
-
-        oldSnap.forEach(item => productMap.set("products:" + item.id, {
-          id: item.id,
-          ...item.data(),
-          sourceCollection: "products"
-        }));
-
-      } catch (error) {
-        console.warn("Legacy products not loaded:", error);
-      }
+      requests.push(
+        getDocs(query(
+          collection(db, "products"),
+          where("active", "==", true)
+        ))
+      );
     }
 
-    const customerSnap = await getDocs(query(
-      collection(db, "customerProducts"),
-      where("customerId", "==", currentTenantId),
-      where("active", "==", true)
-    ));
+    requests.push(
+      getDocs(query(
+        collection(db, "customerProducts"),
+        where("customerId", "==", currentTenantId),
+        where("active", "==", true)
+      ))
+    );
 
-    customerSnap.forEach(item => productMap.set("customerProducts:" + item.id, {
-      id: item.id,
-      ...item.data(),
-      sourceCollection: "customerProducts"
-    }));
+    const results = await Promise.allSettled(requests);
+    const productMap = new Map();
+
+    results.forEach((result, index) => {
+      if (result.status !== "fulfilled") {
+        console.warn(
+          index === 0 && currentWebsiteMode === "legacy"
+            ? "Legacy products not loaded:"
+            : "Customer products not loaded:",
+          result.reason
+        );
+        return;
+      }
+
+      const sourceCollection =
+        currentWebsiteMode === "legacy" && index === 0
+          ? "products"
+          : "customerProducts";
+
+      result.value.forEach(item => {
+        productMap.set(sourceCollection + ":" + item.id, {
+          id: item.id,
+          ...item.data(),
+          sourceCollection
+        });
+      });
+    });
 
     allProducts = Array.from(productMap.values());
     filteredProducts = [...allProducts];
+
+    // Share the already-fetched products with marketing.js.
+    window.__intelloProducts = allProducts;
 
     renderCategoryImages();
     renderProducts();
@@ -882,6 +901,7 @@ async function loadProducts() {
 
     allProducts = [];
     filteredProducts = [];
+    window.__intelloProducts = [];
 
     renderCategoryImages();
 
@@ -896,7 +916,7 @@ async function loadProducts() {
 }
 
 /* ================= PRODUCT CARDS ================= */
-function productCardHTML(product) {
+function productCardHTML(product, index = 0) {
   const name = escapeHTML(getProductName(product));
   const category = escapeHTML(getProductCategory(product));
   const model = escapeHTML(product.model || "");
@@ -906,7 +926,10 @@ function productCardHTML(product) {
   return `
     <div class="product-card">
       <div class="product-image" onclick="window.openProductDetails('${id}')">
-        <img src="${image}" alt="${name}" loading="lazy"
+        <img src="${image}" alt="${name}"
+          loading="${index < 2 ? "eager" : "lazy"}"
+          decoding="async"
+          ${index < 2 ? 'fetchpriority="high"' : ""}
           onerror="this.onerror=null;this.src='${getFallbackImage()}'">
       </div>
 
@@ -931,7 +954,7 @@ function renderProducts() {
   if (!grid) return;
 
   grid.innerHTML = filteredProducts.length
-    ? filteredProducts.map(productCardHTML).join("")
+    ? filteredProducts.map((product, index) => productCardHTML(product, index)).join("")
     : "<p>No products found.</p>";
 }
 
@@ -942,7 +965,7 @@ function renderTrendingProducts() {
   const trending = allProducts.filter(isTrending);
 
   grid.innerHTML = trending.length
-    ? trending.map(productCardHTML).join("")
+    ? trending.map((product, index) => productCardHTML(product, index)).join("")
     : "<p>No trending products available.</p>";
 }
 
@@ -1542,16 +1565,14 @@ async function initializeWebsite() {
     document.getElementById("categoryFilter")
       ?.addEventListener("change", filterProducts);
 
-    // Display category images immediately.
-    renderCategoryImages();
-
   } catch (uiError) {
     console.error("Initial UI setup error:", uiError);
   }
 
   // STEP 2: Verify tenant in the background.
   try {
-    const tenantReady = await resolveWebsiteTenant();
+    window.__intelloTenantReady = resolveWebsiteTenant();
+    const tenantReady = await window.__intelloTenantReady;
 
     if (!tenantReady) {
       throw new Error(
@@ -1559,16 +1580,21 @@ async function initializeWebsite() {
       );
     }
 
+    // Share the verified tenant context with marketing.js.
+    window.__intelloTenantContext = {
+      customerId: currentTenantId,
+      mode: currentWebsiteMode,
+      uid: currentTenant?.uid || ""
+    };
+
     // STEP 3: Apply correct customer branding.
     applyTenantBranding();
 
     console.log("Tenant verified:", currentTenantId);
 
-    // STEP 4: Load actual customer products.
-    await loadProducts();
-
-    // Refresh category images using actual product photos.
-    renderCategoryImages();
+    // STEP 4: Load products once; marketing.js reuses this result.
+    window.__intelloProductsReady = loadProducts();
+    await window.__intelloProductsReady;
 
     console.log("Website initialization completed.");
 
