@@ -818,7 +818,8 @@ function renderCategoryImages() {
     };
 
     img.alt = category;
-    img.loading = "eager";
+    img.loading = "lazy";
+img.decoding = "async";
 
     img.src = matchingProduct
       ? imageOf(matchingProduct)
