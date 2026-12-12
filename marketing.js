@@ -426,6 +426,7 @@ function showVideo(item) {
    CREATE MARKETING CARD
 ===================================== */
 
+
 function createCard(item, type, index) {
   const title = escapeHTML(item.title || "Untitled");
   const description = escapeHTML(getText(item));
@@ -443,41 +444,35 @@ function createCard(item, type, index) {
 
   let mediaHTML = "";
 
-  
-if (type === "videos") {
-  const videoURL = getVideo(item);
+  if (type === "videos") {
+    const videoURL = getVideo(item);
 
-  mediaHTML = videoURL
-    ? `
-      <video
-        data-src="${escapeHTML(videoURL)}"
-        ${
-          image
-            ? `poster="${escapeHTML(image)}"`
-            : ""
-        }
-        muted
-        loop
-        playsinline
-        webkit-playsinline
-        preload="none"
-        disablepictureinpicture
-        style="width:100%;height:190px;object-fit:cover;background:#000">
-      </video>
-    `
-    : `
-      <div style="height:190px;display:grid;place-items:center;background:#edf5ee">
-        Video unavailable
-      </div>
-    `;
-}
-
+    mediaHTML = videoURL
+      ? `
+        <video
+          data-src="${escapeHTML(videoURL)}"
+          ${image ? `poster="${escapeHTML(image)}"` : ""}
+          muted
+          loop
+          playsinline
+          webkit-playsinline
+          preload="none"
+          disablepictureinpicture
+          style="width:100%;height:190px;object-fit:cover;background:#000">
+        </video>
+      `
+      : `
+        <div style="height:190px;display:grid;place-items:center;background:#edf5ee">
+          Video unavailable
+        </div>
+      `;
   } else if (image) {
     mediaHTML = `
       <img
         src="${escapeHTML(image)}"
         alt="${title}"
         loading="lazy"
+        decoding="async"
         style="width:100%;height:190px;object-fit:cover;display:block">
     `;
   }
@@ -527,28 +522,11 @@ if (type === "videos") {
     </div>
   `;
 
-  if (type === "videos") {
-    const video = card.querySelector("video");
-
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.loop = true;
-      video.autoplay = true;
-      video.playsInline = true;
-
-      video.play().catch(error => {
-        console.log("Video autoplay issue:", error);
-      });
-    }
-  }
-
   const photo = card.querySelector("img");
 
   if (photo) {
     photo.style.cursor = "pointer";
 
-    // Gallery has its own failed-image removal handler.
     if (type !== "gallery") {
       attachImageFallback(photo);
     }
