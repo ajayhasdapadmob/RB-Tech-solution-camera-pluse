@@ -33,6 +33,50 @@ let marketingTenantUid = "";
 let marketingWebsiteMode = "blocked";
 
 /* =====================================
+   LAZY MARKETING VIDEO LOADER
+===================================== */
+
+const marketingVideoObserver =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const video = entry.target;
+
+          if (entry.isIntersecting) {
+            if (!video.src && video.dataset.src) {
+              video.src = video.dataset.src;
+              video.load();
+            }
+
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+      }, {
+        rootMargin: "100px",
+        threshold: 0.1
+      })
+    : null;
+
+function observeMarketingVideos(container) {
+  if (!container) return;
+
+  container.querySelectorAll("video[data-src]").forEach(video => {
+    if (video.dataset.observed === "true") return;
+
+    video.dataset.observed = "true";
+
+    if (marketingVideoObserver) {
+      marketingVideoObserver.observe(video);
+    } else {
+      video.src = video.dataset.src;
+      video.load();
+    }
+  });
+}
+
+/* =====================================
    COMMON FUNCTIONS
 ===================================== */
 
@@ -399,33 +443,34 @@ function createCard(item, type, index) {
 
   let mediaHTML = "";
 
-  if (type === "videos") {
-    const videoURL = getVideo(item);
+  
+if (type === "videos") {
+  const videoURL = getVideo(item);
 
-    mediaHTML = videoURL
-      ? `
-        <video
-          src="${escapeHTML(videoURL)}"
-          ${
-            image
-              ? `poster="${escapeHTML(image)}"`
-              : ""
-          }
-          autoplay
-          muted
-          loop
-          playsinline
-          webkit-playsinline
-          preload="metadata"
-          disablepictureinpicture
-          style="width:100%;height:190px;object-fit:cover;background:#000">
-        </video>
-      `
-      : `
-        <div style="height:190px;display:grid;place-items:center;background:#edf5ee">
-          Video unavailable
-        </div>
-      `;
+  mediaHTML = videoURL
+    ? `
+      <video
+        data-src="${escapeHTML(videoURL)}"
+        ${
+          image
+            ? `poster="${escapeHTML(image)}"`
+            : ""
+        }
+        muted
+        loop
+        playsinline
+        webkit-playsinline
+        preload="none"
+        disablepictureinpicture
+        style="width:100%;height:190px;object-fit:cover;background:#000">
+      </video>
+    `
+    : `
+      <div style="height:190px;display:grid;place-items:center;background:#edf5ee">
+        Video unavailable
+      </div>
+    `;
+}
 
   } else if (image) {
     mediaHTML = `
@@ -574,7 +619,8 @@ function renderGallerySlider(grid, items) {
       photo.style.opacity = "1";
       photo.style.background = "#f5f5f5";
       photo.style.cursor = "pointer";
-      photo.loading = "eager";
+      photo.loading = "lazy";
+photo.decoding = "async";
     }
 
     return card;
@@ -854,19 +900,11 @@ function renderNormalSlider(grid, type, items) {
 
   track.appendChild(group2);
 
-  function playAllVideos() {
-    track.querySelectorAll("video").forEach(video => {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.loop = true;
-      video.autoplay = true;
-      video.playsInline = true;
+  
+function playAllVideos() {
+  observeMarketingVideos(track);
+}
 
-      video.play().catch(error => {
-        console.log("Video autoplay issue:", error);
-      });
-    });
-  }
 
   const left = document.createElement("button");
   left.className = "marketing-arrow marketing-left";
@@ -1114,14 +1152,14 @@ function renderHeroSlider(items) {
     if (item.type === "videos") {
       const video = document.createElement("video");
 
-      video.src = getVideo(item);
+      video.dataset.src = getVideo(item);
       video.muted = true;
       video.defaultMuted = true;
       video.autoplay = true;
       video.loop = false;
       video.controls = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.preload = "none";video.preload = "none";
 
       video.style.width = "100%";
       video.style.height = "100%";
@@ -1155,7 +1193,9 @@ function renderHeroSlider(items) {
     } else {
       const img = document.createElement("img");
 
-      img.src = getImage(item);
+      img.dataset.src = getImage(item);
+img.loading = "lazy";
+img.decoding = "async";
 
       img.alt = item.title ||
         (marketingWebsiteMode === "customer"
@@ -1232,17 +1272,22 @@ function renderHeroSlider(items) {
 
     slides.forEach((slide, i) => {
       slide.classList.toggle("active", i === currentIndex);
+const img = slide.querySelector("img");
 
+if (i === currentIndex && img && !img.src && img.dataset.src) {
+  img.src = img.dataset.src;
+}
       const video = slide.querySelector("video");
 
       if (!video) return;
 
       if (i === currentIndex) {
-        video.currentTime = 0;
+  if (!video.src && video.dataset.src) {
+    video.src = video.dataset.src;
+    video.load();
+  }
 
-        video.play().catch(error => {
-          console.error("Hero video play issue:", error);
-        });
+  video.play().catch(() => {});
 
       } else {
         video.pause();
@@ -1323,7 +1368,7 @@ function renderHeroSlider(items) {
       once: true
     });
 
-    if (img.complete && img.naturalWidth === 0) {
+    if (img.src && img.complete && img.naturalWidth === 0) {
       queueMicrotask(handleImageError);
     }
   });
