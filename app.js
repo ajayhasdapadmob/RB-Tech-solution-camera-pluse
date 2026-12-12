@@ -818,8 +818,7 @@ function renderCategoryImages() {
     };
 
     img.alt = category;
-    img.loading = "lazy";
-img.decoding = "async";
+    img.loading = "eager";
 
     img.src = matchingProduct
       ? imageOf(matchingProduct)
@@ -835,62 +834,43 @@ async function loadProducts() {
   if (grid) grid.innerHTML = "<p>Loading products...</p>";
 
   try {
+    const productMap = new Map();
+
     if (!currentTenantId || !["legacy", "customer"].includes(currentWebsiteMode)) {
       throw new Error("Website tenant is not verified.");
     }
 
-    const requests = [];
-
     if (currentWebsiteMode === "legacy") {
-      requests.push(
-        getDocs(query(
-          collection(db, "products"),
-          where("active", "==", true)
-        ))
-      );
-    }
-
-    requests.push(
-      getDocs(query(
-        collection(db, "customerProducts"),
-        where("customerId", "==", currentTenantId),
-        where("active", "==", true)
-      ))
-    );
-
-    const results = await Promise.allSettled(requests);
-    const productMap = new Map();
-
-    results.forEach((result, index) => {
-      if (result.status !== "fulfilled") {
-        console.warn(
-          index === 0 && currentWebsiteMode === "legacy"
-            ? "Legacy products not loaded:"
-            : "Customer products not loaded:",
-          result.reason
+      try {
+        const oldSnap = await getDocs(
+          query(collection(db, "products"), where("active", "==", true))
         );
-        return;
-      }
 
-      const sourceCollection =
-        currentWebsiteMode === "legacy" && index === 0
-          ? "products"
-          : "customerProducts";
-
-      result.value.forEach(item => {
-        productMap.set(sourceCollection + ":" + item.id, {
+        oldSnap.forEach(item => productMap.set("products:" + item.id, {
           id: item.id,
           ...item.data(),
-          sourceCollection
-        });
-      });
-    });
+          sourceCollection: "products"
+        }));
+
+      } catch (error) {
+        console.warn("Legacy products not loaded:", error);
+      }
+    }
+
+    const customerSnap = await getDocs(query(
+      collection(db, "customerProducts"),
+      where("customerId", "==", currentTenantId),
+      where("active", "==", true)
+    ));
+
+    customerSnap.forEach(item => productMap.set("customerProducts:" + item.id, {
+      id: item.id,
+      ...item.data(),
+      sourceCollection: "customerProducts"
+    }));
 
     allProducts = Array.from(productMap.values());
     filteredProducts = [...allProducts];
-
-    // Share the already-fetched products with marketing.js.
-    window.__intelloProducts = allProducts;
 
     renderCategoryImages();
     renderProducts();
@@ -901,7 +881,6 @@ async function loadProducts() {
 
     allProducts = [];
     filteredProducts = [];
-    window.__intelloProducts = [];
 
     renderCategoryImages();
 
@@ -916,7 +895,7 @@ async function loadProducts() {
 }
 
 /* ================= PRODUCT CARDS ================= */
-function productCardHTML(product, index = 0) {
+function productCardHTML(product) {
   const name = escapeHTML(getProductName(product));
   const category = escapeHTML(getProductCategory(product));
   const model = escapeHTML(product.model || "");
@@ -926,10 +905,7 @@ function productCardHTML(product, index = 0) {
   return `
     <div class="product-card">
       <div class="product-image" onclick="window.openProductDetails('${id}')">
-        <img src="${image}" alt="${name}"
-          loading="${index < 2 ? "eager" : "lazy"}"
-          decoding="async"
-          ${index < 2 ? 'fetchpriority="high"' : ""}
+        <img src="${image}" alt="${name}" loading="lazy"
           onerror="this.onerror=null;this.src='${getFallbackImage()}'">
       </div>
 
@@ -954,7 +930,7 @@ function renderProducts() {
   if (!grid) return;
 
   grid.innerHTML = filteredProducts.length
-    ? filteredProducts.map((product, index) => productCardHTML(product, index)).join("")
+    ? filteredProducts.map(productCardHTML).join("")
     : "<p>No products found.</p>";
 }
 
@@ -965,7 +941,7 @@ function renderTrendingProducts() {
   const trending = allProducts.filter(isTrending);
 
   grid.innerHTML = trending.length
-    ? trending.map((product, index) => productCardHTML(product, index)).join("")
+    ? trending.map(productCardHTML).join("")
     : "<p>No trending products available.</p>";
 }
 
@@ -1546,18 +1522,20 @@ window.openProductDetails = openProductDetails;
 window.whatsappProduct = whatsappProduct;
 window.closeProductModal = closeProductModal;
 
-
-/* ================= INITIALIZE WEBSITE - OPTIMIZED ================= */
-
+/* ================= INITIALIZE WEBSITE ================= */
 async function initializeWebsite() {
-  console.log("Website fast initialization started.");
-
-  // STEP 1: Prepare UI immediately, without waiting for Firebase.
   try {
-    setupCategoryButtons();
-    setupModalEvents();
-    setupWebsiteInquiryForm();
-    addProductDetailsStyles();
+    const tenantReady = await resolveWebsiteTenant();
+
+    if (!tenantReady) {
+      throw new Error(
+        "This domain is not mapped to an active customer website. For SPCK preview, add ?tenant=intelloelectric to the URL."
+      );
+    }
+
+    applyTenantBranding();
+
+    requestAnimationFrame(applyTenantBranding);
 
     document.getElementById("searchInput")
       ?.addEventListener("input", filterProducts);
@@ -1565,52 +1543,30 @@ async function initializeWebsite() {
     document.getElementById("categoryFilter")
       ?.addEventListener("change", filterProducts);
 
-  } catch (uiError) {
-    console.error("Initial UI setup error:", uiError);
-  }
+    setupCategoryButtons();
+    setupModalEvents();
+    setupWebsiteInquiryForm();
+    addProductDetailsStyles();
 
-  // STEP 2: Verify tenant in the background.
-  try {
-    window.__intelloTenantReady = resolveWebsiteTenant();
-    const tenantReady = await window.__intelloTenantReady;
+    // Show category pictures without waiting for Firestore.
+    renderCategoryImages();
 
-    if (!tenantReady) {
-      throw new Error(
-        "Website domain is not mapped to an active customer."
-      );
-    }
+    // Load tenant products and replace matching category pictures with product photos.
+    await loadProducts();
 
-    // Share the verified tenant context with marketing.js.
-    window.__intelloTenantContext = {
-      customerId: currentTenantId,
-      mode: currentWebsiteMode,
-      uid: currentTenant?.uid || ""
-    };
-
-    // STEP 3: Apply correct customer branding.
-    applyTenantBranding();
-
-    console.log("Tenant verified:", currentTenantId);
-
-    // STEP 4: Load products once; marketing.js reuses this result.
-    window.__intelloProductsReady = loadProducts();
-    await window.__intelloProductsReady;
-
-    console.log("Website initialization completed.");
+    console.log("Customer website initialized:", currentTenantId);
 
   } catch (error) {
     console.error("Website initialization error:", error);
 
+    // Even if tenant resolution fails, show the online category pictures.
+    renderCategoryImages();
+
     const grid = document.getElementById("productGrid");
-    const trendingGrid = document.getElementById("trendingGrid");
 
     if (grid) {
       grid.innerHTML =
-        "<p>Website configuration could not be verified. Please try again later.</p>";
-    }
-
-    if (trendingGrid) {
-      trendingGrid.innerHTML = "";
+        "<p>Website configuration error. Please contact support.</p>";
     }
   }
 }

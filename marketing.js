@@ -382,7 +382,6 @@ function showVideo(item) {
    CREATE MARKETING CARD
 ===================================== */
 
-
 function createCard(item, type, index) {
   const title = escapeHTML(item.title || "Untitled");
   const description = escapeHTML(getText(item));
@@ -394,11 +393,6 @@ function createCard(item, type, index) {
   card.dataset.marketingIndex = index;
   card.dataset.marketingType = type;
 
-  if (type === "videos") {
-    card.style.position = "relative";
-    card.style.cursor = "pointer";
-  }
-
   if (item.productSource) {
     card.dataset.productSource = item.productSource;
   }
@@ -406,29 +400,39 @@ function createCard(item, type, index) {
   let mediaHTML = "";
 
   if (type === "videos") {
-    mediaHTML = image
+    const videoURL = getVideo(item);
+
+    mediaHTML = videoURL
       ? `
-        <img
-          src="${escapeHTML(image)}"
-          alt="${title}"
-          loading="lazy"
-          decoding="async"
-          style="width:100%;height:190px;object-fit:cover;display:block">
-        <span class="marketing-video-play" aria-hidden="true"
-          style="position:absolute;left:50%;top:95px;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(7,91,48,.92);color:#fff;font-size:22px;pointer-events:none">▶</span>
+        <video
+          src="${escapeHTML(videoURL)}"
+          ${
+            image
+              ? `poster="${escapeHTML(image)}"`
+              : ""
+          }
+          autoplay
+          muted
+          loop
+          playsinline
+          webkit-playsinline
+          preload="metadata"
+          disablepictureinpicture
+          style="width:100%;height:190px;object-fit:cover;background:#000">
+        </video>
       `
       : `
-        <div style="height:190px;display:grid;place-items:center;background:#edf5ee;color:#075b30;font-weight:700">
-          ▶ Play video
+        <div style="height:190px;display:grid;place-items:center;background:#edf5ee">
+          Video unavailable
         </div>
       `;
+
   } else if (image) {
     mediaHTML = `
       <img
         src="${escapeHTML(image)}"
         alt="${title}"
         loading="lazy"
-        decoding="async"
         style="width:100%;height:190px;object-fit:cover;display:block">
     `;
   }
@@ -478,11 +482,28 @@ function createCard(item, type, index) {
     </div>
   `;
 
+  if (type === "videos") {
+    const video = card.querySelector("video");
+
+    if (video) {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+
+      video.play().catch(error => {
+        console.log("Video autoplay issue:", error);
+      });
+    }
+  }
+
   const photo = card.querySelector("img");
 
   if (photo) {
     photo.style.cursor = "pointer";
 
+    // Gallery has its own failed-image removal handler.
     if (type !== "gallery") {
       attachImageFallback(photo);
     }
@@ -553,8 +574,7 @@ function renderGallerySlider(grid, items) {
       photo.style.opacity = "1";
       photo.style.background = "#f5f5f5";
       photo.style.cursor = "pointer";
-      photo.loading = "lazy";
-photo.decoding = "async";
+      photo.loading = "eager";
     }
 
     return card;
@@ -834,6 +854,20 @@ function renderNormalSlider(grid, type, items) {
 
   track.appendChild(group2);
 
+  function playAllVideos() {
+    track.querySelectorAll("video").forEach(video => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+
+      video.play().catch(error => {
+        console.log("Video autoplay issue:", error);
+      });
+    });
+  }
+
   const left = document.createElement("button");
   left.className = "marketing-arrow marketing-left";
   left.type = "button";
@@ -934,30 +968,41 @@ function renderNormalSlider(grid, type, items) {
   slider.addEventListener("mouseleave", startSlider);
 
   track.addEventListener("click", event => {
-    if (event.target.closest("a, button")) return;
-
     const card = event.target.closest(".marketing-item");
+
     if (!card) return;
+
+    const clickedImage = event.target.closest("img");
+
+    if (!clickedImage) return;
 
     const index = Number(card.dataset.marketingIndex);
     const item = items[index];
+
     if (!item) return;
 
-    if (type === "companyNews" || type === "printPress") {
+    if (
+      type === "companyNews" ||
+      type === "printPress"
+    ) {
       showArticle(item);
-    } else if (type === "videos") {
+    }
+
+    if (type === "videos") {
       showVideo(item);
     }
   });
 
   requestAnimationFrame(() => {
     measureSlider();
+    playAllVideos();
     startSlider();
   });
 
   window.addEventListener("resize", () => {
     stopSlider();
     measureSlider();
+    playAllVideos();
     startSlider();
   });
 }
@@ -1069,14 +1114,14 @@ function renderHeroSlider(items) {
     if (item.type === "videos") {
       const video = document.createElement("video");
 
-      video.dataset.src = getVideo(item);
+      video.src = getVideo(item);
       video.muted = true;
       video.defaultMuted = true;
       video.autoplay = true;
       video.loop = false;
       video.controls = true;
       video.playsInline = true;
-      video.preload = "none";
+      video.preload = "metadata";
 
       video.style.width = "100%";
       video.style.height = "100%";
@@ -1110,14 +1155,14 @@ function renderHeroSlider(items) {
     } else {
       const img = document.createElement("img");
 
-      img.dataset.src = getImage(item);
-img.loading = "lazy";
-img.decoding = "async";
+      img.src = getImage(item);
 
       img.alt = item.title ||
         (marketingWebsiteMode === "customer"
           ? "Intello Electric"
           : "RB Tech Solution");
+
+      img.loading = "eager";
 
       img.style.display = "block";
       img.style.width = "100%";
@@ -1187,23 +1232,17 @@ img.decoding = "async";
 
     slides.forEach((slide, i) => {
       slide.classList.toggle("active", i === currentIndex);
-const img = slide.querySelector("img");
 
-if (i === currentIndex && img && !img.src && img.dataset.src) {
-        img.fetchPriority = "high";
-        img.src = img.dataset.src;
-      }
       const video = slide.querySelector("video");
 
       if (!video) return;
 
       if (i === currentIndex) {
-  if (!video.src && video.dataset.src) {
-    video.src = video.dataset.src;
-    video.load();
-  }
+        video.currentTime = 0;
 
-  video.play().catch(() => {});
+        video.play().catch(error => {
+          console.error("Hero video play issue:", error);
+        });
 
       } else {
         video.pause();
@@ -1284,7 +1323,7 @@ if (i === currentIndex && img && !img.src && img.dataset.src) {
       once: true
     });
 
-    if (img.src && img.complete && img.naturalWidth === 0) {
+    if (img.complete && img.naturalWidth === 0) {
       queueMicrotask(handleImageError);
     }
   });
@@ -1390,24 +1429,10 @@ function convertCustomerProductToGallery(product) {
 ===================================== */
 
 async function resolveMarketingTenant() {
-  // Reuse app.js domain verification to avoid a duplicate Firestore mapping read.
-  if (window.__intelloTenantReady) {
-    const verified = await window.__intelloTenantReady;
-    const context = window.__intelloTenantContext;
+  const hostname = location.hostname
+    .toLowerCase()
+    .replace(/^www\./, "");
 
-    if (!verified || !context?.customerId) {
-      console.error("Marketing blocked: shared tenant verification failed.");
-      return false;
-    }
-
-    marketingTenantId = context.customerId;
-    marketingTenantUid = context.uid || "";
-    marketingWebsiteMode = context.mode || "blocked";
-    return ["legacy", "customer"].includes(marketingWebsiteMode);
-  }
-
-  // Standalone fallback for pages that do not load app.js.
-  const hostname = location.hostname.toLowerCase().replace(/^www\./, "");
   const pathname = location.pathname.toLowerCase();
 
   marketingTenantId = "";
@@ -1417,37 +1442,71 @@ async function resolveMarketingTenant() {
   const isLegacyWebsite =
     hostname === "rb-tech-solution-camera-pluse.pages.dev" ||
     hostname === "rb-tech-solution-camera-pluse-pages.pages.dev" ||
-    (hostname === "ajayhasdapadmob.github.io" &&
-      pathname.startsWith("/rb-tech-solution-camera-pluse/")) ||
+    (
+      hostname === "ajayhasdapadmob.github.io" &&
+      pathname.startsWith("/rb-tech-solution-camera-pluse/")
+    ) ||
     hostname === "localhost" ||
     hostname === "127.0.0.1";
 
   if (isLegacyWebsite) {
     marketingWebsiteMode = "legacy";
     marketingTenantId = "customer1";
+
+    console.log("Marketing tenant: RB Tech Solution");
+
     return true;
   }
 
   try {
-    const websiteSnap = await getDoc(doc(db, "publicWebsites", hostname));
-    if (!websiteSnap.exists()) return false;
+    const websiteRef = doc(
+      db,
+      "publicWebsites",
+      hostname
+    );
+
+    const websiteSnap = await getDoc(websiteRef);
+
+    if (!websiteSnap.exists()) {
+      console.error("Website mapping not found:", hostname);
+      return false;
+    }
 
     const websiteData = websiteSnap.data();
-    const mappedDomain = String(websiteData.domain || hostname)
-      .toLowerCase().replace(/^www\./, "");
+
+    if (websiteData.active !== true) {
+      console.error("Website mapping inactive:", hostname);
+      return false;
+    }
+
+    const mappedDomain = String(
+      websiteData.domain || hostname
+    )
+      .toLowerCase()
+      .replace(/^www\./, "");
+
+    if (mappedDomain !== hostname) {
+      console.error("Domain mismatch:", hostname);
+      return false;
+    }
 
     if (
-      websiteData.active !== true ||
-      mappedDomain !== hostname ||
       typeof websiteData.customerId !== "string" ||
       !websiteData.customerId.trim()
-    ) return false;
+    ) {
+      console.error("Customer ID missing in public mapping");
+      return false;
+    }
 
     marketingTenantId = websiteData.customerId.trim();
     marketingWebsiteMode = "customer";
+
+    console.log("Marketing tenant:", marketingTenantId);
+
     return true;
+
   } catch (error) {
-    console.error("Marketing domain mapping error:", error);
+    console.error("Domain mapping error:", error);
     return false;
   }
 }
@@ -1496,30 +1555,69 @@ async function loadMarketingContent() {
     ===================================== */
 
     if (marketingWebsiteMode === "legacy") {
-      const marketingResult = await getDocs(
-        query(
-          collection(db, MARKETING_COLLECTION),
-          where("customerId", "==", marketingTenantId),
-          where("active", "==", true)
+      const results = await Promise.allSettled([
+        getDocs(
+          query(
+            collection(db, MARKETING_COLLECTION),
+            where("customerId", "==", "customer1"),
+            where("active", "==", true)
+          )
+        ),
+
+        getDocs(
+          query(
+            collection(db, "products"),
+            where("active", "==", true)
+          )
+        ),
+
+        getDocs(
+          query(
+            collection(db, "customerProducts"),
+            where("customerId", "==", "customer1"),
+            where("active", "==", true)
+          )
         )
-      );
+      ]);
 
-      marketingItems = marketingResult.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
+      if (results[0].status === "fulfilled") {
+        marketingItems = results[0].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
 
-      if (window.__intelloProductsReady) {
-        await window.__intelloProductsReady;
+      } else {
+        console.error(
+          "RB marketing error:",
+          results[0].reason
+        );
       }
 
-      const sharedProducts = window.__intelloProducts || [];
-      oldProducts = sharedProducts.filter(
-        product => product.sourceCollection === "products"
-      );
-      customerProducts = sharedProducts.filter(
-        product => product.sourceCollection === "customerProducts"
-      );
+      if (results[1].status === "fulfilled") {
+        oldProducts = results[1].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+
+      } else {
+        console.error(
+          "RB old products error:",
+          results[1].reason
+        );
+      }
+
+      if (results[2].status === "fulfilled") {
+        customerProducts = results[2].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+
+      } else {
+        console.error(
+          "RB customer products error:",
+          results[2].reason
+        );
+      }
     }
 
     /* =====================================
@@ -1527,28 +1625,51 @@ async function loadMarketingContent() {
     ===================================== */
 
     else if (marketingWebsiteMode === "customer") {
-      const marketingResult = await getDocs(
-        query(
-          collection(db, MARKETING_COLLECTION),
-          where("customerId", "==", marketingTenantId),
-          where("active", "==", true)
+      const results = await Promise.allSettled([
+        getDocs(
+          query(
+            collection(db, MARKETING_COLLECTION),
+            where("customerId", "==", marketingTenantId),
+            where("active", "==", true)
+          )
+        ),
+
+        getDocs(
+          query(
+            collection(db, "customerProducts"),
+            where("customerId", "==", marketingTenantId),
+            where("active", "==", true)
+          )
         )
-      );
+      ]);
 
-      marketingItems = marketingResult.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
+      if (results[0].status === "fulfilled") {
+        marketingItems = results[0].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
 
-      if (window.__intelloProductsReady) {
-        await window.__intelloProductsReady;
+      } else {
+        console.error(
+          "Customer marketing error:",
+          results[0].reason
+        );
       }
 
-      customerProducts = (window.__intelloProducts || []).filter(
-        product => product.sourceCollection === "customerProducts"
-      );
+      if (results[1].status === "fulfilled") {
+        customerProducts = results[1].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
 
-      // Never display another tenant's legacy products.
+      } else {
+        console.error(
+          "Customer products error:",
+          results[1].reason
+        );
+      }
+
+      // Do not load RB products on another customer's website.
       oldProducts = [];
     }
 
