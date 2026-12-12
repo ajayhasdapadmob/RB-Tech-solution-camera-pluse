@@ -1522,20 +1522,18 @@ window.openProductDetails = openProductDetails;
 window.whatsappProduct = whatsappProduct;
 window.closeProductModal = closeProductModal;
 
-/* ================= INITIALIZE WEBSITE ================= */
+
+/* ================= INITIALIZE WEBSITE - OPTIMIZED ================= */
+
 async function initializeWebsite() {
+  console.log("Website fast initialization started.");
+
+  // STEP 1: Prepare UI immediately, without waiting for Firebase.
   try {
-    const tenantReady = await resolveWebsiteTenant();
-
-    if (!tenantReady) {
-      throw new Error(
-        "This domain is not mapped to an active customer website. For SPCK preview, add ?tenant=intelloelectric to the URL."
-      );
-    }
-
-    applyTenantBranding();
-
-    requestAnimationFrame(applyTenantBranding);
+    setupCategoryButtons();
+    setupModalEvents();
+    setupWebsiteInquiryForm();
+    addProductDetailsStyles();
 
     document.getElementById("searchInput")
       ?.addEventListener("input", filterProducts);
@@ -1543,30 +1541,49 @@ async function initializeWebsite() {
     document.getElementById("categoryFilter")
       ?.addEventListener("change", filterProducts);
 
-    setupCategoryButtons();
-    setupModalEvents();
-    setupWebsiteInquiryForm();
-    addProductDetailsStyles();
-
-    // Show category pictures without waiting for Firestore.
+    // Display category images immediately.
     renderCategoryImages();
 
-    // Load tenant products and replace matching category pictures with product photos.
+  } catch (uiError) {
+    console.error("Initial UI setup error:", uiError);
+  }
+
+  // STEP 2: Verify tenant in the background.
+  try {
+    const tenantReady = await resolveWebsiteTenant();
+
+    if (!tenantReady) {
+      throw new Error(
+        "Website domain is not mapped to an active customer."
+      );
+    }
+
+    // STEP 3: Apply correct customer branding.
+    applyTenantBranding();
+
+    console.log("Tenant verified:", currentTenantId);
+
+    // STEP 4: Load actual customer products.
     await loadProducts();
 
-    console.log("Customer website initialized:", currentTenantId);
+    // Refresh category images using actual product photos.
+    renderCategoryImages();
+
+    console.log("Website initialization completed.");
 
   } catch (error) {
     console.error("Website initialization error:", error);
 
-    // Even if tenant resolution fails, show the online category pictures.
-    renderCategoryImages();
-
     const grid = document.getElementById("productGrid");
+    const trendingGrid = document.getElementById("trendingGrid");
 
     if (grid) {
       grid.innerHTML =
-        "<p>Website configuration error. Please contact support.</p>";
+        "<p>Website configuration could not be verified. Please try again later.</p>";
+    }
+
+    if (trendingGrid) {
+      trendingGrid.innerHTML = "";
     }
   }
 }
